@@ -2,7 +2,7 @@
 
 ## Delivery strategy
 
-Ship a thin deployed path early, then deepen one end-to-end gameplay loop at a time.
+Build and prove the game locally, then deploy when the private test needs a shared world.
 
 The roadmap assumes approximately 10–12 focused weeks for one developer. It is ordered by dependency and risk, not by visual completeness.
 
@@ -36,7 +36,7 @@ Do not add during this roadmap:
 - Production-grade anti-cheat
 - Public onboarding
 
-## Milestone 0: repository and deployment foundation
+## Milestone 0: repository foundation
 
 Target: days 1–5
 
@@ -51,7 +51,6 @@ Deliver:
 - Managed authentication integration
 - Health endpoints
 - Structured logging
-- Development and private-test deployment
 - Minimal CI for typecheck, tests, and migrations
 
 Thin path:
@@ -64,7 +63,7 @@ Thin path:
 
 Exit gate:
 
-- The deployed environment survives an API and worker restart.
+- A signed-in player can use the local web app and API.
 - One database migration can be applied and rolled back safely.
 
 ## Milestone 1: world, settlement, and economy
@@ -93,7 +92,7 @@ Tests:
 
 Exit gate:
 
-- Two testers can enter the same deployed world and independently manage settlements.
+- Two testers can enter the same local world and independently manage settlements.
 
 ## Milestone 2: buildings and queues
 
@@ -318,9 +317,17 @@ Exit gate:
 - Every success threshold in `VALIDATION_PLAN.md` can be measured.
 - An administrator can diagnose a stuck action without SQL access.
 
-## Milestone 11: stabilization and private test
+## Milestone 11: stabilization, deployment, and private test
 
 Target: week 12
+
+Deploy only after the local operation loop is stable enough for invited testers.
+
+Deployment deliverables:
+
+- Hosted web app, API, worker, and PostgreSQL database
+- Production Clerk keys and private environment variables
+- Restart test: the deployed API and worker recover without losing scheduled actions
 
 Activities:
 

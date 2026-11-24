@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
-    "migrate": "node --env-file=.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
-    "migrate:down": "node --env-file=.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations",
+    "migrate": "node --env-file-if-exists=.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m migrations",
+    "migrate:down": "node --env-file-if-exists=.env ../../node_modules/node-pg-migrate/bin/node-pg-migrate.js down -m migrations",
     "migrate:create": "npx node-pg-migrate create initial-schema --migration-file-language sql"
   },
   "dependencies": {
