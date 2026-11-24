@@ -1,0 +1,8 @@
+Built the boilerplate app
+- react + vite
+- nodejs backend with Fastify and Postgresql db running on docker
+tried to understand: 
+- CORS, 
+- what a proxy does, 
+- how to start up docker, how to add raw data and curl to see how it works
+- how to connect the server to the docker image with the database

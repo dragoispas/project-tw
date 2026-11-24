@@ -1,0 +1,3 @@
+- kinda figured out what package-json does, kinda late but it is what it is
+- created the first migration 
+- made api endpoint for world and settlements

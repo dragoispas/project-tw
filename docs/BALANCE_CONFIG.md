@@ -1,0 +1,500 @@
+# Balance Configuration
+
+## Status
+
+All values in this document are provisional defaults for the accelerated private test world. They are not locked game balance.
+
+Rules:
+
+- Values live in versioned configuration.
+- A world snapshots one config version at creation.
+- Running-world values do not change silently.
+- Balance changes normally require a world reset.
+- Reports retain the config version used for resolution.
+
+## Configuration shape
+
+```text
+gameConfig
+  metadata
+  world
+  speed
+  spawn
+  economy
+  housing
+  buildings
+  units
+  counters
+  combat
+  siege
+  movement
+  scouting
+  watchtowers
+  raiding
+  conquest
+  neutralAi
+  squads
+```
+
+All percentages use fixed-point integers in implementation.
+
+## Private-world defaults
+
+### World
+
+- Maximum invited players: 30
+- Intended active players: 10–30
+- Neutral settlements generated per player: 2
+- Military tick: 60 real seconds
+- World join window: controlled by administrator
+- World victory: disabled
+- Alliances: disabled
+- Markets: disabled
+- Technologies: disabled
+- Civilizations: one
+
+### Speed multipliers
+
+Use separate multipliers so testing can accelerate progression without making movement unreadable:
+
+- Resource production: 12x
+- Construction and repair: 12x
+- Worker training: 12x
+- Military recruitment: 12x
+- Military travel: 6x
+- Neutral-AI decisions: 12x
+
+The displayed duration is always the accelerated duration experienced by testers.
+
+## Economy
+
+### Starting state
+
+- Food: 1,500
+- Wood: 1,500
+- Stone: 1,000
+- Iron: 800
+- Gold stored: 0
+- Gold reserve: 10,000
+- Workers: 40
+- Housing capacity: 100
+- Initial unassigned workers: 10
+
+### Base production per assigned worker per production hour
+
+Values before the world production multiplier:
+
+- Food: 8
+- Wood: 7
+- Stone: 5
+- Iron: 4
+- Gold: 0.25
+
+Gold production uses fixed-point arithmetic.
+
+### Production-building model
+
+- Worker capacity at level 1: 20
+- Additional worker capacity per level: 10
+- Efficiency multiplier per level after level 1: +5%
+- Maximum initial-slice production-building level: 10
+
+This keeps most scaling in worker capacity rather than multiplying capacity and efficiency aggressively.
+
+### Worker training
+
+- Cost: 50 food
+- Base training time: 60 minutes
+- Housing: 1
+- Workers are generic and reassign immediately in the private slice.
+
+### Warehouse
+
+- Level 1 capacity per resource: 5,000
+- Capacity growth per level: 1.65x
+- Maximum level: 10
+- Production at capacity is discarded.
+
+Gold reserve and stored-gold capacity are separate constraints.
+
+### Housing
+
+- Level 1 capacity: 100
+- Capacity growth per level: 1.5x
+- Maximum level: 10
+- Workers and troops consume housing.
+- Merchants are deferred.
+
+## Generic building progression
+
+Unless overridden:
+
+- Cost growth per level: 1.45x
+- Build-time growth per level: 1.35x
+- Integer costs round up.
+- Duration rounds to whole seconds.
+
+### Headquarters
+
+- Maximum level: 10
+- Level 1 exists at spawn.
+- Construction-speed improvement per level after 1: 4%
+
+Unlock proposal:
+
+- HQ 1: housing, warehouse, farm, lumber building
+- HQ 2: stone quarry, barracks
+- HQ 3: iron mine, wall
+- HQ 4: archery range, watchtower
+- HQ 5: stable, gold mine
+- HQ 6: siege workshop
+- HQ 8: noble building
+
+### Military buildings
+
+- Barracks maximum: 10
+- Archery range maximum: 10
+- Stable maximum: 10
+- Siege workshop maximum: 10
+- Recruitment-speed improvement per level after 1: 4%
+
+Unit unlock proposal:
+
+- Barracks 1: spearman
+- Barracks 3: swordsman
+- Archery range 1: archer
+- Stable 1: scout
+- Stable 3: light cavalry
+- Stable 6: heavy cavalry
+- Siege workshop 1: ram
+- Siege workshop 4: catapult
+
+### Wall
+
+- Maximum level: 10
+- Starting defensive multiplier: 1.10x
+- Additional multiplier per level: +0.05x
+- Structural hit points at level 1: 1,000
+- Hit-point growth per level: 1.5x
+
+### Watchtower
+
+- Maximum level: 5
+- Level 1 exists at spawn
+- Detection radii by level: 3, 5, 8, 12, 17 coordinate units
+- Structural hit points use the generic building durability formula.
+
+### Noble building
+
+- Maximum level: 1
+- HQ requirement: 8
+- One noble can train at a time
+- Noble gold requirement: 10,000
+- Noble base training time: 24 production hours before speed multiplier
+
+The gold requirement equals every settlement’s total gold reserve.
+
+## Unit defaults
+
+Values are starting points for simulation, not final balance.
+
+### Spearman
+
+- Attack: 10
+- Hit points: 90
+- Armor: 5
+- Housing: 1
+- Base travel: 18 minutes per coordinate unit
+- Carrying capacity: 25
+- Training time: 12 minutes
+- Cost: 60 food, 40 wood, 20 iron
+- Bonus: +150% attack against light and heavy cavalry
+
+### Swordsman
+
+- Attack: 18
+- Hit points: 130
+- Armor: 15
+- Housing: 1
+- Base travel: 22 minutes per coordinate unit
+- Carrying capacity: 15
+- Training time: 18 minutes
+- Cost: 50 food, 30 wood, 70 iron
+
+### Archer
+
+- Attack: 24
+- Hit points: 70
+- Armor: 3
+- Housing: 1
+- Base travel: 20 minutes per coordinate unit
+- Carrying capacity: 10
+- Training time: 18 minutes
+- Cost: 60 food, 80 wood, 20 iron
+- Bonus: +40% attack against spearmen and swordsmen
+
+### Scout
+
+- Attack: 2
+- Hit points: 50
+- Armor: 1
+- Housing: 1
+- Base travel: 8 minutes per coordinate unit
+- Carrying capacity: 0
+- Training time: 15 minutes
+- Cost: 80 food, 50 wood, 20 iron
+- Scout strength: 10
+
+### Light cavalry
+
+- Attack: 38
+- Hit points: 125
+- Armor: 8
+- Housing: 2
+- Base travel: 10 minutes per coordinate unit
+- Carrying capacity: 80
+- Training time: 30 minutes
+- Cost: 120 food, 60 wood, 100 iron
+- Bonus: +100% attack against archers, scouts, rams, and catapults
+
+### Heavy cavalry
+
+- Attack: 65
+- Hit points: 260
+- Armor: 28
+- Housing: 4
+- Base travel: 15 minutes per coordinate unit
+- Carrying capacity: 50
+- Training time: 60 minutes
+- Cost: 220 food, 80 wood, 300 iron
+- Bonus: +25% attack against non-spearman infantry
+
+### Ram
+
+- Attack: 5
+- Hit points: 220
+- Armor: 20
+- Housing: 5
+- Base travel: 30 minutes per coordinate unit
+- Carrying capacity: 0
+- Training time: 90 minutes
+- Cost: 100 food, 350 wood, 150 iron
+- Wall damage: 60
+
+### Catapult
+
+- Attack: 5
+- Hit points: 160
+- Armor: 10
+- Housing: 8
+- Base travel: 30 minutes per coordinate unit
+- Carrying capacity: 0
+- Training time: 120 minutes
+- Cost: 100 food, 500 wood, 250 iron
+- Building damage: 50
+
+### Noble
+
+- Attack: 1
+- Hit points: 100
+- Armor: 5
+- Housing: 10
+- Base travel: 35 minutes per coordinate unit
+- Carrying capacity: 0
+- Gold bound: 10,000
+
+## Movement
+
+Travel formula before world-speed acceleration:
+
+`duration = euclideanDistance × slowestUnitMinutesPerCoordinate`
+
+Then:
+
+1. Divide by military-travel multiplier.
+2. Round arrival up to the next whole-minute military tick.
+
+Minimum hostile travel time:
+
+- 2 military ticks
+
+This prevents zero-duration attacks between extremely close coordinates.
+
+## Combat
+
+### Armor
+
+Provisional mitigation:
+
+`damageMultiplier = 100 / (100 + armor)`
+
+Maximum mitigation:
+
+- 75%
+
+### Aggregate rounds
+
+- Simultaneous damage
+- One round represents an abstract combat exchange
+- Damage is allocated across target unit types using configured class exposure weights
+- Fractional casualties carry between rounds as fixed-point remainder
+- Final displayed casualties are integers
+
+### Target exposure
+
+Starting exposure weights:
+
+- Ordinary combat units: 1.0
+- Scouts: 0.5
+- Rams: 1.5
+- Catapults: 1.5
+- Noble: 0.5 while another attacking combat unit survives
+
+The noble becomes normally exposed when no other attacking combat unit remains.
+
+### Mutual destruction
+
+- Defender succeeds
+- Attack objective fails
+- Noble is lost
+
+## Siege
+
+- Siege occurs before army rounds.
+- Wall mitigates catapult building damage by 50% while above 0 HP.
+- Rams apply full configured wall damage.
+- Catapults apply damage to one declared target.
+- Buildings retain level while damaged or ruined.
+
+Generic structural hit points:
+
+- Level 1: 800
+- Growth per level: 1.45x
+
+Repair:
+
+- Resource cost per missing HP: configurable by building category
+- Repair time per missing HP: configurable
+- Emergency HQ repair restores 10% HP before normal repairs can continue
+
+## Scouting
+
+Provisional information thresholds use:
+
+`scoutRatio = attackerScoutStrength / max(1, defenderCounterScoutStrength)`
+
+Tiers:
+
+- Below 0.5: mission detected; no useful information
+- 0.5 or greater: resources and building levels
+- 1.0 or greater: stationed troop size bands
+- 1.5 or greater: approximate unit classes and support
+- 2.0 or greater: exact local troop counts for the snapshot
+
+Exact outgoing operation details remain hidden in the slice.
+
+## Detection
+
+Approximate size bands:
+
+- Tiny
+- Small
+- Medium
+- Large
+- Massive
+
+Thresholds are based on total housing rather than raw unit count.
+
+Detection tier by watchtower depth:
+
+- Outer 40% of radius: target and arrival
+- Middle 40%: origin and size band
+- Inner 20%: approximate classes and siege presence
+
+## Raiding
+
+Protected ordinary-resource reserve:
+
+`protected = baseReserve + developmentPoints × reservePerPoint`
+
+Provisional values:
+
+- Base reserve: 250 of each ordinary resource
+- Reserve per development point: 5
+- Gold protected: 0
+
+Resource loot priority:
+
+1. Attacker-selected priority
+2. Gold
+3. Food
+4. Wood
+5. Stone
+6. Iron
+
+Loot divides by surviving carrying capacity per contributor.
+
+## Conquest
+
+Provisional occupation power:
+
+`occupationPower = sum(survivingUnitCount × unitOccupationWeight)`
+
+Starting weights:
+
+- Spearman: 1
+- Swordsman: 1.2
+- Archer: 0.8
+- Scout: 0
+- Light cavalry: 1.5
+- Heavy cavalry: 3
+- Ram: 0
+- Catapult: 0
+- Noble: 10
+
+Settlement resistance:
+
+`resistance = 50 + developmentPoints × 2 + survivingWallLevel × 20`
+
+Conquest succeeds when:
+
+`occupationPower >= resistance`
+
+These formulas require simulation before the first conquest test.
+
+## Neutral AI
+
+- Decision interval: 30 real minutes
+- Resource safety reserve before spending: 20%
+- Primary priorities: housing pressure, production bottleneck, warehouse pressure, wall, defensive troops
+- Never spend gold on a noble
+- Defensive mix target:
+  - 40% spearmen
+  - 35% swordsmen
+  - 25% archers
+
+Neutral strength should increase over test time but remain conquerable.
+
+## Squad defaults
+
+- Maximum members in private slice: 20
+- One commander
+- No integration delay
+- No alliance or cohesion calculation
+
+## Balance review gates
+
+Run deterministic simulations before implementation sign-off for:
+
+1. Equal-resource mixed armies
+2. Spearmen against both cavalry classes
+3. Light cavalry against archers and siege
+4. Heavy cavalry against general infantry
+5. Wall levels with and without rams
+6. Catapult damage against each building tier
+7. Raid payback by unit type and distance
+8. Noble survival and occupation thresholds
+9. Gold time-to-noble
+10. Neutral-settlement growth over seven accelerated days
+
+No provisional value becomes a locked design rule merely because it appears in this file.

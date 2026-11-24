@@ -1,0 +1,2 @@
+made the worker 
+made th packages/contracts and installed them in server and web
