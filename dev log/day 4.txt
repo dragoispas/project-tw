@@ -1,2 +1,5 @@
-made the worker 
-made th packages/contracts and installed them in server and web
+Day 4 — Worker and shared types
+
+- Added the worker app.
+- Added packages/contracts.
+- Used the shared types in the web app and the server.

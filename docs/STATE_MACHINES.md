@@ -55,20 +55,53 @@ Inputs:
 - Production-building level
 - Terrain multiplier
 - World-speed multiplier
-- Warehouse capacity
+- Granary capacity for food
+- Warehouse capacity for wood, stone, and iron
 - Remaining gold reserve
 
 Transition:
 
 1. Lock the settlement economy row.
 2. Calculate elapsed production since `lastAccruedAt`.
-3. Clamp ordinary resources to warehouse capacity.
-4. Clamp gold to both warehouse capacity and remaining reserve.
-5. Decrease the unmined reserve by produced gold.
-6. Set `lastAccruedAt` to the transaction’s server timestamp.
-7. Apply the requested spend or assignment change.
+3. Clamp food to granary capacity.
+4. Clamp wood, stone, and iron to warehouse capacity.
+5. Add produced gold with no storage cap, limited only by the remaining reserve.
+6. Decrease the unmined reserve by the gold added.
+7. Materialize food upkeep and starvation if the transition requires current food state.
+8. Set `lastAccruedAt` to the transaction’s server timestamp.
+9. Apply the requested spend or assignment change.
 
 Production is never driven by one scheduled job per settlement.
+
+## Food upkeep and starvation
+
+Food upkeep is materialized whenever a settlement economy row is read for mutation and whenever a scheduled starvation check is due.
+
+Inputs:
+
+- Stored food in the granary
+- Food production since last accrual
+- Workers and civilian specialists assigned to the settlement
+- Troop cohorts currently fed by the settlement
+- Accepted support fed by the settlement
+- World food-upkeep multiplier
+- Settlement starvation policy
+
+Transition:
+
+1. Lock the settlement economy row and fed population rows.
+2. Calculate elapsed food requirement since `lastFoodUpkeepAt`.
+3. Subtract food from the granary.
+4. If stored food is insufficient, apply deterministic starvation according to the settlement policy.
+5. Persist population losses and immutable starvation report entries.
+6. Set `lastFoodUpkeepAt` to the transaction’s server timestamp.
+
+Invariants:
+
+- Food never becomes negative.
+- A population unit is fed by exactly one source at a time: a settlement granary or movement provisions.
+- Starvation is deterministic and retry-safe.
+- UI-facing economy reads can preview time to starvation without mutating state unless a command requires materialization.
 
 ## Construction queue
 
@@ -108,10 +141,11 @@ States:
 
 Rules:
 
-- Resources and future housing capacity are reserved when recruitment starts.
+- Recruitment spends configured resources when the queue entry is accepted.
 - Completed troops use the recruiting settlement as home and current station.
-- Workers use a settlement civilian-training queue and consume housing on completion.
-- If reserved housing becomes invalid before completion, completion pauses in `blocked_housing`.
+- Completed workers join the settlement population and begin food upkeep.
+- No hard population capacity is reserved for recruitment.
+- If completing a queue would immediately put the settlement into a food deficit, the command still succeeds but the UI must warn before submission.
 - Queue completion is idempotent.
 
 ## Movement
@@ -149,6 +183,8 @@ Invariants:
 - A movement cannot contain more units than are available at its current station.
 - Units locked in one movement cannot be locked elsewhere.
 - A recalled movement travels back from its computed current route position; it does not teleport.
+- Provisioned movements store committed food supply and consume it over travel time.
+- A movement that runs out of provisions applies deterministic expedition starvation according to its configured priority.
 
 ## Relocation
 
@@ -157,23 +193,25 @@ Relocation permanently changes a troop cohort’s home settlement.
 Creation transaction:
 
 1. Validate that origin and destination belong to the player.
-2. Validate destination housing.
-3. Reserve destination housing.
-4. Release origin housing.
-5. Set the destination as the cohort’s home settlement.
-6. Lock the cohort into the relocation movement.
+2. Validate the selected cohorts are available at the origin station.
+3. Validate the chosen provisions are available in the supplying granary and within the configured provision cap.
+4. Commit provisions to the movement.
+5. Set the destination as the cohort’s committed home for relocation and ownership-change rules.
+6. Stop ordinary settlement upkeep for the relocating cohorts.
+7. Lock the cohort into the relocation movement.
 
 Arrival:
 
 - Destination becomes the current station.
-- Housing reservation becomes ordinary occupied housing.
+- Destination becomes the ordinary food-upkeep source.
+- Unused provisions are added to the destination granary, subject to granary capacity.
 
 Destination ownership change:
 
-1. Attempt to distribute the movement’s cohorts across the owner’s settlements with available housing.
+1. Attempt to reroute the movement’s cohorts to another settlement owned by the player.
 2. Prefer nearest valid settlements.
 3. Update home settlement and destination for each surviving split cohort.
-4. Lose cohorts for which no housing exists.
+4. Lose cohorts only if no owned destination remains.
 
 Capturing the relocation’s origin has no effect because home changed when relocation was ordered.
 
@@ -183,14 +221,17 @@ Support changes current station but not home or ownership.
 
 Rules:
 
-- Support requires no receiver approval.
-- Housing remains occupied at each cohort’s home settlement.
+- Support is created as a request that must be accepted by the receiving player before launch.
+- The request shows troop composition, sender-allocated supply, arrival time, and expected host food upkeep.
+- Sender-allocated supply feeds the support journey and can continue feeding support after arrival until exhausted.
 - On arrival, the host settlement gains the cohort for defensive combat.
+- After sender-allocated supply is exhausted, accepted support consumes food from the host settlement.
 - The owner can recall or redirect support.
 - The host can dismiss support, which creates a return movement.
 - The host cannot redirect, sell, relocate, or commit the cohort.
 - The owner can explicitly commit stationed support to an offensive operation.
 - The owner cannot attack a settlement while their support is stationed there.
+- The owner cannot spend host food for an outgoing support movement unless the host explicitly approves the provision withdrawal.
 
 If the destination changes owner before arrival, support turns back.
 
@@ -244,13 +285,14 @@ States:
 
 One transaction:
 
-1. Revalidate target, objective, permissions, cohorts, and housing.
+1. Revalidate target, objective, permissions, cohorts, and provisions.
 2. Require exactly one beneficiary-owned noble for conquest.
 3. Lock all committed cohorts.
 4. Calculate each departure time.
-5. Create departure and resolution actions.
-6. Freeze target, objective, beneficiary, and arrival tick.
-7. Set state to `launched`.
+5. Commit per-contingent provisions from the selected supplying granaries.
+6. Create departure and resolution actions.
+7. Freeze target, objective, beneficiary, and arrival tick.
+8. Set state to `launched`.
 
 Contributors cannot recall individually after launch.
 
@@ -368,9 +410,9 @@ If a precondition fails after victory, the result is a raid and the surviving no
 
 - Incoming hostile attacks continue against the new owner.
 - Incoming support turns back.
-- Incoming relocations reroute across valid owned housing; overflow is lost.
+- Incoming relocations reroute across valid owned destinations; cohorts are lost only if no owned destination remains.
 - Outgoing relocation continues because its home changed at order creation.
-- Deployed cohorts whose home was captured are rehomed across available owned housing.
+- Deployed cohorts whose home was captured are rehomed across remaining owned settlements and add to those settlements' food requirement.
 - Rehomed attack and support cohorts continue their command.
 - If the old owner has no settlement left, remaining cohorts and movements are removed.
 
@@ -401,7 +443,8 @@ The private slice records collisions involving multiple independent hostile oper
 ## Cross-system invariants
 
 - No unit exists in more than one station, movement, queue result, or operation commitment.
-- Housing is occupied or reserved exactly once per worker or troop.
+- Every worker, troop, merchant, and accepted support cohort has exactly one active food source: settlement granary, movement provisions, or starvation state.
+- Movement provisions are reserved exactly once and cannot be spent by a settlement while in transit.
 - Gold is always unmined, stored, in transit, looted in transit, or bound to one noble.
 - Total world gold changes only when settlements are generated; normal gameplay conserves it.
 - Resources never become negative.

@@ -43,7 +43,7 @@ Persistent shell:
 - Authoritative server clock
 - Selected settlement
 - Resource totals and capacities
-- Used and total housing
+- Food balance, granary capacity, and time-to-starvation preview
 - Construction and recruitment status
 - Incoming-detection indicator
 - Notification center
@@ -78,7 +78,8 @@ Sections:
 
 - Settlement name, coordinates, owner, and terrain
 - Resources with capacity and per-hour production
-- Housing allocation: workers, home troops, reserved capacity, free capacity
+- Food balance: production, upkeep, stored food, and time until starvation
+- Granary and warehouse capacity
 - Worker assignment controls
 - Buildings and structural health
 - Construction and repair queue
@@ -116,7 +117,7 @@ Confirmation summary:
 - Previous allocation
 - New output rates
 - Unassigned workers
-- Housing remains unchanged because reassignment does not create workers
+- Food upkeep remains unchanged because reassignment does not create workers
 
 The server returns the materialized resource balances and accepted allocation.
 
@@ -150,14 +151,15 @@ One panel per military building:
 - Locked troop types and required building level
 - Unit statistics
 - Costs
-- Housing
+- Food upkeep
 - Training time
 - Queue
 
 The quantity input immediately previews:
 
 - Total cost
-- Housing consumed
+- Added food upkeep
+- Updated net food balance and time-to-starvation estimate
 - Completion estimate
 - First and last completion time
 
@@ -205,7 +207,8 @@ Sections:
 - Troops by home settlement
 - Travelling cohorts
 - Supporting cohorts
-- Housing obligations
+- Food-upkeep obligations
+- Provisioned movements and remaining supply duration
 - Incoming detections
 
 Every cohort row shows:
@@ -221,28 +224,38 @@ Every cohort row shows:
 
 1. Select owned destination.
 2. Select cohorts from current station.
-3. Show destination housing before and after.
-4. Show travel time and arrival minute.
-5. Confirm permanent home transfer.
+3. Show travel time, arrival minute, and recommended journey provisions.
+4. Let the player choose food provisions within the configured cap.
+5. Show how long the selected provisions last and whether starvation will begin during travel.
+6. Confirm permanent home transfer.
 
 Confirmation warning:
 
-> Housing transfers to the destination immediately. Capturing the origin will not recall these troops.
+> The troops eat carried provisions while travelling. On arrival, they begin normal food upkeep at the destination, and unused provisions enter the destination granary.
 
-If destination state changes before submission, the server rejects and the client refreshes housing.
+If destination or supply state changes before submission, the server rejects and the client refreshes the provision and arrival preview.
 
 ## Support flow
 
-1. Select any player settlement.
+1. Select a player settlement.
 2. Select cohorts.
-3. Show that housing remains at each home settlement.
-4. Show travel and arrival.
-5. Confirm stationing.
+3. Allocate sender-provided supply.
+4. Show travel time, arrival, selected supply duration, and expected host food upkeep after the sender supply runs out.
+5. Send support request.
+
+Receiver view:
+
+- Proposed troops and owner
+- Sender-allocated supply and how long it lasts
+- Expected arrival
+- Expected food upkeep after sender supply is exhausted
+- Accept or deny action
 
 Host settlement view:
 
 - Exact foreign support by owner
 - Dismiss action
+- Current support food burden and remaining sender-provided supply
 - No redirect or operation-commit action
 
 Owner view:
@@ -250,6 +263,8 @@ Owner view:
 - Recall
 - Redirect
 - Explicitly commit to an operation
+
+Outgoing support from a host settlement requires a provision prompt. The host must approve any withdrawal from the host granary.
 
 ## Operation center
 
@@ -327,9 +342,10 @@ Display immutable-on-launch fields and explain delegated command.
 2. Review target, objective, leader, beneficiary, and schedule.
 3. Select station.
 4. Select exact cohorts.
-5. Preview whether the contribution can meet arrival.
-6. If late, display earliest arrival and create a delay request.
-7. Confirm commitment.
+5. Allocate provisions for the contingent.
+6. Preview whether the contribution can meet arrival and whether its food supply covers the expedition.
+7. If late, display earliest arrival and create a delay request.
+8. Confirm commitment.
 
 Before launch:
 
@@ -367,6 +383,7 @@ The leader sees:
 - Missing or invalid commitments
 - Final target and arrival
 - Departure schedule
+- Per-contingent provision status and starvation warnings
 - Conquest noble and beneficiary
 - Catapult target
 - Estimated friendly strength without promising the outcome
@@ -451,7 +468,8 @@ Postponed UI:
 Notification categories:
 
 - Queue completed
-- Housing blocked
+- Food deficit or starvation warning
+- Support request
 - Operation request
 - Operation launched
 - Contribution departed
@@ -477,7 +495,8 @@ Notifications deep-link to the relevant entity.
 
 - Settlements
 - Resources
-- Housing
+- Food balance and starvation state
+- Granary and warehouse capacities
 - Troops
 - Movements
 - Operations
@@ -541,7 +560,7 @@ Client behavior:
 4. Highlight changed values.
 5. Offer a corrected retry when safe.
 
-Never apply an optimistic update to ownership, combat, loot, housing transfer, or operation launch.
+Never apply an optimistic update to ownership, combat, loot, provision reservation, support acceptance, or operation launch.
 
 ## UX acceptance criteria
 

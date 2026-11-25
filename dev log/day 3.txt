@@ -1,3 +1,5 @@
-- kinda figured out what package-json does, kinda late but it is what it is
-- created the first migration 
-- made api endpoint for world and settlements
+Day 3 — Database and first API
+
+- Learned how package.json scripts run the project commands.
+- Added the first SQL migration for worlds, settlements, and resources.
+- Added API endpoints for worlds and settlements.

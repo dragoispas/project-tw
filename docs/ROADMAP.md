@@ -42,29 +42,30 @@ Target: days 1–5
 
 Deliver:
 
-- npm workspace structure
-- React/Vite client
-- Fastify server
-- Worker entry point
-- Shared contracts and config packages
-- PostgreSQL schema and migrations
-- Managed authentication integration
-- Health endpoints
-- Structured logging
-- Minimal CI for typecheck, tests, and migrations
+- npm workspace structure — done
+- React/Vite client — done
+- Fastify server — done
+- Worker entry point — done
+- Shared contracts package — done
+- Shared config package
+- PostgreSQL schema and migrations — done
+- Managed authentication integration — done
+- Health endpoints — done
+- Structured logging — done
+- Minimal CI for typecheck and migrations — done
 
 Thin path:
 
-1. Tester signs in.
-2. Server maps identity to an invited player.
-3. Client loads an empty world page.
+1. Tester signs in. — done
+2. Server maps a Clerk identity to a player. — done
+3. Client loads the player's world and settlement. — done
 4. WebSocket connects.
 5. Worker completes one test scheduled action.
 
 Exit gate:
 
-- A signed-in player can use the local web app and API.
-- One database migration can be applied and rolled back safely.
+- A signed-in player can use the local web app and API. — done
+- One database migration can be applied and rolled back safely. — done
 
 ## Milestone 1: world, settlement, and economy
 
@@ -72,14 +73,15 @@ Target: week 2
 
 Deliver:
 
-- World configuration snapshot
-- Player and settlement creation
+- World configuration snapshot — done
+- Player and settlement creation — done
+- Starting resource storage — done
 - Procedural coordinate placement
-- Resource and gold-reserve storage
-- Timestamp-based production
-- Workers and assignment
-- Housing
-- Warehouse capacity
+- Resource and gold-reserve storage — done
+- Timestamp-based production — done
+- Villager assignment — done
+- Food upkeep — done
+- Granary and warehouse capacity — done
 - Settlement overview shell
 - Admin world reset and test grants
 
@@ -87,6 +89,8 @@ Tests:
 
 - Production across logout and restart
 - Warehouse clamping
+- Granary clamping
+- Food-upkeep preview
 - Gold-reserve conservation
 - Concurrent worker assignment
 
@@ -104,7 +108,7 @@ Deliver:
 - Construction queue
 - Repair queue
 - Resource buildings
-- Housing and warehouse upgrades
+- Granary and warehouse upgrades
 - Military-building unlocks
 - Structural hit points and ruined state
 - Durable queue-completion actions
@@ -134,14 +138,16 @@ Deliver:
 - Minute-normalized arrival
 - Relocation
 - Support
-- Recall, redirect, and housing reservations
+- Support request acceptance
+- Recall, redirect, and provision reservations
 - Movement list UI
+- Starvation rules for villagers and troops, once the loss rules are decided
 
 Tests:
 
-- Competing housing reservations
+- Competing provision reservations
 - Origin capture invariants with fixtures
-- Support ownership and host dismissal
+- Support request acceptance, host dismissal, and host-approved provisions
 - Worker restart during movement arrival
 
 Exit gate:
@@ -161,6 +167,7 @@ Deliver:
 - Objectives and targets
 - Squad invitations
 - Contribution selection
+- Contributor provision selection
 - Soft cohort reservations
 - Delay requests
 - Operation timeline UI
@@ -265,7 +272,7 @@ Deliver:
 - Transactional ownership transfer
 - Displaced noble spoils
 - Incoming movement policy
-- Rehoming and overflow loss
+- Rehoming and food-source reassignment
 - Final-settlement elimination
 
 Reliability exercise:
@@ -276,7 +283,7 @@ Reliability exercise:
 
 Exit gate:
 
-- Successful and failed conquests conserve gold and preserve all troop and housing invariants.
+- Successful and failed conquests conserve gold and preserve all troop, food-source, and provision invariants.
 
 ## Milestone 9: watchtowers, scouting, and neutral AI
 
@@ -351,7 +358,7 @@ The critical dependency chain is:
 
 1. Authoritative persistence
 2. Durable scheduled actions
-3. Cohort ownership and housing
+3. Cohort ownership, food sources, and provisions
 4. Operation locking
 5. Idempotent combat
 6. Transactional conquest
@@ -372,7 +379,7 @@ If schedule slips, cut in this order:
 Do not cut:
 
 - Durable actions
-- Housing and cohort invariants
+- Food-source, provision, and cohort invariants
 - Multi-origin operations
 - Operation recall
 - Deterministic combat

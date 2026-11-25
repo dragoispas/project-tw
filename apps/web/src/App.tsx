@@ -17,12 +17,57 @@ export function App() {
   )
 }
 
+const villagerJobs = [
+  ['food', 'Food'],
+  ['wood', 'Wood'],
+  ['stone', 'Stone'],
+  ['iron', 'Iron'],
+  ['gold', 'Gold'],
+] as const
+
 function Game() {
   const { getToken } = useAuth()
   const [health, setHealth] = useState<Health | null>(null)
   const [worlds, setWorlds] = useState<World[]>([])
   const [error, setError] = useState<string | null>(null)
   const [settlements, setSettlements] = useState<Settlement[]>([])
+
+  async function moveVillager(
+    worldId: string,
+    settlement: Settlement,
+    job: (typeof villagerJobs)[number][0],
+    change: number,
+  ) {
+    const nextCount = settlement.villagers[job] + change
+    if (nextCount < 0 || (change > 0 && settlement.villagers.free === 0)) return
+
+    const token = await getToken()
+    const response = await fetch(
+      `/worlds/${worldId}/settlements/${settlement.id}/assignments`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          food: settlement.villagers.food,
+          wood: settlement.villagers.wood,
+          stone: settlement.villagers.stone,
+          iron: settlement.villagers.iron,
+          gold: settlement.villagers.gold,
+          [job]: nextCount,
+        }),
+      },
+    )
+
+    if (!response.ok) {
+      setError(`Server responded with ${response.status}`)
+      return
+    }
+
+    setSettlements(await response.json() as Settlement[])
+  }
 
   useEffect(() => {
     let ignore = false
@@ -81,7 +126,25 @@ function Game() {
             {world.name}
             <ul>
               {settlements.map((settlement) => (
-                <li key={settlement.id}>{settlement.name}</li>
+                <li key={settlement.id}>
+                  {settlement.name}
+                  <div>Villagers: {settlement.villagers.total}</div>
+                  <div>Free villagers: {settlement.villagers.free}</div>
+                  <div>Food: {settlement.food} / {settlement.granaryCapacity}</div>
+                  <div>Food per hour: {settlement.foodPerHour}</div>
+                  <div>Wood: {settlement.wood} / {settlement.warehouseCapacity}</div>
+                  <div>Stone: {settlement.stone} / {settlement.warehouseCapacity}</div>
+                  <div>Iron: {settlement.iron} / {settlement.warehouseCapacity}</div>
+                  <div>Gold: {settlement.gold}</div>
+                  <div>Unmined gold: {settlement.goldReserve}</div>
+                  {villagerJobs.map(([job, label]) => (
+                    <div key={job}>
+                      <button type="button" onClick={() => moveVillager(world.id, settlement, job, -1)}>-</button>
+                      {label} villagers: {settlement.villagers[job]}
+                      <button type="button" onClick={() => moveVillager(world.id, settlement, job, 1)}>+</button>
+                    </div>
+                  ))}
+                </li>
               ))}
             </ul>
           </li>

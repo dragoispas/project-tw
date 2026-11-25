@@ -89,7 +89,7 @@ The client can request actions but cannot decide:
 
 - Resource production
 - Affordability
-- Housing availability
+- Food upkeep, granary capacity, and provision availability
 - Unit ownership
 - Travel duration
 - Arrival time
@@ -131,8 +131,9 @@ Every command is authenticated, authorized, validated against current database s
 - Ownership
 - Coordinates
 - Buildings and structural hit points
-- Housing
 - Resource balances
+- Granary and warehouse capacity
+- Food upkeep state
 - Worker assignments
 - Gold reserve
 
@@ -149,7 +150,7 @@ Every command is authenticated, authorized, validated against current database s
 - Ownership
 - Home settlement
 - Current station
-- Housing reservation
+- Food-upkeep source
 - Movement and operation locks
 
 ### Movements
@@ -161,6 +162,7 @@ Every command is authenticated, authorized, validated against current database s
 - Scouting
 - Arrival processing
 - Recall and rerouting
+- Expedition provisions and starvation
 
 ### Operations
 
@@ -170,6 +172,7 @@ Every command is authenticated, authorized, validated against current database s
 - Launch
 - Recall
 - Resolution orchestration
+- Per-contingent provision validation
 
 ### Combat
 
@@ -236,8 +239,10 @@ Principal tables:
 - `construction_queue_entries`
 - `recruitment_queue_entries`
 - `troop_cohorts`
+- `support_requests`
 - `movements`
 - `movement_cohorts`
+- `movement_provisions`
 - `operations`
 - `operation_invitations`
 - `operation_contributions`
@@ -245,6 +250,7 @@ Principal tables:
 - `watchtower_detections`
 - `battle_reports`
 - `report_participants`
+- `starvation_events`
 - `outbox_events`
 - `admin_audit_log`
 - `telemetry_events`
@@ -260,11 +266,11 @@ or a managed chat service if implementation time becomes a risk. Game permission
 Critical commands lock the smallest required aggregate:
 
 - Resource spend: settlement economy row
-- Recruitment: settlement economy, housing, and target queue
-- Troop movement: selected troop cohorts and housing rows
+- Recruitment: settlement economy and target queue
+- Troop movement: selected troop cohorts, supplying granary, and movement provision rows
 - Operation launch: operation plus all contributed cohorts
 - Combat: target settlement, operation, involved cohorts, and resource rows
-- Conquest: target settlement, old owner, beneficiary, nobles, and affected housing rows
+- Conquest: target settlement, old owner, beneficiary, nobles, affected cohorts, and food-source rows
 
 Use `SELECT ... FOR UPDATE` and a consistent lock order. Retry deadlocks and serialization failures with bounded backoff.
 
@@ -279,7 +285,7 @@ Materialize timestamp-based production:
 - During neutral-AI decisions
 - During raid or conquest
 
-The accrual function is deterministic and accepts a server timestamp and world config.
+The accrual function is deterministic and accepts a server timestamp and world config. Food upkeep and starvation materialization use the same timestamp discipline and must be idempotent under retry.
 
 ## Scheduled-action worker
 
@@ -467,11 +473,14 @@ Metrics:
 
 - Double-submit idempotency
 - Worker retry after process termination
-- Simultaneous housing reservations
+- Simultaneous provision reservations
 - Operation launch with stale cohorts
 - Conquest and incoming movement handling
 - Total-gold conservation
 - Final-settlement elimination
+- Food-upkeep materialization and starvation priority
+- Movement provision reservation, recall refund, and under-supply starvation
+- Support request acceptance, dismissal, and host-approved provision withdrawal
 
 ### End to end
 

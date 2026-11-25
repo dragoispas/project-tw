@@ -1,0 +1,17 @@
+Day 6 — Wednesday, November 25, 2026
+
+- Split the server into database, user, world, settlement, and route files.
+- Added 10 starting villagers and the timestamp production is calculated from.
+- Added villager assignments for food, wood, stone, iron, and gold.
+- Returned villagers as total, free, and one count per job.
+- Applied production from the assigned villagers when a settlement is read.
+- Added food upkeep: each food villager produces 70 per hour, and every villager consumes 1.
+- Moved starvation to a later milestone.
+- Added granary and warehouse capacity, both starting at 5,000.
+- Capped food at the granary, and wood, stone, and iron at the warehouse.
+- Left stored gold uncapped.
+- Added an unmined gold reserve of 10,000. Mining stops when it reaches 0 and subtracts what was mined.
+- Saved each world's production rates, food upkeep, and gold reserve in the world config.
+- Production and a new settlement's gold reserve now come from that config.
+- The page shows food per hour from the world config.
+- Marked the finished Milestone 1 items on the roadmap.

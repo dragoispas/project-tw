@@ -9,7 +9,7 @@ Is coordinating an operation understandable and fun without requiring precision 
 - Does delegated command feel safe enough for players to contribute meaningful troops?
 - Can players distinguish relocation, support, and operation commitment?
 - Are deterministic combat results understandable?
-- Does worker and housing allocation create preparation choices without excessive micromanagement?
+- Does worker allocation, food upkeep, and expedition supply create preparation choices without excessive micromanagement?
 - Are raids rewarding enough to motivate operations before conquest?
 - Does finite gold make conquest feel consequential?
 
@@ -33,7 +33,7 @@ Do not rely only on highly experienced Tribal Wars players; they may understand 
 - 80% of active testers create or join an operation without facilitator intervention.
 - 85% correctly identify target, objective, arrival minute, leader, and lock consequence before contributing.
 - Median time from opening a request to valid commitment is under three minutes.
-- Fewer than 10% of failed commitments result from misunderstanding relocation, station, housing, or timing.
+- Fewer than 10% of failed commitments result from misunderstanding relocation, station, provisions, support supply, or timing.
 
 ### Participation
 
@@ -93,8 +93,11 @@ Every event includes:
 - `repair_queued`
 - `recruitment_queued`
 - `recruitment_completed`
-- `housing_blocked`
+- `food_deficit_warning`
+- `starvation_started`
+- `starvation_resolved`
 - `warehouse_capped`
+- `granary_capped`
 
 Useful properties:
 
@@ -103,7 +106,8 @@ Useful properties:
 - Quantity
 - Duration
 - Resource costs
-- Housing before and after
+- Food upkeep before and after
+- Net food balance and time-to-starvation preview
 
 ### Movement
 
@@ -121,6 +125,9 @@ Useful properties:
 - Distance
 - Duration
 - Slowest unit
+- Provision amount
+- Provision duration
+- Starvation risk
 - Detection tier
 - Reroute reason
 
@@ -150,6 +157,7 @@ Useful properties:
 - Time from draft to launch
 - Validation failure reason
 - Whether contributor required schedule delay
+- Whether any contingent was under-supplied
 - Outcome
 
 ### Combat
@@ -234,7 +242,8 @@ Tester must:
 Observe:
 
 - Resource comprehension
-- Housing comprehension
+- Food upkeep and granary comprehension
+- Time-to-starvation comprehension
 - Queue clarity
 
 ### Scenario 2: relocation versus support
@@ -242,13 +251,14 @@ Observe:
 Tester must:
 
 1. Permanently relocate troops between owned settlements.
-2. Send support to another player.
-3. Explain which settlement pays housing in each case.
-4. Redirect support from its current station.
+2. Choose provisions for the relocation journey.
+3. Send a support request to another player.
+4. Explain when sender supply is used and when the host pays upkeep.
+5. Redirect support from its current station with approved provisions.
 
 Failure signal:
 
-- Tester expects support to transfer ownership or destination housing.
+- Tester expects support to transfer ownership, skip host acceptance, or spend host food without approval.
 
 ### Scenario 3: first operation
 
@@ -264,8 +274,9 @@ Contributors:
 
 1. Inspect the request.
 2. Select cohorts from different origins.
-3. Commit.
-4. Explain who can recall after launch.
+3. Allocate provisions.
+4. Commit.
+5. Explain who can recall after launch and when troops would starve.
 
 ### Scenario 4: watchtower
 
@@ -368,7 +379,9 @@ Open questions:
 
 - Gold conservation delta
 - Negative resource attempts
-- Housing over-allocation attempts
+- Food-source double-accounting attempts
+- Provision over-cap attempts
+- Starvation resolution retries
 - Cohorts with multiple locks
 - Operations without exactly one completion state
 - Reports missing participants

@@ -29,7 +29,7 @@ This document describes the intended game, not a commitment to implement every s
 The first 2–3 month private multiplayer slice targets 10–30 invited players in one accelerated world. It includes:
 
 - One civilization
-- Settlement economy, workers, housing, storage, and buildings
+- Settlement economy, workers, food upkeep, storage, and buildings
 - The shared base troop roster
 - Basic squads and operation invitations
 - Movement, support, relocation, scouting, and watchtower detection
@@ -146,15 +146,16 @@ A settlement is captured only when all of these conditions are met:
 
 - Civilians still inside the settlement, including civilians in its hiding place, remain with the settlement and serve the new owner.
 - Troop and civilian relocations are committed when ordered and complete normally even if their origin settlement is captured.
-- Deployed troops whose home settlement is captured are automatically rehomed into available housing at another settlement belonging to their owner.
+- Deployed troops whose home settlement is captured are automatically rehomed to another settlement belonging to their owner.
 - Rehomed troops continue their existing attack or support command.
-- Troops that cannot be rehomed because insufficient owned housing exists are lost.
+- Rehomed troops add to the destination settlement's food requirement.
+- Troops that cannot be rehomed because the owner has no remaining settlement are lost.
 - If the captured settlement was the player's final settlement, that player is eliminated and their remaining troops and movements are removed.
 - Foreign support defending the settlement is destroyed when conquest succeeds because the defending force cannot retreat.
 - A captured settlement can be reconquered immediately through the normal noble, battle, and occupation-power rules.
 - Relocations travelling toward a settlement that changes owner reroute across settlements owned by the relocating units' player.
-- Available destination housing is filled first.
-- Relocating units for which no owned housing remains are lost.
+- Relocating units reroute to another settlement owned by their player when possible.
+- Relocating units for which no owned destination remains are lost.
 - Incoming support travelling toward a settlement that changes owner turns around and returns to its home settlement.
 - Incoming attacks continue and attack the settlement's new owner.
 
@@ -248,25 +249,35 @@ Settlements use five stored resources:
 - Iron
 - Gold
 
-Population capacity is provided by housing rather than treated as a spendable resource.
+Population is not limited by a hard capacity building. Players can overrecruit troops, workers, and other civilians if they can afford the economic consequences.
 
-Housing capacity is consumed by:
+Every population unit has an ongoing food requirement:
 
 - Troops
-- Merchants
-- Resource workers
+- Villagers, including resource workers
+- Merchants and other civilian specialists
 
-Ordinary buildings do not consume housing capacity.
+Food therefore acts as the main soft population cap. A settlement remains stable only while food production and stored food can cover its population requirement.
 
 Each resource should have a distinct economic purpose so that the five-resource economy produces meaningful decisions instead of interchangeable costs. The exact cost distribution remains open. A starting direction is:
 
-- Food for recruitment and population-related growth
+- Food for recruitment, population growth, upkeep, and military provisions
 - Wood for common construction, light units, and siege equipment
 - Stone for headquarters, walls, and defensive structures
 - Iron for armored and advanced military units
 - Gold as the market currency and the resource bound into nobles
 
-Continuous troop upkeep is not currently part of the design. Recruitment costs and housing capacity should limit army growth without punishing players for being offline.
+Food upkeep is part of the design. Recruitment costs limit short-term growth, while ongoing food requirements limit unsustainable armies and oversized civilian populations.
+
+If a settlement's food production does not outpace its food requirement, it consumes stored food to cover the deficit. When stored food can no longer cover the deficit, troops and villagers starve gradually according to visible starvation rules.
+
+Starvation should be slow enough to warn players and create recovery opportunities, but meaningful enough that permanently overrecruited settlements cannot ignore their food balance.
+
+Players can configure starvation priority for each settlement and for each expedition. The default should fit common play without micromanagement, while advanced players can choose whether civilians, ordinary troops, expensive troops, or specific unit classes are protected first.
+
+Food-balance UI must clearly show net food change, stored food, time until starvation, and which population groups are currently at risk. Expedition UI must show how long the selected provisions will last before the player launches the movement.
+
+Exact starvation order, warning thresholds, loss rates, default priority, and whether troops or civilians suffer first remain open balance settings.
 
 #### Resource production
 
@@ -280,7 +291,7 @@ Continuous troop upkeep is not currently part of the design. Recruitment costs a
 
   `production = assigned workers × resource rate × building efficiency × terrain affinity`
 
-- Workers consume housing capacity, creating a direct trade-off between economic production and military or merchant capacity.
+- Workers increase the settlement's food requirement, creating a direct trade-off between economic production and population pressure.
 - Workers are recruited using food and training time.
 - Recruited workers are generic rather than tied permanently to one resource.
 - Workers can be reassigned between production buildings. Whether reassignment is immediate or requires a short transition remains open.
@@ -322,7 +333,7 @@ Gold uses a fixed circulating-supply model:
 - The public exchange does not directly match one non-gold resource for another.
 - Players can still send direct resource shipments outside the public exchange.
 - Trade uses physical merchants rather than an instant global exchange.
-- Merchants consume housing capacity.
+- Merchants increase their home settlement's food requirement.
 - Merchant carrying capacity and travel time constrain trade throughput.
 - Merchants are unavailable while travelling and must complete their journey before being reused.
 - A settlement does not need merchants merely to create or receive an offer.
@@ -342,12 +353,13 @@ Gold uses a fixed circulating-supply model:
 - Direct private troop sales are not part of the initial design.
 - Nobles cannot be traded; ordinary infantry, cavalry, scouts, and siege units can be traded.
 - Only idle troops at a seller-controlled settlement can be listed.
-- Listed troops are locked and continue consuming the seller's housing until payment arrives and the sale completes.
+- Listed troops are locked and continue adding to the seller settlement's food requirement until payment arrives and the sale completes.
 - Troop listings do not require the seller to own or commit any merchants.
-- When an order matches, the buyer selects an owned destination with enough housing, and that housing is reserved.
+- When an order matches, the buyer selects an owned destination for the purchased troops.
 - The buyer must have enough idle merchants to carry the gold payment from the buyer's settlement to the seller's settlement.
 - Both the buyer's gold and required merchants are committed when the trade begins, preventing either party from cancelling after shipment.
-- When the payment arrives, ownership transfers, seller housing is released, and the purchased troops physically march to the buyer's selected settlement.
+- When the payment arrives, ownership transfers, the troops stop counting against the seller's food requirement, and the purchased troops physically march to the buyer's selected settlement.
+- Purchased troops begin adding to the buyer destination's food requirement when ownership transfers.
 - Purchased troops retain their civilization and unit variant.
 - The buyer's merchants return after delivering payment and remain unavailable until they complete the return journey.
 - Unmatched market listings belonging to a settlement are cancelled when that settlement is captured.
@@ -360,7 +372,7 @@ Gold uses a fixed circulating-supply model:
 
 - Workers and idle merchants are civilians.
 - Players can move civilians between settlements they control.
-- Civilian movements require travel time, and the destination must have enough available housing.
+- Civilian movements require travel time and can worsen the destination's food balance after arrival.
 - Workers produce nothing while travelling, and travelling merchants are unavailable for trade.
 - Every settlement has an inherent civilian hiding place rather than a separately constructed or upgraded building.
 - Hiding-place capacity scales automatically with overall settlement development.
@@ -370,10 +382,14 @@ Gold uses a fixed circulating-supply model:
 
 #### Storage
 
-- Each settlement has one upgradeable warehouse.
-- The warehouse provides a separate storage-capacity limit for food, wood, stone, iron, and gold.
-- Production stops or overflows are discarded when the relevant resource reaches its capacity.
-- Exact capacity scaling and upgrade requirements remain open.
+- Each settlement has one upgradeable warehouse for wood, stone, and iron.
+- Stored gold is uncapped. The finite limit is the unmined gold reserve, not warehouse space.
+- Each settlement also has one upgradeable granary dedicated to food storage.
+- The granary creates a buffer for short periods where food consumption outpaces food production.
+- Stored food can cover upkeep deficits, pay recruitment costs, and provision military movements.
+- Food production stops or overflows are discarded when the granary reaches capacity.
+- Wood, stone, and iron production stops or overflows are discarded when the warehouse reaches the relevant resource capacity.
+- Exact warehouse capacity, granary capacity, scaling, and upgrade requirements remain open.
 
 #### Raiding and loot
 
@@ -398,6 +414,28 @@ Exact production rates, terrain bonuses, and worker training location and durati
 - Final arrival times are rounded to the game's one-minute tick resolution.
 - Roads and player-controlled routes are not part of the initial movement model.
 
+#### Night rest, provisions, and fatigue
+
+- Military movements that cross night periods require marching troops to rest by default.
+- Night rest is a movement and logistics rule rather than an invulnerability window; combat can still resolve at night if the movement plan accepts the required consequences.
+- Launching an attack, operation, support redirection, relocation, or other expedition-style military movement prompts the player to allocate food provisions from the supplying granary.
+- The UI shows the recommended provision amount for the expected expedition duration and how long the chosen supply will last.
+- Recommended provisions are based on troop count, unit types, outbound travel time, return travel time where applicable, and any planned night rest.
+- Provision food is committed when the movement launches and is not available for settlement use while the movement is active.
+- Troops assigned to a provisioned military movement consume those provisions instead of continuous food upkeep from their home settlement while they are away.
+- If provisions run out during travel, the affected troops begin starving according to the expedition's starvation priority.
+- Return travel consumes the committed expedition provisions unless a movement type explicitly defines a different supply source.
+- Unused provisions return to the relevant settlement granary when the expedition ends.
+- Ordinary settlement upkeep resumes when the troops return, relocate, or become stationed again.
+- Relocating troops add any unused provisions to the destination granary on arrival.
+- Attacking players can intentionally under-supply a raid if they expect stolen food to feed the return trip, but food consumed on the return is not returned as loot.
+- The operation leader can choose a night-rest policy before launch, ranging from full rest to forced marching.
+- Less night rest reduces total travel time but applies fatigue to the affected troops.
+- Fatigue reduces combat strength for the movement's resolution and should be visible in the launch preview before troops are committed.
+- Fatigue should not create hidden randomness; it is a deterministic modifier derived from the chosen rest policy and travel schedule.
+- Fatigue clears after the troops complete their return or spend enough time resting at a valid station.
+- Exact provision capacity limits, food refunds or extra costs for recalled and delayed movements, whether provisions count against carrying capacity, rest schedules, fatigue curve, recovery timing, and whether different unit classes fatigue differently remain open balance settings.
+
 ### 12. Combat foundation
 
 - Combat uses unit classes with clear strengths and counters.
@@ -408,7 +446,7 @@ Exact production rates, terrain bonuses, and worker training location and durati
 - Every civilization retains access to the essential battlefield answers represented by the shared roster.
 - Civilizations can replace selected base units with distinctive variants.
 - Civilization-specific additions are limited to a small number of sidegrades rather than strictly stronger units stacked on top of the complete base roster.
-- A variant can change costs, statistics, movement, housing efficiency, or secondary bonuses while preserving counter-system readability.
+- A variant can change costs, statistics, movement, food upkeep, or secondary bonuses while preserving counter-system readability.
 - Mixed-civilization forces can be evaluated through the same shared counter system.
 - Combat outcomes are deterministic.
 - Results derive from army composition, unit statistics, fortifications, terrain, and other visible modifiers rather than a hidden luck roll.
@@ -427,7 +465,7 @@ Every combat unit has these core statistics:
 
 Units also require strategic and economic attributes:
 
-- Housing usage
+- Food upkeep
 - Recruitment cost
 - Recruitment time
 - Carrying capacity for raids
@@ -443,7 +481,7 @@ Combat can present individual-unit statistics while resolving large groups as co
 - **Archers** provide strong damage from a vulnerable infantry body.
 - **Scouts** are fast reconnaissance units with little direct combat value.
 - **Light cavalry** are fast raiders and counters to exposed archers and scouts.
-- **Heavy cavalry or knights** provide high general combat power at a high economic and housing cost, while remaining vulnerable to spearmen.
+- **Heavy cavalry or knights** provide high general combat power at a high economic and food-upkeep cost, while remaining vulnerable to spearmen.
 - **Rams** specialize in damaging walls and similar fortifications during the siege phase.
 - **Catapults** specialize in damaging a declared settlement building during the siege phase.
 
@@ -479,32 +517,39 @@ Combat can present individual-unit statistics while resolving large groups as co
 ##### Relocation
 
 - Players can permanently relocate troops between settlements they control.
-- A receiving settlement must have enough available housing for the incoming troops.
-- Required destination housing is reserved when the relocation order is issued, preventing overbooking through simultaneous movements.
-- When relocation is ordered, the destination immediately becomes the troops' home settlement and assumes their housing cost.
-- Housing at the origin is released at that time.
+- A receiving settlement does not need free population capacity, but the incoming troops increase its food requirement.
+- The relocating player chooses how much food to send with the troops for the journey.
+- When relocation is ordered, the destination becomes the troops' committed home for relocation and destination-capture rules, but it does not pay ordinary food upkeep until arrival.
+- The origin settlement stops paying ordinary upkeep when the troops leave and begin consuming carried provisions.
 - The troops' current location remains at their origin or in transit until physical arrival.
-- After arrival, the receiving settlement also becomes their current station.
+- During travel, the relocating troops consume their carried provisions rather than drawing continuous upkeep from either settlement.
+- After arrival, the receiving settlement also becomes their current station and normal food upkeep begins there.
+- Any unused relocation provisions are added to the destination granary on arrival.
 - Troops relocated from settlement A to settlement B can later be relocated from B to settlement C under the same rules.
 
 ##### Support
 
-- Any player can send support to another settlement; an alliance relationship is not required.
-- Support does not require approval from the receiving player before it is sent.
+- Any player can request to send support to another settlement; an alliance relationship is not required.
+- The receiving player sees the proposed support troops, sender-allocated supply, estimated arrival time, and expected food upkeep before accepting or denying the request.
+- Support launches only after the receiving player accepts the request.
 - Supporting troops are stationed at the receiving settlement without changing their home settlement.
-- Supporting troops continue consuming housing at the sender's home settlement; the receiving settlement provides no housing for them.
+- Sender-allocated supply feeds the support movement and can continue feeding the support after arrival until that supply is exhausted.
+- After sender-allocated supply is exhausted, accepted support consumes food from the receiving settlement while it remains stationed there.
 - Ownership and command remain with the sender.
 - The receiving settlement benefits from the troops in defensive combat.
 - The receiving player can dismiss support, causing it to leave, but cannot redirect or take ownership of it.
 - The sender can recall supporting troops or redirect them directly from settlement B to another valid settlement C without first returning them to their home settlement A.
-- Redirected troops use their current station as the movement origin while continuing to consume housing at their home settlement.
+- Redirected troops use their current station as the movement origin and require provisions while in transit.
+- The owner of supporting troops cannot spend the receiving player's food for an outgoing movement unless the receiving player explicitly approves the provision withdrawal.
+- If the receiving player does not provide provisions for outgoing support, the troop owner must supply food separately, recall the troops, or leave them stationed.
+- Once redirected support becomes stationed again, it resumes consuming food according to that station's accepted supply policy.
 - Supporting troops defend the settlement where they are stationed regardless of the sender's external diplomatic relationships.
 - A player cannot attack a settlement while their own support remains stationed there; that support must first be recalled or redirected.
 - Stationed support can join an offensive operation only when its owner explicitly commits it.
 
 ##### Shared movement rules
 
-- Troops sent on an attack or operation continue consuming housing at their current home settlement because the hostile target is not a receiving home settlement.
+- Troops sent on an attack or operation consume their allocated movement provisions while away instead of continuous food upkeep at their current home settlement.
 - Each movement requires its full coordinate-based travel time; redeployment never teleports troops or preserves an earlier origin.
 - A movement or operation launches from the troops' current station.
 - Exact cancellation, diversion, destination-capture, and lost-home behavior remain open.
@@ -585,7 +630,7 @@ Exact troop numbers, noble presence, and the operation's objective are not autom
 
 - Watchtower detection is the only warning protection for offline players.
 - Noble operations do not receive a guaranteed minimum detection period.
-- The game does not provide a daily sleep window during which combat is prevented.
+- The game does not provide a daily sleep window during which combat is prevented; night protection is handled through the movement rest, provisions, and fatigue system.
 - The game does not provide an invulnerable vacation mode.
 - A world account has one primary owner and can invite additional co-managers.
 - The primary owner can grant each co-manager any subset of the permissions available on the account, including full gameplay control.
@@ -741,7 +786,7 @@ The game does not sell:
 - Troops or nobles
 - Construction or recruitment speed
 - Additional active production queues
-- Worker, merchant, or housing capacity
+- Worker capacity, merchant capacity, or food-upkeep relief
 - Combat bonuses
 - Watchtower or scouting information
 - Protection from attacks
@@ -787,8 +832,8 @@ If cosmetic revenue cannot sustain development, paid access to additional worlds
 - Headquarters and building levels provide the MVP's progression and unit unlocks.
 - The initial building roster contains:
   - Headquarters
-  - Housing
   - Warehouse
+  - Granary
   - Farm
   - Lumber-production building
   - Stone quarry

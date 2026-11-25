@@ -1,1 +1,4 @@
-Created the documents for the game design and mvp timeline
+Day 1 — Game design
+
+- Wrote the game design document.
+- Wrote the MVP spec, architecture, roadmap, and supporting design docs.

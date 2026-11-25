@@ -21,7 +21,9 @@ gameConfig
   speed
   spawn
   economy
-  housing
+  foodUpkeep
+  granary
+  expeditionSupply
   buildings
   units
   counters
@@ -61,6 +63,7 @@ Use separate multipliers so testing can accelerate progression without making mo
 - Construction and repair: 12x
 - Worker training: 12x
 - Military recruitment: 12x
+- Food upkeep and starvation: 12x
 - Military travel: 6x
 - Neutral-AI decisions: 12x
 
@@ -77,8 +80,9 @@ The displayed duration is always the accelerated duration experienced by testers
 - Gold stored: 0
 - Gold reserve: 10,000
 - Workers: 40
-- Housing capacity: 100
 - Initial unassigned workers: 10
+- Granary capacity: 5,000
+- Warehouse capacity per non-food resource: 5,000
 
 ### Base production per assigned worker per production hour
 
@@ -105,25 +109,46 @@ This keeps most scaling in worker capacity rather than multiplying capacity and 
 
 - Cost: 50 food
 - Base training time: 60 minutes
-- Housing: 1
+- Food upkeep: 1 per production hour
 - Workers are generic and reassign immediately in the private slice.
 
 ### Warehouse
 
-- Level 1 capacity per resource: 5,000
+- Stores wood, stone, and iron.
+- Level 1 capacity per stored resource: 5,000
 - Capacity growth per level: 1.65x
 - Maximum level: 10
 - Production at capacity is discarded.
 
-Gold reserve and stored-gold capacity are separate constraints.
+Stored gold is uncapped. Mining is limited only by the remaining gold reserve.
 
-### Housing
+### Granary
 
-- Level 1 capacity: 100
-- Capacity growth per level: 1.5x
+- Stores food.
+- Level 1 capacity: 5,000
+- Capacity growth per level: 1.65x
 - Maximum level: 10
-- Workers and troops consume housing.
-- Merchants are deferred.
+- Food production at capacity is discarded.
+- Stored food covers upkeep deficits, recruitment costs, and expedition provisions.
+
+### Food upkeep
+
+- Workers, troops, merchants, and other population units consume food upkeep.
+- Food upkeep is accrued when settlement economy state is materialized.
+- A settlement with negative net food consumes stored food from the granary.
+- When the granary cannot cover the deficit, starvation begins.
+- Default starvation priority: preserve nobles, then workers, then ordinary troops by proportional food upkeep.
+- Exact starvation priority is configurable per settlement and per expedition.
+
+### Expedition supply
+
+- Movement launch UI recommends provisions for the expected expedition duration.
+- Players may choose less than the recommendation.
+- Provision capacity is capped at expected duration plus 25% safety margin.
+- Provisions do not count as raid loot, but provision capacity may reduce loot capacity if later simulations require that constraint.
+- Unused provisions return to the relevant granary when a movement ends.
+- Relocation deposits unused provisions into the destination granary.
+- Attacks can use raided food for the return trip, reducing returned loot.
 
 ## Generic building progression
 
@@ -142,7 +167,7 @@ Unless overridden:
 
 Unlock proposal:
 
-- HQ 1: housing, warehouse, farm, lumber building
+- HQ 1: warehouse, granary, farm, lumber building
 - HQ 2: stone quarry, barracks
 - HQ 3: iron mine, wall
 - HQ 4: archery range, watchtower
@@ -203,7 +228,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 10
 - Hit points: 90
 - Armor: 5
-- Housing: 1
+- Food upkeep: 1
 - Base travel: 18 minutes per coordinate unit
 - Carrying capacity: 25
 - Training time: 12 minutes
@@ -215,7 +240,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 18
 - Hit points: 130
 - Armor: 15
-- Housing: 1
+- Food upkeep: 1
 - Base travel: 22 minutes per coordinate unit
 - Carrying capacity: 15
 - Training time: 18 minutes
@@ -226,7 +251,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 24
 - Hit points: 70
 - Armor: 3
-- Housing: 1
+- Food upkeep: 1
 - Base travel: 20 minutes per coordinate unit
 - Carrying capacity: 10
 - Training time: 18 minutes
@@ -238,7 +263,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 2
 - Hit points: 50
 - Armor: 1
-- Housing: 1
+- Food upkeep: 1
 - Base travel: 8 minutes per coordinate unit
 - Carrying capacity: 0
 - Training time: 15 minutes
@@ -250,7 +275,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 38
 - Hit points: 125
 - Armor: 8
-- Housing: 2
+- Food upkeep: 2
 - Base travel: 10 minutes per coordinate unit
 - Carrying capacity: 80
 - Training time: 30 minutes
@@ -262,7 +287,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 65
 - Hit points: 260
 - Armor: 28
-- Housing: 4
+- Food upkeep: 4
 - Base travel: 15 minutes per coordinate unit
 - Carrying capacity: 50
 - Training time: 60 minutes
@@ -274,7 +299,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 5
 - Hit points: 220
 - Armor: 20
-- Housing: 5
+- Food upkeep: 5
 - Base travel: 30 minutes per coordinate unit
 - Carrying capacity: 0
 - Training time: 90 minutes
@@ -286,7 +311,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 5
 - Hit points: 160
 - Armor: 10
-- Housing: 8
+- Food upkeep: 8
 - Base travel: 30 minutes per coordinate unit
 - Carrying capacity: 0
 - Training time: 120 minutes
@@ -298,7 +323,7 @@ Values are starting points for simulation, not final balance.
 - Attack: 1
 - Hit points: 100
 - Armor: 5
-- Housing: 10
+- Food upkeep: 10
 - Base travel: 35 minutes per coordinate unit
 - Carrying capacity: 0
 - Gold bound: 10,000
@@ -403,7 +428,7 @@ Approximate size bands:
 - Large
 - Massive
 
-Thresholds are based on total housing rather than raw unit count.
+Thresholds are based on total food upkeep rather than raw unit count.
 
 Detection tier by watchtower depth:
 
@@ -466,7 +491,7 @@ These formulas require simulation before the first conquest test.
 
 - Decision interval: 30 real minutes
 - Resource safety reserve before spending: 20%
-- Primary priorities: housing pressure, production bottleneck, warehouse pressure, wall, defensive troops
+- Primary priorities: food pressure, granary pressure, production bottleneck, warehouse pressure, wall, defensive troops
 - Never spend gold on a noble
 - Defensive mix target:
   - 40% spearmen
@@ -496,5 +521,9 @@ Run deterministic simulations before implementation sign-off for:
 8. Noble survival and occupation thresholds
 9. Gold time-to-noble
 10. Neutral-settlement growth over seven accelerated days
+11. Food-upkeep breakpoints for workers and army sizes
+12. Expedition provision defaults, under-supply risk, and recall refunds
+13. Granary capacity and starvation warning windows
+14. Support request food burden and accepted-support upkeep
 
 No provisional value becomes a locked design rule merely because it appears in this file.

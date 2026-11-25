@@ -1,0 +1,9 @@
+Day 5 — Tuesday, November 24, 2026
+
+- Set up Clerk sign-in in the web app.
+- Verified Clerk tokens on the server.
+- Added the users table and linked each settlement to its owner.
+- Signed in locally and saw the owned settlement.
+- Created the GitHub repository.
+- Moved deployment to the private-test milestone.
+- Added CI for typechecking and database migrations.

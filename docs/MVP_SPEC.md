@@ -28,7 +28,7 @@ The slice tests whether:
 3. Delegating command feels trustworthy and consequential.
 4. One-minute resolution removes latency and script advantages.
 5. Deterministic counter-based combat produces understandable reports.
-6. Worker allocation and housing create meaningful preparation decisions.
+6. Worker allocation, food upkeep, granary storage, and expedition supply create meaningful preparation decisions.
 7. Raiding and conquest provide reasons to coordinate repeatedly.
 
 ## Included systems
@@ -47,11 +47,15 @@ The slice tests whether:
 ### Settlement economy
 
 - Food, wood, stone, iron, and finite gold
-- Housing consumed by workers and troops
+- Food upkeep consumed by workers, troops, support, and other population
+- Granary food storage and starvation warnings
+- Expedition provisions for movements
 - Recruitable generic workers
 - Worker assignment across production buildings
 - Passive timestamp-based production
-- One warehouse with separate resource caps
+- One granary for food
+- One warehouse with separate caps for wood, stone, and iron
+- Uncapped stored gold
 - One settlement gold reserve equal to one noble cost
 - No market or merchants in the private slice
 - No civilization or technology choices
@@ -61,8 +65,8 @@ The slice tests whether:
 The slice supports:
 
 - Headquarters
-- Housing
 - Warehouse
+- Granary
 - Farm
 - Lumber-production building
 - Stone quarry
@@ -90,7 +94,7 @@ The market is represented as a disabled future building and is not constructible
 - Catapults
 - Nobles
 
-Each unit has configurable attack, hit points, armor, movement speed, housing, cost, training time, carrying capacity, and class bonuses.
+Each unit has configurable attack, hit points, armor, movement speed, food upkeep, cost, training time, carrying capacity, and class bonuses.
 
 ### Squads
 
@@ -106,8 +110,9 @@ Each unit has configurable attack, hit points, armor, movement speed, housing, c
 - Coordinate-distance travel
 - One-minute arrival resolution
 - Current station and home settlement tracked separately
+- Movement provisions and remaining supply tracked
 - Permanent relocation between owned settlements
-- Support stationing at another player’s settlement
+- Support requests to another player’s settlement
 - Support recall and redirection
 - Scout missions
 - Operation movement
@@ -121,6 +126,7 @@ Each unit has configurable attack, hit points, armor, movement speed, housing, c
 - Declare conquest beneficiary when applicable
 - Invite squad members
 - Contributors pledge exact troop cohorts
+- Contributors allocate provisions for their own contingents
 - Contributors can withdraw before launch
 - Leader can accept commitments and launch
 - Troops become locked at launch
@@ -225,7 +231,7 @@ The slice is functionally complete when:
 11. A successful raid distributes loot correctly.
 12. A successful conquest transfers settlement ownership and handles nobles and gold correctly.
 13. Watchtower detection changes as an operation crosses detection range.
-14. Support and relocation preserve housing and ownership invariants.
+14. Support and relocation preserve food-source, provision, and ownership invariants.
 15. Administrators can inspect and recover a stuck test world without direct database editing.
 
 ## Quality requirements
