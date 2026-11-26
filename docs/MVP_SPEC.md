@@ -48,23 +48,32 @@ The slice tests whether:
 
 - Food, wood, stone, iron, and finite gold
 - Food upkeep consumed by workers, troops, support, and other population
-- Granary food storage and starvation warnings
+- Granary food storage, default starvation behavior, and starvation warnings
 - Expedition provisions for movements
-- Recruitable generic workers
+- Five Headquarters or Town Hall tiers
+- Generic workers granted on every Headquarters or Town Hall tier upgrade
+- Development-milestone worker grants deferred beyond the private slice
+- Economic and military Headquarters or Town Hall branch bonuses deferred beyond the private slice
 - Worker assignment across production buildings
+- Worker assignment to construction, with construction workers consuming food and producing nothing
 - Passive timestamp-based production
 - One granary for food
 - One warehouse with separate caps for wood, stone, and iron
 - Uncapped stored gold
 - One settlement gold reserve equal to one noble cost
 - No market or merchants in the private slice
+- No custom starvation policies in the private slice
 - No civilization or technology choices
 
 ### Buildings
 
-The slice supports:
+Detailed building roles are defined in `docs/BUILDINGS.md`.
 
-- Headquarters
+Every building included in the slice is unlocked for construction from settlement creation.
+
+A new settlement begins with these buildings already constructed:
+
+- Headquarters or Town Hall at tier 1
 - Warehouse
 - Granary
 - Farm
@@ -72,6 +81,9 @@ The slice supports:
 - Stone quarry
 - Iron mine
 - Gold mine
+
+The following buildings are unlocked but must be constructed:
+
 - Barracks
 - Archery range
 - Stable
@@ -81,6 +93,25 @@ The slice supports:
 - Noble building
 
 The market is represented as a disabled future building and is not constructible in this slice.
+
+Building level caps:
+
+- Headquarters or Town Hall: 5 tiers
+- Farm, lumber production building, stone quarry, and iron mine: 5 levels
+- Gold Mine: 1 level
+- Warehouse and Granary: 10 levels
+- Barracks, Archery Range, Stable, and Siege Workshop: 5 levels
+- Wall and Watchtower: 5 levels
+- Noble Building: 1 level
+
+Construction rules:
+
+- Resources are spent when construction is queued.
+- Progress requires worker-hours.
+- Players can increase or decrease assigned construction workers at any time.
+- Zero assigned workers pauses construction.
+- Construction workers consume food and produce no resources.
+- Cancelling construction returns a configured portion of invested resources.
 
 ### Troops
 
@@ -95,6 +126,8 @@ The market is represented as a disabled future building and is not constructible
 - Nobles
 
 Each unit has configurable attack, hit points, armor, movement speed, food upkeep, cost, training time, carrying capacity, and class bonuses.
+
+All listed non-noble troop types are available from level 1 of their associated recruitment building. Recruitment-building upgrades increase recruitment speed rather than unlocking additional MVP units.
 
 ### Squads
 
@@ -209,6 +242,8 @@ All administrative mutations are logged.
 - Co-managers and sitter permissions
 - Production-grade multi-account detection
 - Public registration and onboarding campaign
+- Guided new-player tutorial
+- Trade and transfer anti-grief system
 - Vacation and inactivity conversion
 - External gold pits
 - Mobile-first layouts
@@ -219,20 +254,21 @@ All administrative mutations are logged.
 The slice is functionally complete when:
 
 1. An invited tester can sign in and enter the private world.
-2. A player can produce resources, recruit workers, assign workers, construct buildings, and recruit troops.
-3. Resource state remains correct across logout and server restart.
-4. A player can create a squad and invite another tester.
-5. A squad member can create an operation and request troops.
-6. Multiple origins can contribute and arrive in the same minute.
-7. Contributors cannot modify launched commitments.
-8. The leader can recall an operation before resolution.
-9. Combat resolves exactly once despite retries or server restarts.
-10. Every participant receives the correct report and ownership-proportional casualties.
-11. A successful raid distributes loot correctly.
-12. A successful conquest transfers settlement ownership and handles nobles and gold correctly.
-13. Watchtower detection changes as an operation crosses detection range.
-14. Support and relocation preserve food-source, provision, and ownership invariants.
-15. Administrators can inspect and recover a stuck test world without direct database editing.
+2. A player can produce resources, receive worker grants from Headquarters or Town Hall tier upgrades, assign workers, construct buildings, and recruit troops.
+3. Construction spends resources upfront, progresses by worker-hours, reschedules when worker allocation changes, pauses at zero workers, and returns the configured refund when cancelled.
+4. Resource state remains correct across logout and server restart.
+5. A player can create a squad and invite another tester.
+6. A squad member can create an operation and request troops.
+7. Multiple origins can contribute and arrive in the same minute.
+8. Contributors cannot modify launched commitments.
+9. The leader can recall an operation before resolution.
+10. Combat resolves exactly once despite retries or server restarts.
+11. Every participant receives the correct report and ownership-proportional casualties.
+12. A successful raid distributes loot correctly.
+13. A successful conquest transfers settlement ownership and handles nobles and gold correctly.
+14. Watchtower detection changes as an operation crosses detection range.
+15. Support and relocation preserve food-source, provision, and ownership invariants.
+16. Administrators can inspect and recover a stuck test world without direct database editing.
 
 ## Quality requirements
 

@@ -130,7 +130,8 @@ A settlement is captured only when all of these conditions are met:
 
 #### Noble creation
 
-- Nobles are created through a specialized building unlocked at a required headquarters level.
+- Nobles are created through a specialized building that is unlocked from settlement creation but must be constructed.
+- The Noble Building has 1 level.
 - Creating a noble requires gold.
 - Noble creation is the only game-system action that binds gold; market trades merely transfer gold between players.
 - The finite world gold supply therefore constrains noble availability and territorial expansion.
@@ -140,7 +141,7 @@ A settlement is captured only when all of these conditions are met:
 - If a governing noble is displaced by reconquest, its bound gold becomes battle spoils owned by the new conqueror.
 - Noble gold is never permanently destroyed.
 - This caps simultaneous noble-backed expansion without imposing a finite number of conquest attempts.
-- The exact headquarters requirement, building rules, and noble cost remain open.
+- The exact noble-building resource cost, worker-hours, building rules, and noble cost remain open.
 
 #### Settlement ownership changes
 
@@ -231,13 +232,24 @@ The following controls are accepted in principle, but their exact implementation
 - Every settlement can eventually construct all buildings and recruit all units available to its native civilization.
 - Civilization, geography, development state, and current military composition provide variation rather than a permanent economic or military role.
 - Late-game management tools such as build templates or repeatable queues should be considered to prevent identical settlements from creating excessive micromanagement.
-- Every settlement has an upgradeable headquarters.
-- Headquarters levels unlock additional buildings and raise the maximum levels available to other buildings.
-- Military-building levels unlock the troop types associated with those buildings.
+- Every settlement has an upgradeable Headquarters or Town Hall with 5 major tiers.
+- Tier 1 is the base tier, and every upgrade through tiers 2–5 grants additional workers.
+- Every building enabled for the world is unlocked for construction from settlement creation.
+- MVP military buildings have 5 levels, make all associated MVP units available at level 1, and increase recruitment speed with every upgrade.
 - Basic troop access does not require a separate technology system.
 - Technologies may provide another progression layer later, but their design remains open.
-- Headquarters upgrades should have development prerequisites or sufficiently meaningful costs so that rushing only the headquarters is not always optimal.
-- Exact building lists, level caps, prerequisites, costs, construction times, and automation rules remain open.
+- Advanced buildings and upgrades require greater resource investment and worker-hours, making them expensive opportunity costs during early settlement development.
+- Economic and military branch choices are a backlogged post-MVP progression extension; the MVP uses worker grants without branch bonuses.
+- Construction resources are paid upfront.
+- Construction requires worker-hours and progresses according to:
+
+  `construction duration = remaining worker-hours / assigned construction workers`
+
+- Players can increase or decrease construction workers at any time.
+- Assigning zero workers pauses construction without losing progress.
+- Construction workers consume food and produce no resources.
+- Cancelling construction returns a configured portion of invested resources.
+- Exact building lists, level caps, resource costs, worker-hours, cancellation refunds, and automation rules remain open.
 
 ### 10. Economy and population
 
@@ -249,7 +261,7 @@ Settlements use five stored resources:
 - Iron
 - Gold
 
-Population is not limited by a hard capacity building. Players can overrecruit troops, workers, and other civilians if they can afford the economic consequences.
+Population is not limited by a hard capacity building. Players can overrecruit troops and accept population growth if they can afford the economic consequences.
 
 Every population unit has an ongoing food requirement:
 
@@ -273,7 +285,7 @@ If a settlement's food production does not outpace its food requirement, it cons
 
 Starvation should be slow enough to warn players and create recovery opportunities, but meaningful enough that permanently overrecruited settlements cannot ignore their food balance.
 
-Players can configure starvation priority for each settlement and for each expedition. The default should fit common play without micromanagement, while advanced players can choose whether civilians, ordinary troops, expensive troops, or specific unit classes are protected first.
+The first implementation uses one clear default starvation priority rather than custom per-settlement or per-expedition policies. Custom starvation policies can be added later if playtesting shows that players need that control.
 
 Food-balance UI must clearly show net food change, stored food, time until starvation, and which population groups are currently at risk. Expedition UI must show how long the selected provisions will last before the player launches the movement.
 
@@ -283,17 +295,20 @@ Exact starvation order, warning thresholds, loss rates, default priority, and wh
 
 - Every settlement can produce food, wood, stone, and iron indefinitely.
 - Food, wood, stone, iron, and gold each have an associated production building.
-- Production buildings can be upgraded.
+- Farm, lumber production building, stone quarry, and iron mine have 5 levels.
+- The Gold Mine has 1 level and cannot be upgraded.
 - Players assign generic workers to the resource buildings whose output they want to prioritize.
 - Each production-building level increases the number of workers that can be assigned to it.
-- Building levels may also provide a modest efficiency increase, but capacity and efficiency should not both scale so strongly that production grows uncontrollably.
+- Production levels 3 and 5 may also provide modest efficiency milestones, but capacity and efficiency should not both scale so strongly that production grows uncontrollably.
 - A starting production model is:
 
   `production = assigned workers × resource rate × building efficiency × terrain affinity`
 
 - Workers increase the settlement's food requirement, creating a direct trade-off between economic production and population pressure.
-- Workers are recruited using food and training time.
-- Recruited workers are generic rather than tied permanently to one resource.
+- Workers are not manually recruited in the initial design.
+- Headquarters, or the equivalent Town Hall building name chosen later, grants additional workers on every tier upgrade.
+- Development-milestone worker grants may be added later, but are not part of the initial MVP scope.
+- Granted workers are generic rather than tied permanently to one resource.
 - Workers can be reassigned between production buildings. Whether reassignment is immediate or requires a short transition remains open.
 
 #### Finite gold supply
@@ -302,7 +317,7 @@ Exact starvation order, warning thresholds, loss rates, default priority, and wh
 - Each settlement's total reserve is calibrated to the gold cost of creating exactly one noble.
 - With no external gold sources, total initial world gold therefore equals the number of settlements multiplied by one noble cost.
 - The gold mine and its assigned workers extract from that reserve until it is depleted.
-- Gold-mine levels increase worker capacity and may improve extraction efficiency, but do not create additional gold.
+- The Gold Mine has fixed worker capacity; assigned workers determine extraction speed up to that limit.
 - Unmined gold remains attached to the settlement and transfers with it after conquest.
 - Gold-related terrain or civilization bonuses can change extraction speed but not the settlement's total reserve.
 - Gold reserves do not regenerate during a season.
@@ -367,6 +382,7 @@ Gold uses a fixed circulating-supply model:
 - Merchants return to their sender with their cargo when a trade is cancelled by conquest.
 - Markets do not permanently consume gold through listing fees or transaction taxes.
 - Self-trade prevention, linked-account abuse detection, anti-spam order controls, and edge cases involving goods already delivered remain open.
+- A broader trade and transfer anti-grief system is intentionally backlogged. It must address unwanted shipments, storage blocking, abusive linked-account funneling, and market manipulation without prohibiting legitimate diplomacy, gifts, or coordinated economic strategy.
 
 #### Civilian movement and shelter
 
@@ -385,6 +401,7 @@ Gold uses a fixed circulating-supply model:
 - Each settlement has one upgradeable warehouse for wood, stone, and iron.
 - Stored gold is uncapped. The finite limit is the unmined gold reserve, not warehouse space.
 - Each settlement also has one upgradeable granary dedicated to food storage.
+- Warehouse and Granary each have 10 levels, with every level increasing storage capacity.
 - The granary creates a buffer for short periods where food consumption outpaces food production.
 - Stored food can cover upkeep deficits, pay recruitment costs, and provision military movements.
 - Food production stops or overflows are discarded when the granary reaches capacity.
@@ -401,7 +418,7 @@ Gold uses a fixed circulating-supply model:
 - In a multi-player operation, loot is divided proportionally according to each contributor's surviving carrying capacity.
 - Exact protected amounts, resource-selection priority, carrying values, and rounding rules remain open.
 
-Exact production rates, terrain bonuses, and worker training location and duration remain open.
+Exact production rates, terrain bonuses, Headquarters worker grants, and future development-milestone worker grants remain open.
 
 ### 11. Distance and movement
 
@@ -423,7 +440,7 @@ Exact production rates, terrain bonuses, and worker training location and durati
 - Recommended provisions are based on troop count, unit types, outbound travel time, return travel time where applicable, and any planned night rest.
 - Provision food is committed when the movement launches and is not available for settlement use while the movement is active.
 - Troops assigned to a provisioned military movement consume those provisions instead of continuous food upkeep from their home settlement while they are away.
-- If provisions run out during travel, the affected troops begin starving according to the expedition's starvation priority.
+- If provisions run out during travel, the affected troops begin starving according to the configured default expedition starvation priority.
 - Return travel consumes the committed expedition provisions unless a movement type explicitly defines a different supply source.
 - Unused provisions return to the relevant settlement granary when the expedition ends.
 - Ordinary settlement upkeep resumes when the troops return, relocate, or become stationed again.
@@ -505,9 +522,11 @@ Combat can present individual-unit statistics while resolving large groups as co
 - The **stable** recruits scouts, light cavalry, and heavy cavalry or knights.
 - The **siege workshop** constructs rams and catapults.
 - Each building has its own recruitment queue.
-- Building levels unlock associated troop types and may improve recruitment throughput.
-- Headquarters levels gate the construction and maximum levels of these military buildings.
-- Exact unlock levels, queue behavior, and training-speed bonuses remain open.
+- Barracks, Archery Range, Stable, and Siege Workshop each have 5 levels.
+- All associated MVP units are available at building level 1.
+- Every building upgrade increases recruitment speed.
+- All military recruitment buildings are unlocked for construction from settlement creation.
+- Exact queue behavior and recruitment-speed bonuses remain open.
 
 #### Troop stationing and redeployment
 
@@ -581,6 +600,7 @@ Combat can present individual-unit statistics while resolving large groups as co
 - If both sides are completely destroyed in the same round, the defense holds, the attack objective fails, and any attacking noble is lost.
 
 - Combat resolves deterministic internal phases within the same one-minute tick.
+- Walls have 5 levels, with each level increasing structural hit points, defensive benefit, and settlement resistance.
 - During the first phase, rams attack walls and catapults bombard the operation's declared building target.
 - Catapult bombardment occurs before the main army battle, so catapults can damage their target even when the attacking army subsequently loses.
 - Intact fortifications reduce catapult effectiveness, and building durability or damage caps prevent small sacrificial forces from cheaply deleting critical infrastructure.
@@ -610,8 +630,9 @@ Combat can present individual-unit statistics while resolving large groups as co
 ### 14. Watchtowers and operation detection
 
 - Operations are not announced to the target immediately when launched.
-- Every settlement begins with a basic level-one watchtower, ensuring that all players receive at least some warning.
-- Watchtowers can be upgraded to increase their detection radius and the quality of information they reveal.
+- Watchtowers are unlocked from settlement creation but must be constructed before they provide detection.
+- Watchtowers have 5 levels and use nested basic, improved, and advanced detection ranges.
+- Every Watchtower upgrade expands all three detection ranges.
 - An operation becomes visible when its route enters the detection radius of a watchtower belonging to the defender or one of the defender's allies.
 - Alliance members automatically share watchtower detections.
 - Border watchtowers can therefore provide earlier warning for settlements deeper inside allied territory.
@@ -628,7 +649,7 @@ Exact troop numbers, noble presence, and the operation's objective are not autom
 
 #### Offline warning policy
 
-- Watchtower detection is the only warning protection for offline players.
+- Watchtower detection is the only military warning protection for offline players after new-player protection ends.
 - Noble operations do not receive a guaranteed minimum detection period.
 - The game does not provide a daily sleep window during which combat is prevented; night protection is handled through the movement rest, provisions, and fatigue system.
 - The game does not provide an invulnerable vacation mode.
@@ -829,7 +850,12 @@ If cosmetic revenue cannot sustain development, paid access to additional worlds
 - The MVP uses the shared base-unit roster and validates the core operation, economy, raid, and conquest loops before adding civilization asymmetry.
 - Civilization variants and additional civilizations are post-MVP content.
 - Technologies are excluded from the MVP.
-- Headquarters and building levels provide the MVP's progression and unit unlocks.
+- Five Headquarters or Town Hall tiers and other building progression provide the MVP's progression and unit unlocks.
+- Every Headquarters or Town Hall tier upgrade grants workers in the MVP.
+- Economic and military branch upgrades, their bonuses, and broader development-milestone worker grants are deferred.
+- Detailed building roles are defined in `docs/BUILDINGS.md`.
+- All MVP buildings are unlocked for construction from settlement creation.
+- A new settlement begins with only tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, and gold mine already constructed.
 - The initial building roster contains:
   - Headquarters
   - Warehouse
@@ -864,9 +890,10 @@ These should be decided roughly in this order because earlier decisions constrai
 1. Numerical combat balance, fortification durability, and scouting thresholds
 2. Exact alliance permissions and backlogged anti-consolidation rules
 3. Multi-account detection and enforcement details
-4. Inactivity timing and neutral-AI details
-5. Backlogged new-player onboarding
-6. MVP world size and numerical economy balance
+4. Backlogged trade and transfer anti-grief safeguards
+5. Inactivity timing and neutral-AI details
+6. Backlogged new-player guide and onboarding
+7. MVP world size and numerical economy balance
 
 ## First product scope
 

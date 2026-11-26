@@ -61,7 +61,6 @@ Use separate multipliers so testing can accelerate progression without making mo
 
 - Resource production: 12x
 - Construction and repair: 12x
-- Worker training: 12x
 - Military recruitment: 12x
 - Food upkeep and starvation: 12x
 - Military travel: 6x
@@ -83,6 +82,8 @@ The displayed duration is always the accelerated duration experienced by testers
 - Initial unassigned workers: 10
 - Granary capacity: 5,000
 - Warehouse capacity per non-food resource: 5,000
+- Constructed at settlement creation: Headquarters or Town Hall tier 1, warehouse, granary, farm, lumber production building, stone quarry, iron mine, and gold mine
+- Every other world-enabled building is unlocked but unconstructed
 
 ### Base production per assigned worker per production hour
 
@@ -100,16 +101,20 @@ Gold production uses fixed-point arithmetic.
 
 - Worker capacity at level 1: 20
 - Additional worker capacity per level: 10
-- Efficiency multiplier per level after level 1: +5%
-- Maximum initial-slice production-building level: 10
+- Farm, lumber production building, stone quarry, and iron mine maximum level: 5
+- Production-efficiency milestones occur at levels 3 and 5; exact bonuses remain open.
+- Gold mine maximum level: 1
+- Gold mine worker capacity is fixed; exact capacity remains open.
 
 This keeps most scaling in worker capacity rather than multiplying capacity and efficiency aggressively.
 
-### Worker training
+### Worker grants
 
-- Cost: 50 food
-- Base training time: 60 minutes
 - Food upkeep: 1 per production hour
+- Workers are granted on every Headquarters or Town Hall tier upgrade in the private slice.
+- Manual worker recruitment is not part of the private slice.
+- Development-milestone worker grants are deferred until after the core economy loop is tested.
+- Worker grant amounts by tier are configurable but not yet final.
 - Workers are generic and reassign immediately in the private slice.
 
 ### Warehouse
@@ -138,7 +143,7 @@ Stored gold is uncapped. Mining is limited only by the remaining gold reserve.
 - A settlement with negative net food consumes stored food from the granary.
 - When the granary cannot cover the deficit, starvation begins.
 - Default starvation priority: preserve nobles, then workers, then ordinary troops by proportional food upkeep.
-- Exact starvation priority is configurable per settlement and per expedition.
+- The private slice uses the default starvation priority only; per-settlement and per-expedition custom policies are deferred.
 
 ### Expedition supply
 
@@ -155,48 +160,51 @@ Stored gold is uncapped. Mining is limited only by the remaining gold reserve.
 Unless overridden:
 
 - Cost growth per level: 1.45x
-- Build-time growth per level: 1.35x
+- Required worker-hour growth per level: 1.35x
 - Integer costs round up.
-- Duration rounds to whole seconds.
+- Construction resources are spent upfront.
+- Construction duration is `remainingWorkerHours / assignedConstructionWorkers`.
+- Assigned construction workers can change at any time.
+- Zero assigned workers pauses construction.
+- Construction workers consume food and produce no resources.
+- Cancellation refund percentage remains open.
 
-### Headquarters
+### Headquarters or Town Hall
 
-- Maximum level: 10
-- Level 1 exists at spawn.
-- Construction-speed improvement per level after 1: 4%
+- Maximum tier: 5
+- Tier 1 exists at spawn.
+- Every upgrade through tiers 2–5 grants workers.
+- Worker grants apply exactly once per completed tier.
+- Exact worker grant values remain open.
+- Economic and military branch bonuses are deferred beyond the MVP.
 
-Unlock proposal:
+Building availability:
 
-- HQ 1: warehouse, granary, farm, lumber building
-- HQ 2: stone quarry, barracks
-- HQ 3: iron mine, wall
-- HQ 4: archery range, watchtower
-- HQ 5: stable, gold mine
-- HQ 6: siege workshop
-- HQ 8: noble building
+- Every building enabled for the world is unlocked for construction from settlement creation.
+- Headquarters or Town Hall tiers do not gate building construction.
 
 ### Military buildings
 
-- Barracks maximum: 10
-- Archery range maximum: 10
-- Stable maximum: 10
-- Siege workshop maximum: 10
-- Recruitment-speed improvement per level after 1: 4%
+- Barracks maximum level: 5
+- Archery range maximum level: 5
+- Stable maximum level: 5
+- Siege workshop maximum level: 5
+- Every level increases recruitment speed; exact bonuses remain open.
 
-Unit unlock proposal:
+Units available at building level 1:
 
 - Barracks 1: spearman
-- Barracks 3: swordsman
+- Barracks 1: swordsman
 - Archery range 1: archer
 - Stable 1: scout
-- Stable 3: light cavalry
-- Stable 6: heavy cavalry
+- Stable 1: light cavalry
+- Stable 1: heavy cavalry
 - Siege workshop 1: ram
-- Siege workshop 4: catapult
+- Siege workshop 1: catapult
 
 ### Wall
 
-- Maximum level: 10
+- Maximum level: 5
 - Starting defensive multiplier: 1.10x
 - Additional multiplier per level: +0.05x
 - Structural hit points at level 1: 1,000
@@ -205,14 +213,16 @@ Unit unlock proposal:
 ### Watchtower
 
 - Maximum level: 5
-- Level 1 exists at spawn
-- Detection radii by level: 3, 5, 8, 12, 17 coordinate units
+- Level 1 is available to construct from settlement creation but does not exist at spawn
+- Maximum detection radius by level: 3, 5, 8, 12, 17 coordinate units
+- Basic, improved, and advanced detection use nested bands within that radius.
+- Every level expands all three bands.
 - Structural hit points use the generic building durability formula.
 
 ### Noble building
 
 - Maximum level: 1
-- HQ requirement: 8
+- Available to construct from settlement creation
 - One noble can train at a time
 - Noble gold requirement: 10,000
 - Noble base training time: 24 production hours before speed multiplier
@@ -315,7 +325,7 @@ Values are starting points for simulation, not final balance.
 - Base travel: 30 minutes per coordinate unit
 - Carrying capacity: 0
 - Training time: 120 minutes
-- Cost: 100 food, 500 wood, 250 iron
+- Cost: 100 food, 500 wood, 300 stone, 250 iron
 - Building damage: 50
 
 ### Noble
@@ -521,9 +531,10 @@ Run deterministic simulations before implementation sign-off for:
 8. Noble survival and occupation thresholds
 9. Gold time-to-noble
 10. Neutral-settlement growth over seven accelerated days
-11. Food-upkeep breakpoints for workers and army sizes
-12. Expedition provision defaults, under-supply risk, and recall refunds
-13. Granary capacity and starvation warning windows
-14. Support request food burden and accepted-support upkeep
+11. Headquarters worker-grant pacing
+12. Food-upkeep breakpoints for workers and army sizes
+13. Expedition provision defaults, under-supply risk, and recall refunds
+14. Granary capacity and starvation warning windows
+15. Support request food burden and accepted-support upkeep
 
 No provisional value becomes a locked design rule merely because it appears in this file.

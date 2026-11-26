@@ -6,6 +6,8 @@ Build and prove the game locally, then deploy when the private test needs a shar
 
 The roadmap assumes approximately 10–12 focused weeks for one developer. It is ordered by dependency and risk, not by visual completeness.
 
+The settlement is developed as a self-contained playable foundation before map generation or inter-settlement systems. World coordinates are introduced only after economy, buildings, and local recruitment are stable; movement and multiplayer interaction build on that base.
+
 ## Scope guardrails
 
 The private slice includes:
@@ -31,10 +33,13 @@ Do not add during this roadmap:
 - World victory
 - Multiple civilizations
 - Technologies
+- Headquarters or Town Hall economic and military branch bonuses
 - Monetization
 - Co-management
 - Production-grade anti-cheat
 - Public onboarding
+- Guided new-player tutorial
+- Trade and transfer anti-grief safeguards
 
 ## Milestone 0: repository foundation
 
@@ -67,7 +72,7 @@ Exit gate:
 - A signed-in player can use the local web app and API. — done
 - One database migration can be applied and rolled back safely. — done
 
-## Milestone 1: world, settlement, and economy
+## Milestone 1: settlement economy foundation
 
 Target: week 2
 
@@ -76,14 +81,15 @@ Deliver:
 - World configuration snapshot — done
 - Player and settlement creation — done
 - Starting resource storage — done
-- Procedural coordinate placement
+- Starting constructed-building set
 - Resource and gold-reserve storage — done
 - Timestamp-based production — done
 - Villager assignment — done
+- Five Headquarters or Town Hall tiers with worker grants on every tier upgrade
 - Food upkeep — done
 - Granary and warehouse capacity — done
 - Settlement overview shell
-- Admin world reset and test grants
+- Basic admin resource and worker grants
 
 Tests:
 
@@ -92,47 +98,90 @@ Tests:
 - Granary clamping
 - Food-upkeep preview
 - Gold-reserve conservation
+- Only configured starting buildings exist at settlement creation
 - Concurrent worker assignment
+- Every Headquarters or Town Hall tier upgrade grants workers exactly once
 
 Exit gate:
 
-- Two testers can enter the same local world and independently manage settlements.
+- A player can manage one settlement from creation through stable production and food upkeep.
+- Two testers can independently manage settlements without requiring map or movement systems.
 
-## Milestone 2: buildings and queues
+## Milestone 2: settlement development, buildings, and recruitment
 
 Target: week 3
 
 Deliver:
 
-- Headquarters prerequisites
+- Headquarters or Town Hall tier prerequisites
+- Tier worker-grant completion
 - Construction queue
+- Upfront construction resource spend
+- Worker-hour construction progress
+- Dynamic construction-worker allocation and pausing
 - Repair queue
 - Resource buildings
 - Granary and warehouse upgrades
-- Military-building unlocks
+- All included buildings unlocked from settlement creation
+- Configured building level caps
 - Structural hit points and ruined state
 - Durable queue-completion actions
+- Troop cohorts
+- Recruitment queues
+- Unit configuration
+- All MVP units available from recruitment-building level 1
+- Recruitment-speed increases across 5 military-building levels
+- Local garrison and recruitment UI
 
 Tests:
 
 - Duplicate completion retry
-- Queue cancellation
+- Construction pause and resume after worker reallocation
+- Queue cancellation and partial resource refund
 - Ruined headquarters emergency repair
 - Resource spend idempotency
+- Recruitment completion retry
+- Food-upkeep preview before recruiting troops
+- Recruitment-speed changes across military-building levels
 
 Exit gate:
 
-- A settlement can progress from spawn to its first military building without administrator intervention.
+- A settlement can develop its economy, construct any included building, and recruit every base unit without map or movement systems.
 
-## Milestone 3: troops and ordinary movements
+## Milestone 3: world generation, coordinates, and map
 
 Target: week 4
 
 Deliver:
 
-- Troop cohorts
-- Recruitment queues
-- Unit configuration
+- Procedural settlement coordinate placement
+- Configured neutral settlements generated with the world
+- Unique coordinate enforcement
+- Straight-line distance calculation
+- Region assignment and settlement ownership display
+- World map shell
+- Settlement selection and distance preview
+- Admin world reset and coordinate inspection
+
+Tests:
+
+- Deterministic generation from the same world configuration
+- No duplicate coordinates
+- Player and neutral settlement ratios match configuration
+- Distance calculations use persisted coordinates
+- Coordinates survive logout and server restart
+
+Exit gate:
+
+- Multiple player and neutral settlements exist on one persistent coordinate map.
+- A player can inspect settlements and preview distances before any movement system exists.
+
+## Milestone 4: ordinary inter-settlement movements
+
+Target: week 5
+
+Deliver:
+
 - Current station and home settlement
 - Coordinate travel
 - Minute-normalized arrival
@@ -145,6 +194,7 @@ Deliver:
 
 Tests:
 
+- Travel duration from persisted coordinates
 - Competing provision reservations
 - Origin capture invariants with fixtures
 - Support request acceptance, host dismissal, and host-approved provisions
@@ -154,9 +204,9 @@ Exit gate:
 
 - Players can recruit, relocate, support, recall, and redirect without duplicate or missing cohorts.
 
-## Milestone 4: squads and operation preparation
+## Milestone 5: squads and operation preparation
 
-Target: week 5
+Target: week 6
 
 Deliver:
 
@@ -183,9 +233,9 @@ Exit gate:
 
 - Three testers can prepare one valid operation from different origins.
 
-## Milestone 5: launch, scheduling, and recall
+## Milestone 6: launch, scheduling, and recall
 
-Target: week 6
+Target: week 7
 
 Deliver:
 
@@ -208,9 +258,9 @@ Exit gate:
 
 - A launched operation retains every commitment and resolves no more than once.
 
-## Milestone 6: deterministic combat and reports
+## Milestone 7: deterministic combat and reports
 
-Target: week 7
+Target: week 8
 
 Deliver:
 
@@ -233,9 +283,9 @@ Exit gate:
 
 - Testers can run controlled battles and reports reconcile exactly with state changes.
 
-## Milestone 7: siege and raiding
+## Milestone 8: siege and raiding
 
-Target: week 8
+Target: week 9
 
 Deliver:
 
@@ -259,9 +309,9 @@ Exit gate:
 
 - A multi-player raid completes end to end with correct siege, casualties, loot, and reports.
 
-## Milestone 8: nobles and conquest
+## Milestone 9: nobles and conquest
 
-Target: week 9
+Target: week 10
 
 Deliver:
 
@@ -285,13 +335,14 @@ Exit gate:
 
 - Successful and failed conquests conserve gold and preserve all troop, food-source, and provision invariants.
 
-## Milestone 9: watchtowers, scouting, and neutral AI
+## Milestone 10: watchtowers, scouting, and neutral AI
 
-Target: week 10
+Target: week 11
 
 Deliver:
 
 - Watchtower detection worker
+- Three nested detection ranges expanded across 5 Watchtower levels
 - Detection tiers
 - Incoming notifications
 - Scout missions and reports
@@ -304,34 +355,20 @@ Exit gate:
 - Fast and slow operations produce understandable differences in warning time.
 - Neutral settlements become stronger without launching hostile actions.
 
-## Milestone 10: validation instrumentation and UX pass
-
-Target: week 11
-
-Deliver:
-
-- Telemetry events and dashboards
-- Contributor and leader funnels
-- Scheduled-action health view
-- State-integrity checks
-- Narrow-screen usability pass
-- Accessibility basics
-- Error and stale-state flows
-- Tester instructions and surveys
-
-Exit gate:
-
-- Every success threshold in `VALIDATION_PLAN.md` can be measured.
-- An administrator can diagnose a stuck action without SQL access.
-
-## Milestone 11: stabilization, deployment, and private test
+## Milestone 11: validation, stabilization, deployment, and private test
 
 Target: week 12
 
 Deploy only after the local operation loop is stable enough for invited testers.
 
-Deployment deliverables:
+Deliver:
 
+- Telemetry events and contributor/leader funnels
+- Scheduled-action health view
+- State-integrity checks
+- Error and stale-state flows
+- Essential narrow-screen and accessibility pass
+- Tester instructions and surveys
 - Hosted web app, API, worker, and PostgreSQL database
 - Production Clerk keys and private environment variables
 - Restart test: the deployed API and worker recover without losing scheduled actions
@@ -348,6 +385,8 @@ Activities:
 
 Exit gate:
 
+- Every success threshold in `VALIDATION_PLAN.md` can be measured.
+- An administrator can diagnose a stuck action without SQL access.
 - No critical integrity defect remains.
 - Operation comprehension thresholds are measured.
 - A clear proceed, revise, or stop decision is documented.
@@ -357,11 +396,13 @@ Exit gate:
 The critical dependency chain is:
 
 1. Authoritative persistence
-2. Durable scheduled actions
-3. Cohort ownership, food sources, and provisions
-4. Operation locking
-5. Idempotent combat
-6. Transactional conquest
+2. Complete settlement economy and development loop
+3. Durable construction and recruitment actions
+4. Persistent world coordinates and distance calculation
+5. Cohort ownership, food sources, provisions, and durable movements
+6. Operation locking
+7. Idempotent combat
+8. Transactional conquest
 
 Do not polish later screens while an earlier invariant is unreliable.
 
@@ -459,8 +500,9 @@ If the operation hypothesis is supported:
 5. Cohesion bonus
 6. World-domination victory
 7. Co-management and fair-play enforcement
-8. Public onboarding
-9. Multiple civilizations
-10. Monetization
+8. Trade and transfer anti-grief safeguards
+9. Guided new-player tutorial and public onboarding
+10. Multiple civilizations
+11. Monetization
 
 Do not begin post-slice systems until the validation report supports continuing.

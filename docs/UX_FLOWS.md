@@ -94,7 +94,6 @@ Key interactions:
 - Assign workers
 - Start building upgrade
 - Start repair
-- Recruit worker
 - Recruit troop cohort
 - Open relocation/support composer
 - Open operation composer
@@ -106,6 +105,7 @@ Resource displays show both current stored amount and projected time to capacity
 Desktop interaction:
 
 - One row per resource
+- One construction-assignment row
 - Assigned workers
 - Building capacity
 - Output per hour
@@ -116,23 +116,38 @@ Confirmation summary:
 
 - Previous allocation
 - New output rates
+- Construction progress rate and projected completion
 - Unassigned workers
 - Food upkeep remains unchanged because reassignment does not create workers
 
 The server returns the materialized resource balances and accepted allocation.
 
+Workers are added on every Headquarters or Town Hall tier upgrade rather than through a repeated recruit-worker action. When a tier completes, the notification shows the worker grant, new worker count, and updated food upkeep.
+
 ## Building and repair
 
 Building card shows:
 
+- Built or unbuilt state
 - Current level
 - Structural hit points
 - Functional or ruined state
 - Next-level effects
-- Headquarters requirement
-- Resource cost
-- Duration
+- Upfront resource cost
+- Required and completed worker-hours
+- Assigned construction workers
+- Projected duration at the current worker allocation
+- Food upkeep and lost production from assigned construction workers
 - Queue position
+
+Construction controls:
+
+- Increase or decrease assigned construction workers
+- Set assigned workers to zero to pause
+- Resume a paused project by assigning workers
+- Cancel with a preview of the configured partial resource refund
+
+All buildings enabled for the world appear from settlement creation. Unbuilt buildings show their construction requirements rather than an unlock requirement.
 
 Ruined buildings:
 
@@ -148,7 +163,7 @@ The headquarters always exposes emergency repair.
 One panel per military building:
 
 - Available troop types
-- Locked troop types and required building level
+- Current building level and recruitment-speed benefit
 - Unit statistics
 - Costs
 - Food upkeep
@@ -468,6 +483,7 @@ Postponed UI:
 Notification categories:
 
 - Queue completed
+- Workers granted
 - Food deficit or starvation warning
 - Support request
 - Operation request

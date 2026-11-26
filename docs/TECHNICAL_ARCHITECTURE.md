@@ -139,9 +139,9 @@ Every command is authenticated, authorized, validated against current database s
 
 ### Queues
 
-- Construction
+- Worker-hour construction, pause, resume, cancellation, and refund
 - Repair
-- Worker recruitment
+- Worker grants
 - Unit recruitment
 
 ### Troops
@@ -236,6 +236,7 @@ Principal tables:
 - `settlement_gold_reserves`
 - `buildings`
 - `worker_assignments`
+- `worker_grant_events`
 - `construction_queue_entries`
 - `recruitment_queue_entries`
 - `troop_cohorts`
@@ -266,6 +267,7 @@ or a managed chat service if implementation time becomes a risk. Game permission
 Critical commands lock the smallest required aggregate:
 
 - Resource spend: settlement economy row
+- Construction mutation: settlement economy, construction entry, and affected worker assignments
 - Recruitment: settlement economy and target queue
 - Troop movement: selected troop cohorts, supplying granary, and movement provision rows
 - Operation launch: operation plus all contributed cohorts
@@ -286,6 +288,21 @@ Materialize timestamp-based production:
 - During raid or conquest
 
 The accrual function is deterministic and accepts a server timestamp and world config. Food upkeep and starvation materialization use the same timestamp discipline and must be idempotent under retry.
+
+## Construction progress
+
+Construction does not use one progress job per worker or periodic progress ticks.
+
+Each construction entry stores:
+
+- Required worker-hours
+- Completed worker-hours
+- Assigned worker count
+- Last progress timestamp
+- Upfront resource cost
+- State and active completion-action reference
+
+Before pausing, resuming, cancelling, changing workers, or completing construction, the server materializes worker-hours since the last progress timestamp. It then updates or cancels the durable completion action according to the new worker allocation.
 
 ## Scheduled-action worker
 
@@ -314,7 +331,7 @@ Claimed rows receive a lease. Each handler:
 
 Worker handlers:
 
-- Building completion
+- Building completion, including configured worker grants
 - Repair completion
 - Recruitment completion
 - Movement departure
@@ -354,7 +371,7 @@ Use REST-like command and query endpoints:
 - `GET /settlements/:id`
 - `POST /settlements/:id/build`
 - `POST /settlements/:id/workers/assign`
-- `POST /settlements/:id/recruit`
+- `POST /settlements/:id/troops/recruit`
 - `POST /movements/relocate`
 - `POST /movements/support`
 - `POST /operations`
@@ -462,6 +479,7 @@ Metrics:
 ### Unit
 
 - Production accrual
+- Construction worker-hour accrual and completion-time calculation
 - Travel and tick normalization
 - Counter and armor calculations
 - Casualty ownership allocation
@@ -473,12 +491,14 @@ Metrics:
 
 - Double-submit idempotency
 - Worker retry after process termination
+- Construction worker reallocation, pause/resume, cancellation refund, and completion rescheduling
 - Simultaneous provision reservations
 - Operation launch with stale cohorts
 - Conquest and incoming movement handling
 - Total-gold conservation
 - Final-settlement elimination
 - Food-upkeep materialization and starvation priority
+- Default-starvation behavior without custom policy state
 - Movement provision reservation, recall refund, and under-supply starvation
 - Support request acceptance, dismissal, and host-approved provision withdrawal
 

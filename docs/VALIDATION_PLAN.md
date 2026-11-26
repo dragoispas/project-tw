@@ -86,9 +86,13 @@ Every event includes:
 
 ### Economy
 
-- `worker_recruited`
+- `workers_granted`
 - `workers_reassigned`
 - `building_queued`
+- `construction_workers_changed`
+- `construction_paused`
+- `construction_resumed`
+- `construction_cancelled`
 - `building_completed`
 - `repair_queued`
 - `recruitment_queued`
@@ -106,6 +110,9 @@ Useful properties:
 - Quantity
 - Duration
 - Resource costs
+- Required and completed worker-hours
+- Assigned construction workers
+- Cancellation refund
 - Food upkeep before and after
 - Net food balance and time-to-starvation preview
 
@@ -218,7 +225,7 @@ Measure abandonment and validation errors at every step.
 
 ### Conquest funnel
 
-1. Noble building unlocked
+1. Noble building constructed
 2. Gold fully mined
 3. Noble trained
 4. Conquest operation drafted
@@ -233,17 +240,20 @@ Measure abandonment and validation errors at every step.
 
 Tester must:
 
-1. Recruit workers.
-2. Reassign workers to resolve a resource bottleneck.
-3. Upgrade headquarters.
-4. Unlock and construct a military building.
-5. Recruit one troop cohort.
+1. Reassign starting workers to resolve a resource bottleneck.
+2. Upgrade the Headquarters or Town Hall tier and observe the configured worker grant.
+3. Reassign newly granted workers.
+4. Construct a military building that was available from settlement creation.
+5. Verify all MVP units associated with that building are available at level 1.
+6. Recruit one troop cohort.
+7. Upgrade the building and verify that recruitment becomes faster without changing MVP unit availability.
 
 Observe:
 
 - Resource comprehension
 - Food upkeep and granary comprehension
 - Time-to-starvation comprehension
+- Construction worker allocation and pause/resume comprehension
 - Queue clarity
 
 ### Scenario 2: relocation versus support
@@ -287,6 +297,8 @@ Testers identify:
 - Why warning times differ
 - Which facts are known
 - Which fields are estimates
+- How the basic, improved, and advanced detection bands differ
+- That upgrading the Watchtower expands all three bands
 
 ### Scenario 5: counter-based combat
 

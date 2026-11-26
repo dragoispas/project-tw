@@ -85,14 +85,14 @@ Inputs:
 - Troop cohorts currently fed by the settlement
 - Accepted support fed by the settlement
 - World food-upkeep multiplier
-- Settlement starvation policy
+- Default starvation priority from world configuration
 
 Transition:
 
 1. Lock the settlement economy row and fed population rows.
 2. Calculate elapsed food requirement since `lastFoodUpkeepAt`.
 3. Subtract food from the granary.
-4. If stored food is insufficient, apply deterministic starvation according to the settlement policy.
+4. If stored food is insufficient, apply deterministic starvation according to the configured default priority.
 5. Persist population losses and immutable starvation report entries.
 6. Set `lastFoodUpkeepAt` to the transaction’s server timestamp.
 
@@ -101,6 +101,7 @@ Invariants:
 - Food never becomes negative.
 - A population unit is fed by exactly one source at a time: a settlement granary or movement provisions.
 - Starvation is deterministic and retry-safe.
+- The private slice does not need custom per-settlement starvation policies.
 - UI-facing economy reads can preview time to starvation without mutating state unless a command requires materialization.
 
 ## Construction queue
@@ -109,24 +110,56 @@ States:
 
 - `queued`
 - `building`
+- `paused`
 - `completed`
 - `cancelled`
 
 Transitions:
 
-- A valid request spends resources and creates a queue entry.
-- The first entry becomes `building` and receives a durable completion action.
+- A valid request spends resources upfront and creates a queue entry with required worker-hours, completed worker-hours, assigned workers, and `lastProgressAt`.
+- Before any construction mutation, elapsed progress is materialized as:
+
+  `completed worker-hours += assigned construction workers × elapsed time`
+
+- The first entry becomes `building` and receives a durable completion action when at least one worker is assigned.
+- Increasing or decreasing assigned workers materializes current progress and reschedules the completion action from the remaining worker-hours.
+- Assigning zero workers transitions `building -> paused` and cancels the pending completion action without losing progress.
+- Assigning workers to a paused project transitions `paused -> building` and schedules a new completion action.
 - Completion raises the building level or completes a repair.
 - The next queue entry starts in the same transaction.
-- Cancelling a queued entry uses the configured refund policy.
+- Cancelling a queued, building, or paused entry frees its assigned workers and returns the configured portion of invested resources.
 - A ruined headquarters can always enqueue its emergency repair.
 
 Invariants:
 
-- Headquarters prerequisites and level caps are checked server-side.
+- Every building enabled for the world is available for construction from settlement creation.
+- Settlement creation constructs only tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, and gold mine.
+- Headquarters or Town Hall uses a 5-tier cap but does not gate other building construction.
 - A building level changes only on completion.
+- Every Headquarters or Town Hall tier upgrade applies its configured worker grant exactly once in the same transaction as the completed upgrade.
+- A worker is assigned to at most one production building or active construction project.
+- Construction workers consume food and produce no resources.
+- Construction progress never decreases when worker allocation changes.
+- Resource spending, cancellation refunds, worker release, and queue advancement are transactional and idempotent.
 - Structural hit points and building level are independent.
 - Repairing restores hit points without changing level.
+
+## Worker grants
+
+Workers are not manually recruited in the private slice.
+
+Grant sources:
+
+- Headquarters or Town Hall upgrades to tiers 2 through 5
+- Future development milestones, deferred beyond the initial MVP
+
+Rules:
+
+- A worker grant is applied transactionally when its source milestone completes.
+- A grant source can apply at most once per settlement.
+- Granted workers are generic and immediately available for assignment.
+- New workers begin food upkeep immediately.
+- Grant values come from world configuration.
 
 ## Recruitment queues
 
@@ -142,8 +175,9 @@ States:
 Rules:
 
 - Recruitment spends configured resources when the queue entry is accepted.
+- All MVP units associated with a military building are recruitable at building level 1.
+- Building levels 2 through 5 improve recruitment speed without changing unit availability.
 - Completed troops use the recruiting settlement as home and current station.
-- Completed workers join the settlement population and begin food upkeep.
 - No hard population capacity is reserved for recruitment.
 - If completing a queue would immediately put the settlement into a food deficit, the command still succeeds but the UI must warn before submission.
 - Queue completion is idempotent.
