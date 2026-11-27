@@ -27,7 +27,7 @@ The private slice includes:
 
 Do not add during this roadmap:
 
-- Markets
+- Merchant-based trade delivery
 - Full alliances or diplomacy
 - Cohesion bonuses
 - World victory
@@ -85,6 +85,8 @@ Deliver:
 - Resource and gold-reserve storage — done
 - Timestamp-based production — done
 - Villager assignment — done
+- Unlimited assignment to each resource building, constrained only by available settlement workers
+- Production-building level multipliers applied to output per worker
 - Five Headquarters or Town Hall tiers with worker grants on every tier upgrade
 - Food upkeep — done
 - Granary and warehouse capacity — done
@@ -100,6 +102,8 @@ Tests:
 - Gold-reserve conservation
 - Only configured starting buildings exist at settlement creation
 - Concurrent worker assignment
+- Assigning all available workers to one resource building
+- Per-worker output increases after a production-building upgrade
 - Every Headquarters or Town Hall tier upgrade grants workers exactly once
 
 Exit gate:
@@ -115,7 +119,7 @@ Deliver:
 
 - Headquarters or Town Hall tier prerequisites
 - Tier worker-grant completion
-- Construction queue
+- Concurrent construction projects
 - Upfront construction resource spend
 - Worker-hour construction progress
 - Dynamic construction-worker allocation and pausing
@@ -130,6 +134,7 @@ Deliver:
 - Recruitment queues
 - Unit configuration
 - All MVP units available from recruitment-building level 1
+- Instant gold-quoted market trades for resources and ordinary troops, with no merchants
 - Recruitment-speed increases across 5 military-building levels
 - Local garrison and recruitment UI
 
@@ -493,16 +498,15 @@ Mitigation:
 
 If the operation hypothesis is supported:
 
-1. Resource market
-2. Troop market
-3. Full squad permissions
-4. Alliances and private diplomacy
-5. Cohesion bonus
-6. World-domination victory
-7. Co-management and fair-play enforcement
-8. Trade and transfer anti-grief safeguards
-9. Guided new-player tutorial and public onboarding
-10. Multiple civilizations
-11. Monetization
+1. Merchant-based trade delivery
+2. Full squad permissions
+3. Alliances and private diplomacy
+4. Cohesion bonus
+5. World-domination victory
+6. Co-management and fair-play enforcement
+7. Trade and transfer anti-grief safeguards
+8. Guided new-player tutorial and public onboarding
+9. Multiple civilizations
+10. Monetization
 
 Do not begin post-slice systems until the validation report supports continuing.

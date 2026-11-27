@@ -51,7 +51,7 @@ All percentages use fixed-point integers in implementation.
 - World join window: controlled by administrator
 - World victory: disabled
 - Alliances: disabled
-- Markets: disabled
+- Markets: instant gold-quoted trades, no merchants
 - Technologies: disabled
 - Civilizations: one
 
@@ -59,8 +59,8 @@ All percentages use fixed-point integers in implementation.
 
 Use separate multipliers so testing can accelerate progression without making movement unreadable:
 
-- Resource production: 12x
-- Construction and repair: 12x
+- Resource production: 12x. The live testing control is `worlds.config.productionSpeed`; a missing value means 1. It also multiplies food upkeep.
+- Construction and repair: 12x. The live testing control is `worlds.config.constructionSpeed`; a missing value means 1. The page buttons set both speeds together.
 - Military recruitment: 12x
 - Food upkeep and starvation: 12x
 - Military travel: 6x
@@ -99,14 +99,14 @@ Gold production uses fixed-point arithmetic.
 
 ### Production-building model
 
-- Worker capacity at level 1: 20
-- Additional worker capacity per level: 10
+- Resource buildings have no worker-assignment cap.
 - Farm, lumber production building, stone quarry, and iron mine maximum level: 5
-- Production-efficiency milestones occur at levels 3 and 5; exact bonuses remain open.
+- Starting per-worker output multipliers by level: 1.00x, 1.25x, 1.50x, 1.75x, 2.00x
 - Gold mine maximum level: 1
-- Gold mine worker capacity is fixed; exact capacity remains open.
+- Gold mine per-worker output multiplier: 1.00x
+- Any number of workers can be assigned to the Gold Mine; its finite reserve remains the total-output constraint.
 
-This keeps most scaling in worker capacity rather than multiplying capacity and efficiency aggressively.
+Production-building upgrades improve the value of every assigned worker without imposing worker-slot micromanagement.
 
 ### Worker grants
 
@@ -167,15 +167,15 @@ Unless overridden:
 - Assigned construction workers can change at any time.
 - Zero assigned workers pauses construction.
 - Construction workers consume food and produce no resources.
-- Cancellation refund percentage remains open.
+- Cancellation returns the wood, stone, and iron spent, rounded down. No progress returns 100%. The refund falls in a straight line to 50% when the project is about to finish. Refunded resources stop at the warehouse cap.
 
 ### Headquarters or Town Hall
 
 - Maximum tier: 5
 - Tier 1 exists at spawn.
 - Every upgrade through tiers 2–5 grants workers.
-- Worker grants apply exactly once per completed tier.
-- Exact worker grant values remain open.
+- Provisional grants: tier 2 adds 5, tier 3 adds 10, tier 4 adds 15, and tier 5 adds 20.
+- Tier 1 is the starting 10 villagers and adds no further grant.
 - Economic and military branch bonuses are deferred beyond the MVP.
 
 Building availability:
@@ -189,7 +189,7 @@ Building availability:
 - Archery range maximum level: 5
 - Stable maximum level: 5
 - Siege workshop maximum level: 5
-- Every level increases recruitment speed; exact bonuses remain open.
+- Every level increases recruitment speed. Provisional speed multipliers are 1.00x, 1.25x, 1.50x, 1.75x, and 2.00x. Training time is the base time divided by that multiplier.
 
 Units available at building level 1:
 

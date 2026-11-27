@@ -107,7 +107,8 @@ Desktop interaction:
 - One row per resource
 - One construction-assignment row
 - Assigned workers
-- Building capacity
+- Current output per worker
+- Building efficiency multiplier
 - Output per hour
 - Terrain multiplier
 - Increment, decrement, and direct numeric entry
@@ -138,7 +139,6 @@ Building card shows:
 - Assigned construction workers
 - Projected duration at the current worker allocation
 - Food upkeep and lost production from assigned construction workers
-- Queue position
 
 Construction controls:
 

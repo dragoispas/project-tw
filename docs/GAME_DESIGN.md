@@ -39,14 +39,14 @@ The first 2–3 month private multiplayer slice targets 10–30 invited players 
 It postpones:
 
 - Full alliances, diplomacy, cohesion bonuses, season rewards, and world-domination victory
-- Resource and troop markets
+- Merchant-based trade delivery
 - Multiple civilizations and technologies
 - Monetization
 - Co-management, production-grade anti-cheat, inactivity conversion, and public onboarding
 
 ### Later public MVP
 
-The later public MVP adds the postponed social, market, account, lifecycle, onboarding, and monetization systems after the operation loop has been validated.
+The later public MVP adds the postponed social, account, lifecycle, onboarding, and monetization systems after the operation loop has been validated. Merchant travel can replace the MVP's instant trades after that loop is validated.
 
 ## Locked systems
 
@@ -245,8 +245,9 @@ The following controls are accepted in principle, but their exact implementation
 
   `construction duration = remaining worker-hours / assigned construction workers`
 
-- Players can increase or decrease construction workers at any time.
-- Assigning zero workers pauses construction without losing progress.
+- Players can increase or decrease construction workers on each project at any time.
+- Several construction projects can progress at the same time.
+- Assigning zero workers pauses that project without losing progress.
 - Construction workers consume food and produce no resources.
 - Cancelling construction returns a configured portion of invested resources.
 - Exact building lists, level caps, resource costs, worker-hours, cancellation refunds, and automation rules remain open.
@@ -298,8 +299,8 @@ Exact starvation order, warning thresholds, loss rates, default priority, and wh
 - Farm, lumber production building, stone quarry, and iron mine have 5 levels.
 - The Gold Mine has 1 level and cannot be upgraded.
 - Players assign generic workers to the resource buildings whose output they want to prioritize.
-- Each production-building level increases the number of workers that can be assigned to it.
-- Production levels 3 and 5 may also provide modest efficiency milestones, but capacity and efficiency should not both scale so strongly that production grows uncontrollably.
+- Resource buildings do not cap the number of assigned workers.
+- Every Farm, lumber production building, stone quarry, and iron mine level increases output per assigned worker.
 - A starting production model is:
 
   `production = assigned workers × resource rate × building efficiency × terrain affinity`
@@ -317,7 +318,7 @@ Exact starvation order, warning thresholds, loss rates, default priority, and wh
 - Each settlement's total reserve is calibrated to the gold cost of creating exactly one noble.
 - With no external gold sources, total initial world gold therefore equals the number of settlements multiplied by one noble cost.
 - The gold mine and its assigned workers extract from that reserve until it is depleted.
-- The Gold Mine has fixed worker capacity; assigned workers determine extraction speed up to that limit.
+- The Gold Mine has no worker-assignment cap; assigned workers determine extraction speed at a fixed per-worker rate.
 - Unmined gold remains attached to the settlement and transfers with it after conquest.
 - Gold-related terrain or civilization bonuses can change extraction speed but not the settlement's total reserve.
 - Gold reserves do not regenerate during a season.
@@ -341,19 +342,13 @@ Gold uses a fixed circulating-supply model:
 
 #### Trade
 
-- Settlements can construct a market.
-- The market has a single level; it is an infrastructure unlock rather than another upgrade path.
-- The public exchange always uses gold on one side of every trade.
+- The market is a single-level building. It is already constructed when a settlement is created, and it cannot be upgraded.
+- Food, wood, stone, iron, and ordinary troops can be traded from the start. Nobles cannot be traded.
+- The public exchange uses gold on one side of every trade.
 - Food, wood, stone, and iron can each be bought or sold for gold.
 - The public exchange does not directly match one non-gold resource for another.
-- Players can still send direct resource shipments outside the public exchange.
-- Trade uses physical merchants rather than an instant global exchange.
-- Merchants increase their home settlement's food requirement.
-- Merchant carrying capacity and travel time constrain trade throughput.
-- Merchants are unavailable while travelling and must complete their journey before being reused.
-- A settlement does not need merchants merely to create or receive an offer.
-- The party responsible for sending resources must have enough idle merchants to carry them.
-- Merchant count, rather than market level, determines resource-transfer capacity.
+- In the MVP, a completed trade moves resources or troops directly between settlements. It does not use merchants, travel time, or carrying capacity.
+- A later version can replace that instant transfer with physical merchants. In that version, merchants increase their home settlement's food requirement, travel takes time, and carrying capacity limits how much one merchant can move. Merchants are unavailable while travelling. A settlement does not need merchants merely to create or receive an offer. The party sending resources must have enough idle merchants, and merchant count determines transfer capacity.
 
 #### Mercenary exchange
 
@@ -807,7 +802,7 @@ The game does not sell:
 - Troops or nobles
 - Construction or recruitment speed
 - Additional active production queues
-- Worker capacity, merchant capacity, or food-upkeep relief
+- Additional workers, merchant capacity, or food-upkeep relief
 - Combat bonuses
 - Watchtower or scouting information
 - Protection from attacks
@@ -855,7 +850,7 @@ If cosmetic revenue cannot sustain development, paid access to additional worlds
 - Economic and military branch upgrades, their bonuses, and broader development-milestone worker grants are deferred.
 - Detailed building roles are defined in `docs/BUILDINGS.md`.
 - All MVP buildings are unlocked for construction from settlement creation.
-- A new settlement begins with only tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, and gold mine already constructed.
+- A new settlement begins with tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, gold mine, and the market already constructed.
 - The initial building roster contains:
   - Headquarters
   - Warehouse

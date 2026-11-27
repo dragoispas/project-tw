@@ -53,11 +53,16 @@ Inputs:
 - `lastAccruedAt`
 - Assigned workers
 - Production-building level
+- Configured base output per worker and level-efficiency multiplier
 - Terrain multiplier
 - World-speed multiplier
 - Granary capacity for food
 - Warehouse capacity for wood, stone, and iron
 - Remaining gold reserve
+
+Elapsed production is:
+
+`assigned workers × base output per worker × level-efficiency multiplier × terrain multiplier × world-speed multiplier × elapsed time`
 
 Transition:
 
@@ -72,6 +77,8 @@ Transition:
 9. Apply the requested spend or assignment change.
 
 Production is never driven by one scheduled job per settlement.
+
+Resource buildings impose no worker-assignment cap. Allocation is constrained only by the settlement's available workers and the invariant that each worker has at most one assignment. Gold uses a fixed `1.00x` building-efficiency multiplier and remains constrained by its finite reserve.
 
 ## Food upkeep and starvation
 
@@ -104,43 +111,44 @@ Invariants:
 - The private slice does not need custom per-settlement starvation policies.
 - UI-facing economy reads can preview time to starvation without mutating state unless a command requires materialization.
 
-## Construction queue
+## Construction projects
 
 States:
 
-- `queued`
-- `building`
 - `paused`
+- `building`
 - `completed`
 - `cancelled`
 
 Transitions:
 
-- A valid request spends resources upfront and creates a queue entry with required worker-hours, completed worker-hours, assigned workers, and `lastProgressAt`.
-- Before any construction mutation, elapsed progress is materialized as:
+- A valid request spends resources upfront and creates a project with required worker-hours, completed worker-hours, assigned workers, and `lastProgressAt`.
+- Several projects can be active at the same time. Each project has its own assigned workers.
+- Before any construction mutation, elapsed progress is materialized per project as:
 
   `completed worker-hours += assigned construction workers × elapsed time`
 
-- The first entry becomes `building` and receives a durable completion action when at least one worker is assigned.
-- Increasing or decreasing assigned workers materializes current progress and reschedules the completion action from the remaining worker-hours.
-- Assigning zero workers transitions `building -> paused` and cancels the pending completion action without losing progress.
-- Assigning workers to a paused project transitions `paused -> building` and schedules a new completion action.
-- Completion raises the building level or completes a repair.
-- The next queue entry starts in the same transaction.
-- Cancelling a queued, building, or paused entry frees its assigned workers and returns the configured portion of invested resources.
-- A ruined headquarters can always enqueue its emergency repair.
+- A project with at least one assigned worker is `building`.
+- Assigning zero workers transitions `building -> paused` without losing progress.
+- Assigning workers to a paused project transitions `paused -> building`.
+- Increasing or decreasing assigned workers materializes current progress first.
+- Completion raises that project's building level or completes its repair.
+- Cancelling a building or paused project frees its assigned workers and returns the configured portion of invested resources.
+- A ruined headquarters can always start its emergency repair.
 
 Invariants:
 
 - Every building enabled for the world is available for construction from settlement creation.
-- Settlement creation constructs only tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, and gold mine.
+- Settlement creation constructs tier-1 Headquarters or Town Hall, warehouse, granary, farm, lumber production building, stone quarry, iron mine, gold mine, and the market.
+- A building has at most one active project.
 - Headquarters or Town Hall uses a 5-tier cap but does not gate other building construction.
 - A building level changes only on completion.
 - Every Headquarters or Town Hall tier upgrade applies its configured worker grant exactly once in the same transaction as the completed upgrade.
-- A worker is assigned to at most one production building or active construction project.
+- A worker is assigned to at most one production building or one active construction project.
+- The sum of production assignments and construction assignments cannot exceed the settlement population.
 - Construction workers consume food and produce no resources.
 - Construction progress never decreases when worker allocation changes.
-- Resource spending, cancellation refunds, worker release, and queue advancement are transactional and idempotent.
+- Resource spending, cancellation refunds, and worker release are transactional and idempotent.
 - Structural hit points and building level are independent.
 - Repairing restores hit points without changing level.
 

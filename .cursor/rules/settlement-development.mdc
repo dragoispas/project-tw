@@ -1,0 +1,13 @@
+---
+description: Where game data, world settings, and level rules live
+alwaysApply: true
+---
+
+# Settlement development
+
+- The database stores live game data: ownership, resources, villager assignments, building levels, construction progress, and troops.
+- World settings are chosen on the server and copied onto the world when it is launched. A running world reads that copy. Starting buildings, starting resources, starting villagers, production rates, food upkeep, production speed, construction speed, and the future movement multiplier belong there.
+- Level effects that are the same in every world live on each level in `apps/server/src/buildings.ts`. The database stores only the current level.
+- Troop stats live in `apps/server/src/troops.ts`.
+- Do not rename a migration after it has been applied. New schema changes go in a new migration file.
+- Keep the page in `apps/web/src/App.tsx` minimal when the task is to verify a mechanic. Do not restyle it unless asked.

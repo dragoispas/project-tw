@@ -398,16 +398,19 @@ The server calculates room membership. Clients cannot subscribe to arbitrary pla
 
 ## Configuration
 
-Game config is:
+The server holds the default world settings and validates them. An administrator chooses the settings for a new world and launches it. Launch writes those settings onto the world row. After launch, the running world reads its settings from that row.
 
-- Versioned
-- Validated at startup
-- Snapshotted onto each world
-- Immutable for a running test unless changed through an explicit admin migration
+World settings include the starting buildings, starting resources, starting villagers, production rates, food upkeep, production speed, construction speed, and, later, the troop movement speed multiplier. Building costs belong in that same snapshot.
+
+Level effects are shared constants, identical in every world. One server module lists a multiplier for each level of each building: output per villager for the production buildings, and storage growth for the granary and warehouse. The database stores only the current level.
+
+The database also holds the live game data: ownership, stored resources, villager assignments, building levels, construction progress, and everything else that changes through play.
+
+A running world's settings stay as launched. Changing them is an explicit administrator action. Test speed for a season that has already started is that kind of action. A normal balance change is a new world.
 
 Combat reports store the config version used.
 
-Accelerated test speed changes are applied through a new world/reset, not retroactively to in-flight actions.
+Accelerated test speed changes for actions already in progress are applied by launching or resetting a world, not by rewriting those actions in place.
 
 ## Minimal administration
 
@@ -415,6 +418,7 @@ Admin pages call ordinary authenticated server commands with elevated authorizat
 
 Required capabilities:
 
+- Create and launch a world from chosen settings
 - List players and settlements
 - Inspect queues, movements, operations, and scheduled actions
 - View recent errors and audit records

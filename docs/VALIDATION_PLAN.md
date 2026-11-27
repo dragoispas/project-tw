@@ -241,12 +241,14 @@ Measure abandonment and validation errors at every step.
 Tester must:
 
 1. Reassign starting workers to resolve a resource bottleneck.
-2. Upgrade the Headquarters or Town Hall tier and observe the configured worker grant.
-3. Reassign newly granted workers.
-4. Construct a military building that was available from settlement creation.
-5. Verify all MVP units associated with that building are available at level 1.
-6. Recruit one troop cohort.
-7. Upgrade the building and verify that recruitment becomes faster without changing MVP unit availability.
+2. Assign every available worker to one resource building and confirm that no per-building worker cap prevents it.
+3. Upgrade that resource building and verify that its output per worker increases.
+4. Upgrade the Headquarters or Town Hall tier and observe the configured worker grant.
+5. Reassign newly granted workers.
+6. Construct a military building that was available from settlement creation.
+7. Verify all MVP units associated with that building are available at level 1.
+8. Recruit one troop cohort.
+9. Upgrade the building and verify that recruitment becomes faster without changing MVP unit availability.
 
 Observe:
 

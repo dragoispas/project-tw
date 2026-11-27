@@ -13,7 +13,8 @@ This document defines settlement buildings and building progression for the game
 - Every settlement can eventually construct all buildings available to its native civilization.
 - Every building enabled for the world is unlocked for construction from settlement creation.
 - Buildings do not create mutually exclusive specialization paths in the current design.
-- Production buildings provide worker assignment capacity rather than creating workers directly.
+- Resource buildings do not limit how many workers can be assigned.
+- Resource-building upgrades increase output per assigned worker rather than worker capacity.
 - Workers are granted by Headquarters or Town Hall upgrades.
 - Additional development-milestone worker grants may be added later.
 - There is no population-capacity or housing building.
@@ -59,6 +60,7 @@ Only these buildings exist when a settlement is created:
 - Stone quarry
 - Iron mine
 - Gold mine
+- Market
 
 Every other enabled building is unlocked immediately but must be constructed.
 
@@ -68,7 +70,6 @@ Every other enabled building is unlocked immediately but must be constructed.
 
 Most buildings are upgradeable. A building's level can affect:
 
-- Worker assignment capacity
 - Production efficiency
 - Recruitment throughput
 - Unit unlocks
@@ -84,11 +85,12 @@ Most buildings are upgradeable. A building's level can affect:
 
   `construction duration = remaining worker-hours / assigned construction workers`
 
-- Players can increase or decrease the number of assigned construction workers at any time.
-- Setting assigned construction workers to zero pauses the project without losing progress.
+- Players can increase or decrease the number of assigned construction workers on each project at any time.
+- Several construction projects can progress at the same time.
+- Setting a project's assigned construction workers to zero pauses that project without losing progress.
 - Construction workers continue consuming food but produce no resources.
 - Cancelling construction returns a configured portion of its invested resources.
-- Building upgrades are queued and completed by server-authoritative scheduled actions.
+- Building projects are completed by server-authoritative scheduled actions.
 - Damaged buildings can be repaired.
 - A ruined building is nonfunctional until repaired.
 - A ruined Headquarters must expose an emergency repair path so a settlement cannot become permanently stuck.
@@ -125,14 +127,13 @@ Open:
 Role:
 
 - Produces food.
-- Provides worker assignment slots for food production.
+- Accepts any number of assigned workers.
 - Supports food upkeep, recruitment costs, granary recovery, and expedition provisions.
 - Has 5 levels.
 
 Design notes:
 
-- Every level increases worker assignment capacity.
-- Levels 3 and 5 may provide modest production-efficiency milestones.
+- Every level increases food output per assigned worker.
 - Farm strength should be important without making food settlements snowball uncontrollably.
 - Food production must be easy to understand because food drives population pressure.
 
@@ -141,13 +142,12 @@ Design notes:
 Role:
 
 - Produces wood.
-- Provides worker assignment slots for wood production.
+- Accepts any number of assigned workers.
 - Has 5 levels.
 
 Design notes:
 
-- Every level increases worker assignment capacity.
-- Levels 3 and 5 may provide modest production-efficiency milestones.
+- Every level increases wood output per assigned worker.
 - Wood supports common construction, light units, and siege equipment.
 - Final building name remains open.
 
@@ -156,13 +156,12 @@ Design notes:
 Role:
 
 - Produces stone.
-- Provides worker assignment slots for stone production.
+- Accepts any number of assigned workers.
 - Has 5 levels.
 
 Design notes:
 
-- Every level increases worker assignment capacity.
-- Levels 3 and 5 may provide modest production-efficiency milestones.
+- Every level increases stone output per assigned worker.
 - Stone supports headquarters, walls, and defensive structures.
 
 ### Iron Mine
@@ -170,13 +169,12 @@ Design notes:
 Role:
 
 - Produces iron.
-- Provides worker assignment slots for iron production.
+- Accepts any number of assigned workers.
 - Has 5 levels.
 
 Design notes:
 
-- Every level increases worker assignment capacity.
-- Levels 3 and 5 may provide modest production-efficiency milestones.
+- Every level increases iron output per assigned worker.
 - Iron supports armored and advanced military units.
 
 ### Gold Mine
@@ -184,12 +182,12 @@ Design notes:
 Role:
 
 - Extracts finite settlement gold reserves.
-- Provides worker assignment slots for gold extraction.
+- Accepts any number of assigned workers.
 - Has 1 level and cannot be upgraded.
 
 Design notes:
 
-- Gold extraction speed depends on assigned workers up to the mine's fixed worker capacity.
+- Gold extraction speed scales with assigned workers at a fixed per-worker rate.
 - Each settlement's total gold reserve is finite.
 - Gold reserve values are separate from stored-gold balances.
 
@@ -363,11 +361,16 @@ Design notes:
 
 Role:
 
-- Direct resource shipments.
 - Public gold-based resource exchange.
 - Public troop exchange.
-- Merchant-based delivery constraints.
-- Has 1 level.
+- Has 1 level and cannot be upgraded.
+
+Design notes:
+
+- The market exists when a settlement is created.
+- Food, wood, stone, iron, and ordinary troops can be traded immediately. Nobles cannot be traded.
+- The MVP completes a trade by moving the goods directly between settlements.
+- Merchants, travel time, and carrying capacity are not part of the MVP.
 
 ## Provisional Construction Costs
 
@@ -527,7 +530,7 @@ The Noble Building is a major civic and military investment in addition to the g
 
 - Level 1 — 700 wood, 500 stone, 150 iron, 350 worker-hours
 
-The Market is comparatively accessible; merchants, travel time, and carrying capacity remain the primary limits on trade throughput.
+The Market is present from settlement creation. In the MVP, trades are instant and do not depend on merchants or travel time.
 
 Guardhouse costs are intentionally omitted until the building is accepted into the roster and its role and level cap are defined.
 
@@ -628,16 +631,13 @@ Nobles are not ordinary recruited troops. Their defining cost is the finite gold
 
 Current defined progression:
 
-- Tier 1 is the base tier.
-- Tiers 2 through 5 each grant additional workers.
+- Tier 1 is the base tier and the starting 10 villagers.
+- Tiers 2 through 5 each grant additional workers: 5, then 10, then 15, then 20. The new villagers start unassigned.
 - Future branch upgrades may add economic or military choices without preventing players from returning for upgrades they initially skipped.
-
-The exact worker grants and future branch bonuses remain open. Progression should be tested against early-game pacing, economy growth, military timing, and conquest pacing.
 
 ## Open Questions
 
 - Should the building be named Headquarters, Town Hall, or civilization-specific names?
-- What worker grant should each Headquarters or Town Hall tier provide?
 - Should any non-Headquarters development milestones grant workers later?
 - What economic and military branch upgrades should be added later?
 - Is Wall plus Watchtower enough defensive infrastructure?

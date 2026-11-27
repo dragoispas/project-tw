@@ -12,6 +12,8 @@ export type WorldConfig = {
   }
   foodUpkeepPerVillagerPerHour: number
   goldReserve: number
+  constructionSpeed: number
+  productionSpeed: number
 }
 
 export async function listWorlds() {
@@ -34,6 +36,28 @@ export async function getWorldConfig(worldId: string) {
   }
 
   return parseWorldConfig(config)
+}
+
+export async function setTestSpeed(worldId: string, speed: number) {
+  if (!Number.isInteger(speed) || speed < 1 || speed > 10000) {
+    throw new Error('Test speed must be a whole number from 1 to 10000')
+  }
+
+  const updated = await db.query(
+    `UPDATE worlds
+     SET config = jsonb_set(
+       jsonb_set(config, '{constructionSpeed}', to_jsonb($1::int), true),
+       '{productionSpeed}',
+       to_jsonb($1::int),
+       true
+     )
+     WHERE id = $2`,
+    [speed, worldId],
+  )
+
+  if (updated.rowCount === 0) {
+    throw new Error('World not found')
+  }
 }
 
 export function parseWorldConfig(value: unknown): WorldConfig {
@@ -63,12 +87,26 @@ export function parseWorldConfig(value: unknown): WorldConfig {
       'foodUpkeepPerVillagerPerHour',
     ),
     goldReserve: wholeNumber(config.goldReserve, 'goldReserve'),
+    constructionSpeed: config.constructionSpeed === undefined
+      ? 1
+      : positiveInteger(config.constructionSpeed, 'constructionSpeed'),
+    productionSpeed: config.productionSpeed === undefined
+      ? 1
+      : positiveInteger(config.productionSpeed, 'productionSpeed'),
   }
 }
 
 function wholeNumber(value: unknown, name: string) {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
     throw new Error(`World config ${name} must be a whole number of 0 or more`)
+  }
+
+  return value
+}
+
+function positiveInteger(value: unknown, name: string) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new Error(`World config ${name} must be a whole number of 1 or more`)
   }
 
   return value

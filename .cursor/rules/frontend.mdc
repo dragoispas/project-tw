@@ -1,0 +1,17 @@
+---
+description: Consult Modern Web Guidance before changing the web UI
+globs: apps/web/**/*.{tsx,css,html}
+alwaysApply: false
+---
+
+# Frontend
+
+Before changing UI, CSS, or client-side behavior in `apps/web`, use the installed `modern-web-guidance` package. Search before writing the interface:
+
+```sh
+npx modern-web-guidance search "<2-5 word UI capability>"
+```
+
+Retrieve a guide only when its description matches the task. Adapt the guide to React. Do not add a dependency the guide does not require.
+
+Skip this for server code, SQL, migrations, and type-only edits.

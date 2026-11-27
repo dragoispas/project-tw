@@ -54,14 +54,15 @@ The slice tests whether:
 - Generic workers granted on every Headquarters or Town Hall tier upgrade
 - Development-milestone worker grants deferred beyond the private slice
 - Economic and military Headquarters or Town Hall branch bonuses deferred beyond the private slice
-- Worker assignment across production buildings
+- Worker assignment across production buildings with no per-building worker cap
+- Production-building upgrades increase output per assigned worker
 - Worker assignment to construction, with construction workers consuming food and producing nothing
 - Passive timestamp-based production
 - One granary for food
 - One warehouse with separate caps for wood, stone, and iron
 - Uncapped stored gold
 - One settlement gold reserve equal to one noble cost
-- No market or merchants in the private slice
+- A one-level market, with instant gold-quoted trades and no merchants
 - No custom starvation policies in the private slice
 - No civilization or technology choices
 
@@ -81,6 +82,7 @@ A new settlement begins with these buildings already constructed:
 - Stone quarry
 - Iron mine
 - Gold mine
+- Market
 
 The following buildings are unlocked but must be constructed:
 
@@ -92,8 +94,6 @@ The following buildings are unlocked but must be constructed:
 - Watchtower
 - Noble building
 
-The market is represented as a disabled future building and is not constructible in this slice.
-
 Building level caps:
 
 - Headquarters or Town Hall: 5 tiers
@@ -103,11 +103,13 @@ Building level caps:
 - Barracks, Archery Range, Stable, and Siege Workshop: 5 levels
 - Wall and Watchtower: 5 levels
 - Noble Building: 1 level
+- Market: 1 level
 
 Construction rules:
 
 - Resources are spent when construction is queued.
 - Progress requires worker-hours.
+- Several projects can progress at the same time, and each project has its own assigned workers.
 - Players can increase or decrease assigned construction workers at any time.
 - Zero assigned workers pauses construction.
 - Construction workers consume food and produce no resources.
@@ -234,8 +236,7 @@ All administrative mutations are logged.
 - Full alliances and diplomacy
 - World-domination victory
 - Alliance cohesion bonuses and season rewards
-- Resource and troop markets
-- Merchants
+- Merchants and trade travel time
 - Multiple civilizations
 - Technologies
 - Monetization and premium currency
@@ -254,7 +255,7 @@ All administrative mutations are logged.
 The slice is functionally complete when:
 
 1. An invited tester can sign in and enter the private world.
-2. A player can produce resources, receive worker grants from Headquarters or Town Hall tier upgrades, assign workers, construct buildings, and recruit troops.
+2. A player can produce resources, assign any number of available workers to one resource building, gain per-worker output from production-building upgrades, receive worker grants from Headquarters or Town Hall tier upgrades, construct buildings, and recruit troops.
 3. Construction spends resources upfront, progresses by worker-hours, reschedules when worker allocation changes, pauses at zero workers, and returns the configured refund when cancelled.
 4. Resource state remains correct across logout and server restart.
 5. A player can create a squad and invite another tester.
