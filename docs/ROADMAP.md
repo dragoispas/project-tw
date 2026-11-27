@@ -6,7 +6,7 @@ Build and prove the game locally, then deploy when the private test needs a shar
 
 The roadmap assumes approximately 10–12 focused weeks for one developer. It is ordered by dependency and risk, not by visual completeness.
 
-The settlement is developed as a self-contained playable foundation before map generation or inter-settlement systems. World coordinates are introduced only after economy, buildings, and local recruitment are stable; movement and multiplayer interaction build on that base.
+The settlement is the playable foundation. Economy, construction, and local recruitment come first. The map comes next. Movement, trade, support, operations, and combat come after settlements have coordinates to interact across.
 
 ## Scope guardrails
 
@@ -81,17 +81,18 @@ Deliver:
 - World configuration snapshot — done
 - Player and settlement creation — done
 - Starting resource storage — done
-- Starting constructed-building set
+- Starting constructed-building set — done
 - Resource and gold-reserve storage — done
 - Timestamp-based production — done
 - Villager assignment — done
-- Unlimited assignment to each resource building, constrained only by available settlement workers
-- Production-building level multipliers applied to output per worker
-- Five Headquarters or Town Hall tiers with worker grants on every tier upgrade
-- Food upkeep — done
-- Granary and warehouse capacity — done
-- Settlement overview shell
-- Basic admin resource and worker grants
+- Unlimited assignment to each resource building, constrained only by available settlement workers — done
+- Production-building level multipliers applied to output per worker — done
+- Five Headquarters or Town Hall tiers with worker grants on every tier upgrade — done
+- Food upkeep for villagers and recruited troops — done
+- Granary and warehouse capacity from building level — done
+- Minimal settlement verification page — done
+- Settlement overview shell — after the map, when the page has to present a selected settlement
+- Basic admin resource and worker grants — with administration, before the private test
 
 Tests:
 
@@ -113,49 +114,52 @@ Exit gate:
 
 ## Milestone 2: settlement development, buildings, and recruitment
 
-Target: week 3
+Target: finished before the map
+
+Headquarters tiers do not unlock other buildings. Every included building can be constructed from the start.
 
 Deliver:
 
-- Headquarters or Town Hall tier prerequisites
-- Tier worker-grant completion
-- Concurrent construction projects
-- Upfront construction resource spend
-- Worker-hour construction progress
-- Dynamic construction-worker allocation and pausing
-- Repair queue
-- Resource buildings
-- Granary and warehouse upgrades
-- All included buildings unlocked from settlement creation
-- Configured building level caps
-- Structural hit points and ruined state
-- Durable queue-completion actions
-- Troop cohorts
-- Recruitment queues
-- Unit configuration
-- All MVP units available from recruitment-building level 1
-- Instant gold-quoted market trades for resources and ordinary troops, with no merchants
-- Recruitment-speed increases across 5 military-building levels
-- Local garrison and recruitment UI
+- Tier worker-grant completion — done
+- Concurrent construction projects — done
+- Upfront construction resource spend — done
+- Worker-hour construction progress — done
+- Dynamic construction-worker allocation and pausing — done
+- Progress-based construction cancellation, from a full refund down to 50% — done
+- Resource buildings and their output multipliers — done
+- Granary and warehouse upgrades — done
+- All included buildings unlocked from settlement creation — done
+- Configured building level caps — done
+- Wall defense, hit points, and watchtower radius stored on each level — done
+- Troop definitions — done
+- Garrison counts — done
+- Per-building recruitment queues that complete one troop at a time — done
+- All MVP units available from recruitment-building level 1 — done
+- Recruitment-speed increases across 5 military-building levels — done
+- Minimal garrison and recruitment controls — done
+- Repair queue — with siege, when a building can be damaged
+- Ruined state and emergency headquarters repair — with siege
+- Durable completion while nobody is viewing the settlement — with movement, when arrivals must finish unattended
+- Instant gold-quoted market trades — with inter-settlement interaction, after the map
 
 Tests:
 
-- Duplicate completion retry
-- Construction pause and resume after worker reallocation
-- Queue cancellation and partial resource refund
-- Ruined headquarters emergency repair
-- Resource spend idempotency
-- Recruitment completion retry
-- Food-upkeep preview before recruiting troops
-- Recruitment-speed changes across military-building levels
+- Production across logout and restart
+- Warehouse and granary clamping after an upgrade
+- Gold-reserve conservation
+- Construction pause, resume, and progress-based refund
+- Recruitment completion and speed changes
+- Headquarters grant applied once per tier
 
 Exit gate:
 
-- A settlement can develop its economy, construct any included building, and recruit every base unit without map or movement systems.
+- A settlement can develop its economy, construct any included building, and recruit every base unit without a map. — met by the current local build
+
+The ruined-headquarters repair test moves to siege.
 
 ## Milestone 3: world generation, coordinates, and map
 
-Target: week 4
+Target: the next milestone, about one week
 
 Deliver:
 
@@ -181,12 +185,13 @@ Exit gate:
 - Multiple player and neutral settlements exist on one persistent coordinate map.
 - A player can inspect settlements and preview distances before any movement system exists.
 
-## Milestone 4: ordinary inter-settlement movements
+## Milestone 4: inter-settlement movement and trade
 
-Target: week 5
+Target: about two weeks after the map
 
 Deliver:
 
+- Instant gold-quoted market trades for resources and ordinary troops, with no merchants
 - Current station and home settlement
 - Coordinate travel
 - Minute-normalized arrival
@@ -211,7 +216,7 @@ Exit gate:
 
 ## Milestone 5: squads and operation preparation
 
-Target: week 6
+Target: about one week after movement and trade
 
 Deliver:
 
@@ -240,10 +245,11 @@ Exit gate:
 
 ## Milestone 6: launch, scheduling, and recall
 
-Target: week 7
+Target: about one week after operation preparation
 
 Deliver:
 
+- Durable completion of construction, recruitment, and movement while the settlement is not open
 - Atomic operation launch
 - Contingent departure schedule
 - Troop locking
@@ -265,7 +271,7 @@ Exit gate:
 
 ## Milestone 7: deterministic combat and reports
 
-Target: week 8
+Target: about one week after launch and recall
 
 Deliver:
 
@@ -290,10 +296,12 @@ Exit gate:
 
 ## Milestone 8: siege and raiding
 
-Target: week 9
+Target: about one week after combat
 
 Deliver:
 
+- Repair queue
+- Ruined state and emergency headquarters repair
 - Wall mitigation
 - Ram damage
 - Catapult target and building HP
@@ -316,7 +324,7 @@ Exit gate:
 
 ## Milestone 9: nobles and conquest
 
-Target: week 10
+Target: about one week after siege and raiding
 
 Deliver:
 
@@ -342,7 +350,7 @@ Exit gate:
 
 ## Milestone 10: watchtowers, scouting, and neutral AI
 
-Target: week 11
+Target: about one week after conquest
 
 Deliver:
 
@@ -362,7 +370,7 @@ Exit gate:
 
 ## Milestone 11: validation, stabilization, deployment, and private test
 
-Target: week 12
+Target: about two weeks after scouting, ending the private slice roughly ten weeks from the map
 
 Deploy only after the local operation loop is stable enough for invited testers.
 
@@ -400,11 +408,11 @@ Exit gate:
 
 The critical dependency chain is:
 
-1. Authoritative persistence
-2. Complete settlement economy and development loop
-3. Durable construction and recruitment actions
-4. Persistent world coordinates and distance calculation
-5. Cohort ownership, food sources, provisions, and durable movements
+1. Authoritative persistence — done
+2. Settlement economy, construction, and local recruitment — done
+3. Persistent world coordinates and distance calculation
+4. Movement, instant trade, food sources, and provisions
+5. Durable completion of actions while nobody is watching
 6. Operation locking
 7. Idempotent combat
 8. Transactional conquest
