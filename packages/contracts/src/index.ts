@@ -105,6 +105,7 @@ export type Unit = {
   name: string
   stationedSettlementId: string
   foodSupply: number
+  housed: boolean
   troops: Garrison
 }
 

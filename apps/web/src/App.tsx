@@ -61,6 +61,11 @@ const troopLabels: Record<TroopKind, string> = {
   noble: 'Noble',
 }
 
+function granaryRunsOut(food: number, foodPerHour: number) {
+  if (foodPerHour >= 0) return 'The granary is not running out.'
+  return supplyLasts(food, -foodPerHour).replace('This food lasts', 'The granary runs out in')
+}
+
 function supplyLasts(food: number, upkeepPerHour: number) {
   if (upkeepPerHour <= 0) return 'These troops eat no food.'
   if (!Number.isFinite(food) || food <= 0) return 'This food runs out immediately.'
@@ -338,6 +343,50 @@ function Game() {
     await readSettlements(settlementsResponse)
   }
 
+  async function addUnitFood(worldId: string, unitId: string, food: number) {
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/supply`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ food }),
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    setUnits(await response.json() as Unit[])
+    const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    await readSettlements(settlementsResponse)
+  }
+
+  async function setHousing(worldId: string, unitId: string, housed: boolean) {
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/housing`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ housed }),
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    setUnits(await response.json() as Unit[])
+    const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    await readSettlements(settlementsResponse)
+  }
+
   async function moveVillager(
     worldId: string,
     settlement: Settlement,
@@ -557,7 +606,42 @@ function Game() {
                       .join(', ')
                     return (
                       <div key={unit.id}>
-                        {unit.name} — {troopList} — food {unit.foodSupply} — {supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}
+                        {unit.name} — {troopList} — food {unit.foodSupply}
+                        {unit.housed
+                          ? ` — housed, supply sealed — ${granaryRunsOut(settlement.food, settlement.foodPerHour)}`
+                          : ` — ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}`}
+                        <div>
+                          <input
+                            id={`${unit.id}-house`}
+                            type="checkbox"
+                            checked={unit.housed}
+                            onChange={(event) => setHousing(world.id, unit.id, event.target.checked)}
+                          />
+                          <label htmlFor={`${unit.id}-house`}>House this unit</label>
+                        </div>
+                        {!unit.housed && (
+                          <p>
+                            Housing adds {upkeepPerHour(unit.troops, rates, settlement.productionSpeed)} food per hour.
+                            {' '}
+                            {granaryRunsOut(settlement.food, settlement.foodPerHour - upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}
+                          </p>
+                        )}
+                        <form
+                          className="unit-form"
+                          method="post"
+                          action={`/worlds/${world.id}/units/${unit.id}/supply`}
+                          onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                            event.preventDefault()
+                            const amount = Number(new FormData(event.currentTarget).get('food') ?? 0)
+                            addUnitFood(world.id, unit.id, amount)
+                          }}
+                        >
+                          <label htmlFor={`${unit.id}-food`}>
+                            Food from the granary
+                            <input id={`${unit.id}-food`} name="food" type="number" inputMode="numeric" min={1} step={1} required />
+                          </label>
+                          <button type="submit">Add food</button>
+                        </form>
                         <button type="button" onClick={() => dissolveTroopUnit(world.id, unit)}>Dissolve</button>
                       </div>
                     )

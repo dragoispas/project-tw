@@ -3,6 +3,7 @@ import { benefitAt, levelCap, levelCase, levelCost, minimumConstructionRefundPer
 import { advanceConstruction } from './construction.js'
 import { db } from './db.js'
 import { advanceRecruitment } from './recruitment.js'
+import { advanceUnits } from './units.js'
 import { troopFoodUpkeep, troopUpkeepCase, troops, type TroopKind } from './troops.js'
 import { placeSettlements } from './placement.js'
 import { getWorldConfig, parseWorldConfig } from './worlds.js'
@@ -103,8 +104,17 @@ export async function listSettlements(worldId: string, userId: string) {
 
   const troopUpkeep = troopUpkeepCase('garrison.kind')
 
+  const housedUpkeep = `COALESCE((
+    SELECT SUM(unit_troops.count * ${troopUpkeepCase('unit_troops.kind')})
+    FROM units
+    JOIN unit_troops ON unit_troops.unit_id = units.id
+    WHERE units.stationed_settlement_id = settlements.id
+      AND units.housed = true
+  ), 0)`
+
   // Save construction progress before reading, so a finished project raises its building level first.
   await advanceConstruction(worldId, userId, config.constructionSpeed)
+  await advanceUnits(worldId, config.productionSpeed)
 
   // Apply production since food_updated_at, then store the new balances. Reading is what makes resources catch up.
   await db.query(
@@ -141,7 +151,8 @@ export async function listSettlements(worldId: string, userId: string) {
                 SELECT SUM(garrison.count * ${troopUpkeep})
                 FROM garrison
                 WHERE garrison.settlement_id = settlements.id
-              ), 0) * $9)
+              ), 0) * $9
+              - ${housedUpkeep} * $9)
              * accrual.elapsed_hours
            ) AS integer))
          ),
@@ -203,7 +214,7 @@ export async function listSettlements(worldId: string, userId: string) {
   await advanceRecruitment(worldId, userId, config.productionSpeed)
 
   // Read the balances just saved. free villagers are calculated here and are not a database column.
-  const result = await db.query<Omit<Settlement, 'foodPerHour' | 'productionPerHour' | 'constructionSpeed' | 'productionSpeed' | 'upgradeCosts' | 'benefits' | 'nextBenefits' | 'troopOffers'>>(
+  const result = await db.query<Omit<Settlement, 'foodPerHour' | 'productionPerHour' | 'constructionSpeed' | 'productionSpeed' | 'upgradeCosts' | 'benefits' | 'nextBenefits' | 'troopOffers'> & { housed_upkeep: number }>(
     `SELECT
        settlements.id,
        settlements.name,
@@ -328,6 +339,13 @@ export async function listSettlements(worldId: string, userId: string) {
          WHERE garrison.settlement_id = settlements.id
        ) AS garrison,
        (
+         SELECT COALESCE(SUM(unit_troops.count * ${troopUpkeepCase('unit_troops.kind')}), 0)::integer
+         FROM units
+         JOIN unit_troops ON unit_troops.unit_id = units.id
+         WHERE units.stationed_settlement_id = settlements.id
+           AND units.housed = true
+       ) AS housed_upkeep,
+       (
          SELECT COALESCE(json_agg(json_build_object(
            'id', recruitment_orders.id,
            'kind', recruitment_orders.kind,
@@ -350,8 +368,10 @@ export async function listSettlements(worldId: string, userId: string) {
   )
 
   // foodPerHour is the current rate for the page. It is not stored, because it changes when villagers move.
-  return result.rows.map((settlement) => ({
-    ...settlement,
+  return result.rows.map((settlement) => {
+    const { housed_upkeep, ...rest } = settlement
+    return {
+    ...rest,
     constructionSpeed: config.constructionSpeed,
     productionSpeed: config.productionSpeed,
     upgradeCosts: upgradeCosts(settlement.buildings),
@@ -368,8 +388,10 @@ export async function listSettlements(worldId: string, userId: string) {
     foodPerHour:
       settlement.villagers.food * production.food * outputMultiplier('farm', settlement.buildings.farm) / 100
       - settlement.villagers.total * foodUpkeep
-      - troopFoodUpkeep(settlement.garrison) * config.productionSpeed,
-  }))
+      - troopFoodUpkeep(settlement.garrison) * config.productionSpeed
+      - housed_upkeep * config.productionSpeed,
+  }
+  })
 }
 
 function hourlyOutput(workers: number, ratePerWorker: number, multiplier: number) {

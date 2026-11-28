@@ -4,7 +4,7 @@ import { getAuth } from '@clerk/fastify'
 import { assignConstructionWorkers, cancelConstruction, startConstruction } from '../construction.js'
 import { startRecruitment } from '../recruitment.js'
 import { assignVillagers, ensureSettlement, listSettlements } from '../settlements.js'
-import { createUnit, dissolveUnit, listUnits } from '../units.js'
+import { createUnit, dissolveUnit, listUnits, setUnitHousing, supplyUnit } from '../units.js'
 import { listMap } from '../placement.js'
 import { findOrCreateUser } from '../users.js'
 import { getWorldConfig, listWorlds, setTestSpeed } from '../worlds.js'
@@ -280,6 +280,66 @@ export async function worldRoutes(app: FastifyInstance) {
       )
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Invalid dissolve'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+    Body: { food?: number }
+  }>('/worlds/:worldId/units/:unitId/supply', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    await listSettlements(request.params.worldId, user.id)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await supplyUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+        request.body.food ?? Number.NaN,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid food supply'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+    Body: { housed?: boolean }
+  }>('/worlds/:worldId/units/:unitId/housing', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    await listSettlements(request.params.worldId, user.id)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await setUnitHousing(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+        request.body.housed === true,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid housing'
       return reply.code(400).send({ error: message })
     }
 
