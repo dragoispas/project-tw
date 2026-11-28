@@ -1,3 +1,12 @@
+export type MapSettlement = {
+  id: string
+  name: string
+  x: number
+  y: number
+  ownerUserId: string | null
+  distance: number
+}
+
 export type Health = {
   status: string
 }
@@ -89,6 +98,14 @@ export type BuildingBenefit = {
   hitPoints: number | null
   detectionRadius: number | null
   villagerGrant: number | null
+}
+
+export type Unit = {
+  id: string
+  name: string
+  stationedSettlementId: string
+  foodSupply: number
+  troops: Garrison
 }
 
 export type TroopKind =

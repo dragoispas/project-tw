@@ -4,6 +4,7 @@ import { advanceConstruction } from './construction.js'
 import { db } from './db.js'
 import { advanceRecruitment } from './recruitment.js'
 import { troopFoodUpkeep, troopUpkeepCase, troops, type TroopKind } from './troops.js'
+import { placeSettlements } from './placement.js'
 import { getWorldConfig, parseWorldConfig } from './worlds.js'
 
 export async function ensureSettlement(worldId: string, userId: string) {
@@ -66,6 +67,9 @@ export async function ensureSettlement(worldId: string, userId: string) {
         [worldId, created.rows[0].id],
       )
     }
+
+    // Give this player coordinates, then two nearby neutral settlements, if they are missing.
+    await placeSettlements(client, worldId, userId)
 
     // The settlement, its resources, and its buildings are saved together. If any insert failed, execution jumps to ROLLBACK.
     await client.query('COMMIT')

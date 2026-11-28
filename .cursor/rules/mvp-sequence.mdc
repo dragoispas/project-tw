@@ -1,0 +1,18 @@
+---
+description: Keep MVP work in roadmap order
+alwaysApply: true
+---
+
+# MVP sequence
+
+Follow `docs/ROADMAP.md`. The settlement economy, construction, and recruitment loop is done.
+
+The map placement is provisional and stays as it is unless asked: players at least 8 apart, growing outward from the center, with exactly two neutrals closer to their own player than to anyone else.
+
+The current work is units at the owner's settlement. A player can create a named unit from garrison troops and a food supply, and dissolve some or all of it back into that settlement. The page dissolves the whole unit. Do not add orders, housing, resupply, combat, siege, or scouting until asked.
+
+Repair, ruined buildings, and a background worker that finishes actions while nobody is looking wait until movement and siege. Wall defense and watchtower radius are stored only. Do not apply them until combat and scouting.
+
+When a milestone item is explicitly deferred in the roadmap, do not implement it early unless asked.
+
+If you have to guess anything, please pause and ask me by giving me options.

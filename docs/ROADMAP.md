@@ -163,14 +163,15 @@ Target: the next milestone, about one week
 
 Deliver:
 
-- Procedural settlement coordinate placement
-- Configured neutral settlements generated with the world
-- Unique coordinate enforcement
-- Straight-line distance calculation
-- Region assignment and settlement ownership display
-- World map shell
-- Settlement selection and distance preview
-- Admin world reset and coordinate inspection
+- Procedural settlement coordinate placement — provisional, in place
+- Exactly two neutral settlements per player, each closer to that player than to anyone else — provisional, in place
+- Players placed at random, at least 8 apart, growing outward from the center — provisional, in place
+- Unique coordinate enforcement — done
+- Straight-line distance calculation — done
+- Minimal map with settlement selection and distance preview — done
+- Final generation shape, density, spacing, region size, and neutral count — deferred until the provisional map has been used
+- Region assignment and settlement ownership display — after that generation decision
+- Admin world reset and coordinate inspection — with the admin world controls
 
 Tests:
 

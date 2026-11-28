@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Show, SignInButton, SignUpButton, UserButton, useAuth } from '@clerk/react'
-import type { BuildingBenefit, ConstructionProject, Health, Settlement, TroopKind, TroopOffer, World } from '@game/contracts'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Show, SignInButton, SignOutButton, SignUpButton, UserButton, useAuth } from '@clerk/react'
+import type { BuildingBenefit, ConstructionProject, Health, MapSettlement, Settlement, TroopKind, TroopOffer, Unit, World } from '@game/contracts'
 
 export function App() {
   return (
@@ -10,7 +10,12 @@ export function App() {
         <SignUpButton />
       </Show>
       <Show when="signed-in">
-        <UserButton />
+        <header className="account-bar">
+          <UserButton />
+          <SignOutButton>
+            <button type="button" className="logout">Log out</button>
+          </SignOutButton>
+        </header>
         <Game />
       </Show>
     </main>
@@ -56,6 +61,96 @@ const troopLabels: Record<TroopKind, string> = {
   noble: 'Noble',
 }
 
+function supplyLasts(food: number, upkeepPerHour: number) {
+  if (upkeepPerHour <= 0) return 'These troops eat no food.'
+  if (!Number.isFinite(food) || food <= 0) return 'This food runs out immediately.'
+  const totalMinutes = Math.floor(food / upkeepPerHour * 60)
+  const days = Math.floor(totalMinutes / (60 * 24))
+  const hours = Math.floor(totalMinutes / 60) % 24
+  const minutes = totalMinutes % 60
+  const parts = [
+    days > 0 ? `${days} day${days === 1 ? '' : 's'}` : null,
+    hours > 0 ? `${hours} hour${hours === 1 ? '' : 's'}` : null,
+    days === 0 && minutes > 0 ? `${minutes} minute${minutes === 1 ? '' : 's'}` : null,
+  ].filter((part) => part !== null)
+  if (parts.length === 0) return 'This food lasts less than a minute.'
+  return `This food lasts ${parts.join(', ')}.`
+}
+
+function upkeepPerHour(troops: Partial<Record<TroopKind, number>>, rates: Partial<Record<TroopKind, number>>, productionSpeed: number) {
+  const base = (Object.entries(troops) as [TroopKind, number][])
+    .reduce((sum, [kind, count]) => sum + (count > 0 ? count * (rates[kind] ?? 0) : 0), 0)
+  return base * productionSpeed
+}
+
+function CreateUnitForm({
+  formId,
+  troops,
+  rates,
+  productionSpeed,
+  onSubmit,
+}: {
+  formId: string
+  troops: [TroopKind, number][]
+  rates: Partial<Record<TroopKind, number>>
+  productionSpeed: number
+  onSubmit: (form: HTMLFormElement) => void
+}) {
+  const [lasts, setLasts] = useState('Choose troops and a food supply.')
+
+  function refresh(form: HTMLFormElement) {
+    const data = new FormData(form)
+    const selected: Partial<Record<TroopKind, number>> = {}
+    for (const [kind] of troops) {
+      selected[kind] = Number(data.get(`troop-${kind}`) ?? 0)
+    }
+    setLasts(supplyLasts(Number(data.get('food') ?? 0), upkeepPerHour(selected, rates, productionSpeed)))
+  }
+
+  if (troops.length === 0) return null
+
+  return (
+    <form
+      className="unit-form"
+      method="post"
+      action="/units"
+      aria-labelledby={`${formId}-heading`}
+      onInput={(event) => refresh(event.currentTarget)}
+      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        onSubmit(event.currentTarget)
+      }}
+    >
+      <h3 id={`${formId}-heading`}>Create a unit</h3>
+      <label htmlFor={`${formId}-name`}>
+        Name
+        <input id={`${formId}-name`} name="name" type="text" required maxLength={40} autoComplete="off" />
+      </label>
+      {troops.map(([kind, count]) => (
+        <label key={kind} htmlFor={`${formId}-${kind}-count`}>
+          {troopLabels[kind]} (up to {count})
+          <input
+            id={`${formId}-${kind}-count`}
+            name={`troop-${kind}`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={count}
+            step={1}
+            defaultValue={0}
+          />
+        </label>
+      ))}
+      <label htmlFor={`${formId}-food`}>
+        Food supply
+        <input id={`${formId}-food`} name="food" type="number" inputMode="numeric" min={0} step={1} defaultValue={0} required />
+      </label>
+      <p>{lasts}</p>
+      <button type="submit">Create unit</button>
+    </form>
+  )
+}
+
 function offerCost(offer: TroopOffer) {
   return [
     offer.food > 0 ? `${offer.food} food` : null,
@@ -97,12 +192,78 @@ function completionText(project: ConstructionProject, constructionSpeed: number)
   return durationText(remainingHours * 60)
 }
 
+function SettlementMap({
+  settlements,
+  selectedId,
+  onSelect,
+}: {
+  settlements: MapSettlement[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+}) {
+  if (settlements.length === 0) return null
+
+  const minX = Math.min(...settlements.map((settlement) => settlement.x)) - 3
+  const maxX = Math.max(...settlements.map((settlement) => settlement.x)) + 3
+  const minY = Math.min(...settlements.map((settlement) => settlement.y)) - 3
+  const maxY = Math.max(...settlements.map((settlement) => settlement.y)) + 3
+  const width = Math.max(1, maxX - minX)
+  const height = Math.max(1, maxY - minY)
+  const selected = settlements.find((settlement) => settlement.id === selectedId) ?? null
+
+  return (
+    <figure className="map-panel">
+      <div className="map">
+        {settlements.map((settlement) => {
+          const kind = settlement.distance === 0
+            ? 'is-yours'
+            : settlement.ownerUserId
+              ? 'is-player'
+              : 'is-neutral'
+          const status = kind === 'is-yours'
+            ? 'your settlement'
+            : kind === 'is-player'
+              ? 'player settlement'
+              : 'neutral settlement'
+          return (
+            <button
+              key={settlement.id}
+              type="button"
+              className={`map-dot ${kind}`}
+              style={{
+                left: `${((settlement.x - minX) / width) * 100}%`,
+                top: `${((maxY - settlement.y) / height) * 100}%`,
+              }}
+              aria-pressed={settlement.id === selectedId}
+              aria-label={`${settlement.name}, ${status}, ${settlement.x}, ${settlement.y}`}
+              onClick={() => onSelect(settlement.id)}
+            />
+          )
+        })}
+      </div>
+      <ul className="map-legend" role="list" aria-label="Map symbols">
+        <li><span className="map-swatch is-yours" aria-hidden="true" /> Yours</li>
+        <li><span className="map-swatch is-player" aria-hidden="true" /> Player</li>
+        <li><span className="map-swatch" aria-hidden="true" /> Neutral</li>
+      </ul>
+      <figcaption>
+        {selected
+          ? `${selected.name}: ${selected.x}, ${selected.y}${selected.ownerUserId ? '' : ' — neutral'}${selected.distance === 0 ? ' — your settlement' : ` — ${selected.distance} away`}`
+          : 'Select a settlement.'}
+      </figcaption>
+    </figure>
+  )
+}
+
 function Game() {
   const { getToken } = useAuth()
   const [health, setHealth] = useState<Health | null>(null)
   const [worlds, setWorlds] = useState<World[]>([])
   const [error, setError] = useState<string | null>(null)
   const [settlements, setSettlements] = useState<Settlement[]>([])
+  const [units, setUnits] = useState<Unit[]>([])
+  const [mapSettlements, setMapSettlements] = useState<MapSettlement[]>([])
+  const [selectedMapId, setSelectedMapId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   async function readSettlements(response: Response) {
@@ -114,6 +275,67 @@ function Game() {
 
     setActionError(null)
     setSettlements(await response.json() as Settlement[])
+  }
+
+  async function createTroopUnit(worldId: string, settlementId: string, form: HTMLFormElement) {
+    const data = new FormData(form)
+    const troops: Partial<Record<TroopKind, number>> = {}
+    for (const [key, value] of data.entries()) {
+      if (!key.startsWith('troop-') || typeof value !== 'string') continue
+      const count = Number(value)
+      if (count > 0) troops[key.slice('troop-'.length) as TroopKind] = count
+    }
+
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        settlementId,
+        name: String(data.get('name') ?? ''),
+        food: Number(data.get('food') ?? 0),
+        troops,
+      }),
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    setUnits(await response.json() as Unit[])
+    form.reset()
+    const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    await readSettlements(settlementsResponse)
+  }
+
+  async function dissolveTroopUnit(worldId: string, unit: Unit) {
+    const troops = Object.fromEntries(
+      (Object.entries(unit.troops) as [TroopKind, number][]).filter(([, count]) => count > 0),
+    )
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unit.id}/dissolve`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ troops, food: unit.foodSupply }),
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    setUnits(await response.json() as Unit[])
+    const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    await readSettlements(settlementsResponse)
   }
 
   async function moveVillager(
@@ -263,7 +485,23 @@ function Game() {
         throw new Error(`Server responded with ${settlementsResponse.status}`)
       }
       const loadedSettlements = await settlementsResponse.json() as Settlement[]
-      if (!ignore) setSettlements(loadedSettlements)
+      if (ignore) return
+      setSettlements(loadedSettlements)
+
+      const mapResponse = await fetch(`/worlds/${world.id}/map`, { headers })
+      if (!mapResponse.ok) {
+        throw new Error(`Server responded with ${mapResponse.status}`)
+      }
+      const loadedMap = await mapResponse.json() as MapSettlement[]
+      if (ignore) return
+      setMapSettlements(loadedMap)
+
+      const unitsResponse = await fetch(`/worlds/${world.id}/units`, { headers })
+      if (!unitsResponse.ok) {
+        throw new Error(`Server responded with ${unitsResponse.status}`)
+      }
+      const loadedUnits = await unitsResponse.json() as Unit[]
+      if (!ignore) setUnits(loadedUnits)
     }
 
     load().catch((caught: unknown) => {
@@ -283,7 +521,12 @@ function Game() {
   return (
     <>
       <p>Server status: {health.status}</p>
-      {actionError && <p>{actionError}</p>}
+      {actionError && <p role="status">{actionError}</p>}
+      <SettlementMap
+        settlements={mapSettlements}
+        selectedId={selectedMapId}
+        onSelect={setSelectedMapId}
+      />
       <ul>
         {worlds.map((world) => (
           <li key={world.id}>
@@ -306,6 +549,26 @@ function Game() {
                     .map(([kind, count]) => (
                       <div key={kind}>{troopLabels[kind]}: {count}</div>
                     ))}
+                  {units.filter((unit) => unit.stationedSettlementId === settlement.id).map((unit) => {
+                    const rates = Object.fromEntries(settlement.troopOffers.map((offer) => [offer.kind, offer.foodUpkeep]))
+                    const troopList = (Object.entries(unit.troops) as [TroopKind, number][])
+                      .filter(([, count]) => count > 0)
+                      .map(([kind, count]) => `${count} ${troopLabels[kind]}`)
+                      .join(', ')
+                    return (
+                      <div key={unit.id}>
+                        {unit.name} — {troopList} — food {unit.foodSupply} — {supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}
+                        <button type="button" onClick={() => dissolveTroopUnit(world.id, unit)}>Dissolve</button>
+                      </div>
+                    )
+                  })}
+                  <CreateUnitForm
+                    formId={settlement.id}
+                    troops={(Object.entries(settlement.garrison) as [TroopKind, number][]).filter(([, count]) => count > 0)}
+                    rates={Object.fromEntries(settlement.troopOffers.map((offer) => [offer.kind, offer.foodUpkeep]))}
+                    productionSpeed={settlement.productionSpeed}
+                    onSubmit={(form) => createTroopUnit(world.id, settlement.id, form)}
+                  />
                   <div>
                     Test speed
                     {[1, 10, 100, 1000].map((speed) => (

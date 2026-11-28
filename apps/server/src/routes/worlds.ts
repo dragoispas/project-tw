@@ -4,8 +4,10 @@ import { getAuth } from '@clerk/fastify'
 import { assignConstructionWorkers, cancelConstruction, startConstruction } from '../construction.js'
 import { startRecruitment } from '../recruitment.js'
 import { assignVillagers, ensureSettlement, listSettlements } from '../settlements.js'
+import { createUnit, dissolveUnit, listUnits } from '../units.js'
+import { listMap } from '../placement.js'
 import { findOrCreateUser } from '../users.js'
-import { listWorlds, setTestSpeed } from '../worlds.js'
+import { getWorldConfig, listWorlds, setTestSpeed } from '../worlds.js'
 
 export async function worldRoutes(app: FastifyInstance) {
   app.get('/worlds', async (request, reply) => {
@@ -50,6 +52,18 @@ export async function worldRoutes(app: FastifyInstance) {
     const user = await findOrCreateUser(userId)
     await ensureSettlement(request.params.worldId, user.id)
     return listSettlements(request.params.worldId, user.id)
+  })
+
+  app.get<{ Params: { worldId: string } }>('/worlds/:worldId/map', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    await ensureSettlement(request.params.worldId, user.id)
+    return listMap(request.params.worldId, user.id)
   })
 
   app.post<{
@@ -189,5 +203,86 @@ export async function worldRoutes(app: FastifyInstance) {
     }
 
     return listSettlements(request.params.worldId, user.id)
+  })
+
+  app.get<{ Params: { worldId: string } }>('/worlds/:worldId/units', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string }
+    Body: {
+      settlementId?: string
+      name?: string
+      troops?: Record<string, unknown>
+      food?: number
+    }
+  }>('/worlds/:worldId/units', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await createUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.body.settlementId ?? '',
+        request.body.name ?? '',
+        request.body.troops ?? {},
+        request.body.food ?? 0,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid unit'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+    Body: {
+      troops?: Record<string, unknown>
+      food?: number
+    }
+  }>('/worlds/:worldId/units/:unitId/dissolve', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await dissolveUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+        request.body.troops ?? {},
+        request.body.food ?? 0,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid dissolve'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
   })
 }

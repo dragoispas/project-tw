@@ -40,7 +40,7 @@ The slice tests whether:
 - One player account per managed identity
 - One starting settlement per player
 - Server-selected spawn coordinates
-- One or two neutral settlements generated per player according to world configuration
+- Exactly two neutral settlements per player in the private slice. The final neutral count stays open.
 - No co-management in the private slice
 - No inactivity conversion in the private slice
 

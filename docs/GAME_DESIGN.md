@@ -203,7 +203,8 @@ The following controls are accepted in principle, but their exact implementation
 - Movement occurs between settlements rather than through individually owned land tiles.
 - Unclaimed neutral settlements produce, construct buildings, and recruit defensive troops over time.
 - Neutral settlements do not trade, attack, support, form alliances, or conquer.
-- Exact generation shape, settlement density, region size, neutral ratio, and world population remain open.
+- The private slice uses a provisional generator: players are placed at random at least 8 apart, growing outward from the center, with exactly two neutrals that stay closer to their own player than to anyone else. Those numbers are not final.
+- Exact generation shape, settlement density, region size, neutral ratio, and world population remain open. Do not retune them until the provisional map has been used.
 
 #### Region statistics
 

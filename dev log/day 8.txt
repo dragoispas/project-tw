@@ -1,0 +1,16 @@
+Day 8 — Friday, November 27, 2026
+
+- Added each building level's effect in apps/server/src/buildings.ts.
+- Production buildings raise output per villager from 1x to 2x. Granary and warehouse levels raise their storage caps. Recruitment buildings raise training speed.
+- Showed the current benefit, the next benefit, and wood, stone, iron, and gold per hour on the page.
+- Wrote the troop roster in apps/server/src/troops.ts.
+- Added recruitment once the barracks, archery range, stable, siege workshop, or noble building is built.
+- Each building trains one troop at a time. More recruits wait in that building's queue.
+- Recruited troops join the garrison and consume food.
+- Headquarters tiers 2 through 5 now grant villagers: 5, then 10, then 15, then 20.
+- Stored wall defense and hit points, and watchtower radius and hit points, for later combat and scouting.
+- Cancelling construction refunds from 100% with no progress down to 50% near completion.
+- Added project rules for settlement data and for consulting Modern Web Guidance on frontend work.
+- Updated the roadmap: finish the settlement, then the map, then interaction between settlements.
+- Placed settlements on a provisional map: players at random, at least 8 apart, growing outward from the center, with two neutrals closer to their own player than to anyone else.
+- Deferred the final world-generation decision until that map has been used.

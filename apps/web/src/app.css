@@ -1,0 +1,119 @@
+.map-panel {
+  max-width: 40rem;
+}
+
+.map {
+  position: relative;
+  block-size: 22rem;
+  border: 1px solid #c8c2b4;
+  border-radius: 0.5rem;
+  background-color: #f6f3ec;
+  background-image:
+    linear-gradient(to right, rgb(36 48 36 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(36 48 36 / 0.08) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+}
+
+.map-dot {
+  position: absolute;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 2px solid #243024;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+}
+
+.map-dot.is-yours,
+.map-dot.is-player {
+  background: #2f5d3a;
+}
+
+.map-dot.is-player {
+  opacity: 0.45;
+}
+
+.map-dot:hover {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+.map-dot:active {
+  scale: 0.97;
+}
+
+.map-legend {
+  display: flex;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.map-swatch {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: 2px solid #243024;
+  border-radius: 50%;
+}
+
+.map-swatch.is-yours,
+.map-swatch.is-player {
+  background: #2f5d3a;
+}
+
+.map-swatch.is-player {
+  opacity: 0.45;
+}
+
+.account-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logout {
+  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+}
+
+.logout:hover {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+.logout:active {
+  scale: 0.97;
+}
+
+:where(button, input, select):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.unit-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.unit-form label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.unit-form input,
+.unit-form select {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 3rem;
+  box-sizing: border-box;
+}

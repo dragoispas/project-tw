@@ -1,0 +1,11 @@
+Day 7 — Thursday, November 26, 2026
+
+- Added the starting buildings: headquarters, warehouse, granary, farm, lumber, quarry, iron mine, gold mine, and market, each at level 1.
+- Left barracks, archery range, stable, siege workshop, wall, watchtower, and noble unbuilt until constructed.
+- Returned buildings as one level per kind. A missing building is level 0.
+- Put the market in the MVP as a one-level building with instant gold-quoted trades and no merchants. Trading itself is not built yet.
+- Let new migrations take a typed name instead of always using initial-schema.
+- Added concurrent construction. Several buildings can be upgraded at once, and each project has its own workers.
+- Construction spends wood, stone, and iron up front and advances by worker-hours.
+- Added test-speed buttons for 1x, 10x, 100x, and 1000x. The same speed multiplies resource production, food upkeep, and construction.
+- Decided that live game data stays in the database, world settings are chosen on the server and saved when a world launches, and building level multipliers are shared constants.
