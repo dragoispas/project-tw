@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg'
 import type { BattleReport, TroopKind, Unit, UnitCommand, UnitList } from '@game/contracts'
 import { storageCapacity } from './buildings.js'
 import { emptyStack, fight, shareSurvivors, type TroopStack } from './combat.js'
-import { db } from './db.js'
+import { db, withTransaction } from './db.js'
 import { isTroopKind, troopFoodUpkeep, troops } from './troops.js'
 
 type UnitRow = {
@@ -15,22 +15,13 @@ type UnitRow = {
 }
 
 export async function listUnits(worldId: string, userId: string, worldSpeed: number) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  return withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const units = await readUnits(client, worldId, userId)
     const incoming = await readIncoming(client, worldId, userId)
     const hosted = await readHosted(client, worldId, userId)
-    await client.query('COMMIT')
     return { units, incoming, hosted }
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function listReports(worldId: string, userId: string) {
@@ -78,10 +69,7 @@ export async function createUnit(
   if (!Number.isInteger(food) || food < 0) throw new Error('Food supply has to be a whole number')
   const selected = troopCounts(requestedTroops)
 
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const settlement = await client.query<{ owner_user_id: string | null }>(
       `SELECT owner_user_id
@@ -108,28 +96,13 @@ export async function createUnit(
         [created.rows[0].id, kind, count],
       )
     }
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function advanceUnits(worldId: string, worldSpeed: number) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function supplyUnit(
@@ -141,10 +114,7 @@ export async function supplyUnit(
 ) {
   if (!Number.isInteger(food) || food <= 0) throw new Error('Food supply has to be a whole number above 0')
 
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await lockedUnit(client, worldId, unitId)
     if (!unit.stationed_settlement_id) throw new Error('This unit is travelling')
@@ -158,13 +128,7 @@ export async function supplyUnit(
        WHERE id = $1`,
       [unitId, food],
     )
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function setUnitHousing(
@@ -174,10 +138,7 @@ export async function setUnitHousing(
   unitId: string,
   housed: boolean,
 ) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await lockedUnit(client, worldId, unitId)
     if (!unit.stationed_settlement_id) throw new Error('This unit is travelling')
@@ -191,13 +152,7 @@ export async function setUnitHousing(
        WHERE id = $1`,
       [unitId, housed],
     )
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function setRetreatOnAttack(
@@ -207,10 +162,7 @@ export async function setRetreatOnAttack(
   unitId: string,
   retreatOnAttack: boolean,
 ) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await lockedUnit(client, worldId, unitId)
     if (unit.owner_user_id !== userId) throw new Error('You do not command that unit')
@@ -221,13 +173,7 @@ export async function setRetreatOnAttack(
       'UPDATE units SET retreat_on_attack = $2 WHERE id = $1',
       [unitId, retreatOnAttack],
     )
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function dissolveUnit(
@@ -241,10 +187,7 @@ export async function dissolveUnit(
   if (!Number.isInteger(food) || food < 0) throw new Error('Food supply has to be a whole number')
   const selected = troopCounts(requestedTroops)
 
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await client.query<{
       owner_user_id: string
@@ -323,13 +266,7 @@ export async function dissolveUnit(
       await client.query('DELETE FROM units WHERE id = $1', [unitId])
     }
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function commandUnit(
@@ -342,10 +279,7 @@ export async function commandUnit(
   if (command.order !== 'support' && command.order !== 'attack') {
     throw new Error('Choose support or attack')
   }
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await lockedUnit(client, worldId, unitId)
     if (unit.owner_user_id !== userId) throw new Error('You do not command that unit')
@@ -373,13 +307,7 @@ export async function commandUnit(
       command.order === 'attack' ? 'attack' : 'march',
       returnSettlementId,
     )
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 async function defaultReturnSettlement(
@@ -421,10 +349,7 @@ async function defaultReturnSettlement(
 }
 
 export async function retreatUnit(worldId: string, userId: string, worldSpeed: number, unitId: string) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const trip = await client.query<{
       owner_user_id: string
@@ -464,20 +389,11 @@ export async function retreatUnit(worldId: string, userId: string, worldSpeed: n
     const y = unit.origin_y + (unit.destination_y - unit.origin_y) * progress
     const selected = (await troopsFor(client, [unitId])).get(unitId) ?? {}
     await depart(client, unitId, { id: home.id, x, y }, home, selected, worldSpeed, true, 'march', null)
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function dismissUnit(worldId: string, userId: string, worldSpeed: number, unitId: string) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
     const unit = await lockedUnit(client, worldId, unitId)
     if (!unit.stationed_settlement_id) throw new Error('This unit is already travelling')
@@ -490,13 +406,7 @@ export async function dismissUnit(worldId: string, userId: string, worldSpeed: n
     if (!destination) throw new Error('That unit has nowhere to return')
     const selected = (await troopsFor(client, [unitId])).get(unitId) ?? {}
     await depart(client, unitId, origin, destination, selected, worldSpeed, false, 'march', null)
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 async function returnSettlement(
@@ -602,6 +512,21 @@ function progressBetween(departs: Date, arrives: Date, now: Date) {
   return Math.min(1, Math.max(0, (now.getTime() - departs.getTime()) / total))
 }
 
+const returnPlaceJoins = `
+  LEFT JOIN settlements station ON station.id = units.stationed_settlement_id
+  LEFT JOIN settlements return_home ON return_home.id = units.return_settlement_id
+  LEFT JOIN settlements origin_home ON origin_home.id = units.origin_settlement_id
+`
+
+const atReturnSettlement = `
+  units.stationed_settlement_id IS NOT NULL
+  AND units.stationed_settlement_id = COALESCE(
+    CASE WHEN return_home.owner_user_id = units.owner_user_id THEN units.return_settlement_id END,
+    CASE WHEN station.owner_user_id = units.owner_user_id THEN units.stationed_settlement_id END,
+    CASE WHEN origin_home.owner_user_id = units.owner_user_id THEN units.origin_settlement_id END
+  )
+`
+
 async function settle(client: PoolClient, worldId: string, worldSpeed: number) {
   await arriveTravellers(client, worldId, worldSpeed)
   await clearRetreatAtReturn(client, worldId)
@@ -612,15 +537,9 @@ async function standingAtReturn(client: PoolClient, unitId: string) {
   const result = await client.query(
     `SELECT units.id
      FROM units
-     JOIN settlements station ON station.id = units.stationed_settlement_id
-     LEFT JOIN settlements return_home ON return_home.id = units.return_settlement_id
-     LEFT JOIN settlements origin_home ON origin_home.id = units.origin_settlement_id
+     ${returnPlaceJoins}
      WHERE units.id = $1
-       AND units.stationed_settlement_id = COALESCE(
-         CASE WHEN return_home.owner_user_id = units.owner_user_id THEN units.return_settlement_id END,
-         CASE WHEN station.owner_user_id = units.owner_user_id THEN units.stationed_settlement_id END,
-         CASE WHEN origin_home.owner_user_id = units.owner_user_id THEN units.origin_settlement_id END
-       )`,
+       AND ${atReturnSettlement}`,
     [unitId],
   )
   return (result.rowCount ?? 0) > 0
@@ -633,16 +552,10 @@ async function clearRetreatAtReturn(client: PoolClient, worldId: string) {
      WHERE id IN (
        SELECT units.id
        FROM units
-       JOIN settlements station ON station.id = units.stationed_settlement_id
-       LEFT JOIN settlements return_home ON return_home.id = units.return_settlement_id
-       LEFT JOIN settlements origin_home ON origin_home.id = units.origin_settlement_id
+       ${returnPlaceJoins}
        WHERE units.world_id = $1
          AND units.retreat_on_attack
-         AND units.stationed_settlement_id = COALESCE(
-           CASE WHEN return_home.owner_user_id = units.owner_user_id THEN units.return_settlement_id END,
-           CASE WHEN station.owner_user_id = units.owner_user_id THEN units.stationed_settlement_id END,
-           CASE WHEN origin_home.owner_user_id = units.owner_user_id THEN units.origin_settlement_id END
-         )
+         AND ${atReturnSettlement}
      )`,
     [worldId],
   )
@@ -1010,11 +923,7 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
     returning: boolean
     attacking: boolean
     retreat_on_attack: boolean
-    owner_user_id: string
-    origin_settlement_id: string | null
-    station_owner_user_id: string | null
-    return_owner_user_id: string | null
-    origin_owner_user_id: string | null
+    at_return_settlement: boolean
     return_settlement_id: string | null
     return_settlement_name: string | null
   }>(
@@ -1031,20 +940,14 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
        units.is_returning AS returning,
        units.order_kind = 'attack' AS attacking,
        units.retreat_on_attack,
-       units.owner_user_id,
-       units.origin_settlement_id,
+       (${atReturnSettlement}) AS at_return_settlement,
        units.return_settlement_id,
-       station.owner_user_id AS station_owner_user_id,
-       return_home.owner_user_id AS return_owner_user_id,
-       origin_home.owner_user_id AS origin_owner_user_id,
        destination.name AS destination_name,
        station.name AS stationed_name,
        return_home.name AS return_settlement_name
      FROM units
      LEFT JOIN settlements destination ON destination.id = units.destination_settlement_id
-     LEFT JOIN settlements station ON station.id = units.stationed_settlement_id
-     LEFT JOIN settlements return_home ON return_home.id = units.return_settlement_id
-     LEFT JOIN settlements origin_home ON origin_home.id = units.origin_settlement_id
+     ${returnPlaceJoins}
      WHERE units.world_id = $1
        AND ${where}
      ORDER BY units.created_at`,
@@ -1061,7 +964,7 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
     returning: row.returning,
     attacking: row.attacking,
     retreatOnAttack: row.retreat_on_attack,
-    canRetreatOnAttack: !standingAtOwnReturn(row),
+    canRetreatOnAttack: !row.at_return_settlement,
     returnSettlementId: row.return_settlement_id,
     returnSettlementName: row.return_settlement_name,
     destinationSettlementId: row.destination_settlement_id,
@@ -1073,22 +976,6 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
       (Object.keys(troops) as TroopKind[]).map((kind) => [kind, troopRows.get(row.id)?.[kind] ?? 0]),
     ) as Unit['troops'],
   }))
-}
-
-function standingAtOwnReturn(unit: {
-  stationed_settlement_id: string | null
-  owner_user_id: string
-  return_settlement_id: string | null
-  return_owner_user_id: string | null
-  station_owner_user_id: string | null
-  origin_settlement_id: string | null
-  origin_owner_user_id: string | null
-}) {
-  if (!unit.stationed_settlement_id) return false
-  const chosen = unit.return_owner_user_id === unit.owner_user_id ? unit.return_settlement_id : null
-  const here = unit.station_owner_user_id === unit.owner_user_id ? unit.stationed_settlement_id : null
-  const previous = unit.origin_owner_user_id === unit.owner_user_id ? unit.origin_settlement_id : null
-  return (chosen ?? here ?? previous) === unit.stationed_settlement_id
 }
 
 async function lockedUnit(client: PoolClient, worldId: string, unitId: string) {

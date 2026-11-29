@@ -1,4 +1,4 @@
-import { db } from './db.js'
+import { withTransaction } from './db.js'
 import {
   constructionRefund,
   databaseBuildingKind,
@@ -26,10 +26,7 @@ export async function advanceConstruction(
   userId: string,
   constructionSpeed: number,
 ) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     // Lock the active projects so two reads cannot finish the same building.
     const projects = await client.query<ActiveProject>(
@@ -106,13 +103,7 @@ export async function advanceConstruction(
       }
     }
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function startConstruction(
@@ -125,11 +116,8 @@ export async function startConstruction(
     throw new Error('Unknown building')
   }
 
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
-
+  await withTransaction(async (client) => {
+    try {
     const settlement = await client.query(
       `SELECT id
        FROM settlements
@@ -206,16 +194,13 @@ export async function startConstruction(
       ],
     )
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    if (isUniqueViolation(error)) {
-      throw new Error('That building is already under construction')
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new Error('That building is already under construction')
+      }
+      throw error
     }
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function assignConstructionWorkers(
@@ -229,10 +214,7 @@ export async function assignConstructionWorkers(
     throw new Error('Construction workers must be a whole number')
   }
 
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     const project = await client.query(
       `SELECT construction_projects.id
@@ -278,13 +260,7 @@ export async function assignConstructionWorkers(
       [assignedWorkers, projectId],
     )
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function cancelConstruction(
@@ -293,10 +269,7 @@ export async function cancelConstruction(
   settlementId: string,
   projectId: string,
 ) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     const project = await client.query<{
       wood_cost: number
@@ -357,13 +330,7 @@ export async function cancelConstruction(
       [projectId],
     )
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 function isUniqueViolation(error: unknown) {

@@ -1,5 +1,5 @@
 import { databaseBuildingKind, recruitmentSpeed } from './buildings.js'
-import { db } from './db.js'
+import { withTransaction } from './db.js'
 import { isTroopKind, troop } from './troops.js'
 
 type TrainingOrder = {
@@ -19,10 +19,7 @@ export async function advanceRecruitment(
   userId: string,
   productionSpeed: number,
 ) {
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     const orders = await client.query<TrainingOrder>(
       `SELECT
@@ -95,13 +92,7 @@ export async function advanceRecruitment(
       }
     }
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }
 
 export async function startRecruitment(
@@ -115,10 +106,7 @@ export async function startRecruitment(
   }
 
   const unit = troop(kind)
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     const settlement = await client.query(
       `SELECT id
@@ -204,11 +192,5 @@ export async function startRecruitment(
       [worldId, settlementId, unit.building, kind, status, requiredMinutes],
     )
 
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    client.release()
-  }
+  })
 }

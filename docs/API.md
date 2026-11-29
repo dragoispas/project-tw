@@ -4,7 +4,7 @@ The game API is the Fastify server in `apps/server`. In development it listens o
 
 Every route except `GET /health` requires a Clerk session. Send `Authorization: Bearer <token>`. A missing session returns `401` and `{ "error": "Not signed in" }`. The first authenticated call creates the game user from the Clerk id.
 
-A rule the player broke returns `400` and `{ "error": "<sentence>" }`. A database failure currently uses that same shape and may include the database message. Commands that succeed return the refreshed list named below, not an empty body.
+A rule the player broke returns `400` and `{ "error": "<sentence>" }`. A database failure is logged and returns `500` with a short message, not the database sentence. Commands that succeed return the refreshed list named below, not an empty body.
 
 Loading settlements or units advances the world to now: due arrivals are resolved, including battles, then unhoused unit supplies drain, then settlement resources accrue. The report list does not advance the world.
 

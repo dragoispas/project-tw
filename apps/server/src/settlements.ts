@@ -1,7 +1,7 @@
 import type { BuildingBenefit, Buildings, Settlement, UpgradeCost, VillagerAssignments } from '@game/contracts'
 import { benefitAt, levelCap, levelCase, levelCost, minimumConstructionRefundPercent, outputMultiplier, recruitmentSpeed, type BuildingKind } from './buildings.js'
 import { advanceConstruction } from './construction.js'
-import { db } from './db.js'
+import { db, withTransaction } from './db.js'
 import { advanceRecruitment } from './recruitment.js'
 import { advanceUnits } from './units.js'
 import { troopFoodUpkeep, troopUpkeepCase, troops, type TroopKind } from './troops.js'
@@ -9,11 +9,7 @@ import { placeSettlements } from './placement.js'
 import { getWorldConfig, parseWorldConfig } from './worlds.js'
 
 export async function ensureSettlement(worldId: string, userId: string) {
-  // Take one connection from the pool so every query below uses the same transaction.
-  const client = await db.connect()
-
-  try {
-    await client.query('BEGIN')
+  await withTransaction(async (client) => {
 
     // A player gets one settlement per world. If this row exists, there is nothing to create.
     const existing = await client.query(
@@ -73,14 +69,7 @@ export async function ensureSettlement(worldId: string, userId: string) {
     await placeSettlements(client, worldId, userId)
 
     // The settlement, its resources, and its buildings are saved together. If any insert failed, execution jumps to ROLLBACK.
-    await client.query('COMMIT')
-  } catch (error) {
-    await client.query('ROLLBACK')
-    throw error
-  } finally {
-    // Return the connection whether the transaction committed or rolled back.
-    client.release()
-  }
+  })
 }
 
 export async function listSettlements(worldId: string, userId: string) {
