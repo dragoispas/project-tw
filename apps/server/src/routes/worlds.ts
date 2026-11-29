@@ -4,7 +4,7 @@ import { getAuth } from '@clerk/fastify'
 import { assignConstructionWorkers, cancelConstruction, startConstruction } from '../construction.js'
 import { startRecruitment } from '../recruitment.js'
 import { assignVillagers, ensureSettlement, listSettlements } from '../settlements.js'
-import { createUnit, dissolveUnit, listUnits, setUnitHousing, supplyUnit } from '../units.js'
+import { commandUnit, createUnit, dismissUnit, dissolveUnit, listReports, listUnits, retreatUnit, setRetreatOnAttack, setUnitHousing, supplyUnit } from '../units.js'
 import { listMap } from '../placement.js'
 import { findOrCreateUser } from '../users.js'
 import { getWorldConfig, listWorlds, setTestSpeed } from '../worlds.js'
@@ -344,5 +344,136 @@ export async function worldRoutes(app: FastifyInstance) {
     }
 
     return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+    Body: { retreatOnAttack?: boolean }
+  }>('/worlds/:worldId/units/:unitId/retreat-on-attack', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await setRetreatOnAttack(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+        request.body.retreatOnAttack === true,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid retreat setting'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+    Body: { order?: string, destinationSettlementId?: string, returnSettlementId?: string | null }
+  }>('/worlds/:worldId/units/:unitId/command', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+    const order = request.body.order
+    if (order !== 'support' && order !== 'attack') {
+      return reply.code(400).send({ error: 'Choose support or attack' })
+    }
+
+    try {
+      await commandUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+        {
+          order,
+          destinationSettlementId: request.body.destinationSettlementId ?? '',
+          returnSettlementId: request.body.returnSettlementId || null,
+        },
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid order'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+  }>('/worlds/:worldId/units/:unitId/retreat', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await retreatUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid retreat'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.post<{
+    Params: { worldId: string, unitId: string }
+  }>('/worlds/:worldId/units/:unitId/dismiss', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    const config = await getWorldConfig(request.params.worldId)
+
+    try {
+      await dismissUnit(
+        request.params.worldId,
+        user.id,
+        config.productionSpeed,
+        request.params.unitId,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid return'
+      return reply.code(400).send({ error: message })
+    }
+
+    return listUnits(request.params.worldId, user.id, config.productionSpeed)
+  })
+
+  app.get<{ Params: { worldId: string } }>('/worlds/:worldId/reports', async (request, reply) => {
+    const { isAuthenticated, userId } = getAuth(request)
+
+    if (!isAuthenticated || !userId) {
+      return reply.code(401).send({ error: 'Not signed in' })
+    }
+
+    const user = await findOrCreateUser(userId)
+    return listReports(request.params.worldId, user.id)
   })
 }

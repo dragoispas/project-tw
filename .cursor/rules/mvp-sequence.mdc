@@ -9,7 +9,7 @@ Follow `docs/ROADMAP.md`. The settlement economy, construction, and recruitment 
 
 The map placement is provisional and stays as it is unless asked: players at least 8 apart, growing outward from the center, with exactly two neutrals closer to their own player than to anyone else.
 
-The current work is units at the owner's settlement. A player can create a named unit, add granary food to its supply, house it so the granary pays upkeep, and dissolve it back into that settlement. Do not add orders, outside resupply, combat, siege, or scouting until asked.
+The current work is units. A player can create a unit, feed it, house it, dissolve it, send it, or order it to attack. An attack resolves when it arrives: the garrison and every unit standing there fight together, and a battle report is written. The sender can retreat a trip until it arrives. Do not add siege or scouting until asked.
 
 Repair, ruined buildings, and a background worker that finishes actions while nobody is looking wait until movement and siege. Wall defense and watchtower radius are stored only. Do not apply them until combat and scouting.
 

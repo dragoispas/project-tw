@@ -32,9 +32,9 @@ Starvation starts when the food actually being eaten hits 0: the granary while t
 
 A unit has one current order. The order is an attack, a support, or a retreat.
 
-The owner can give that order while the unit is stationed in their own settlement or in any other player's settlement. An operation, later, is a group of attack orders timed to arrive together. Operations are not part of this ruleset yet.
+The owner gives one order while the unit is stationed in their own settlement or in any other player's settlement. The order is support or attack, the settlement it goes to, and a return settlement. The return defaults to the settlement the unit is leaving when the owner still owns it. Otherwise it defaults to the settlement the unit last left, if the owner still owns that one. The owner can choose another settlement they own. An operation, later, is a group of attack orders timed to arrive together. Operations are not part of this ruleset yet.
 
-A support order stations the unit at the destination. The receiving player accepts before the unit is allowed to stand there. Standing in the owner's own settlement does not need acceptance.
+A support order stations the unit at the destination. When the host sends the unit back, it travels to the order's return settlement. If that settlement is no longer theirs, it goes to the settlement it left, or to another settlement they still own. The receiving player accepts before the unit is allowed to stand there. Standing in the owner's own settlement does not need acceptance.
 
 An attack order can target any settlement, including one the owner already owns. The owner may attack a settlement where a different unit of theirs is already standing. The stationed unit then fights for that settlement. A unit does not attack the settlement it is currently standing in.
 
@@ -42,23 +42,23 @@ A retreat, while the unit is still travelling, sends it to one of the owner's se
 
 ## Combat
 
-Troops stationed in a settlement fight for that settlement, whoever owns the unit.
+Troops stationed in a settlement fight for that settlement, whoever owns the unit. The owner can set the unit to retreat when an attack arrives at the settlement it is standing in. That retreat happens before the fight. The unit goes to its return settlement and does not join the defense. The owner cannot turn this on while the unit is already standing at its return settlement. A unit with no chosen return uses the settlement it is standing in, when the owner still owns it. If a retreat has nowhere to go, the unit stays and fights. The host can see this setting. It stays off unless the owner turns it on.
 
 The owner can still order the unit to leave. The host cannot stop that order.
 
 A conquest attack includes a noble. If that attack captures the settlement, the unit that captured it stays stationed there. It remains the attacker's unit and keeps its own food supply. It does not join the local garrison. Capturing a settlement the attacker already owns does not change the owner. The unit still ends that attack stationed there.
 
-If the attack does not conquer, and the unit still has troops, those troops go to a settlement the owner chooses. For now that choice is one of the owner's own settlements. The owner chooses it as part of the attack order, so the survivors have a destination when the battle ends.
+If the attack does not conquer, and the unit still has troops, those troops go to the order's return settlement.
 
-A unit on the defeated side is wiped out with that side.
+A unit on the defeated side is wiped out with that side. If an attacking unit is defeated, its remaining food supply is given to the defender.
+
+If the attacker wins, the surviving troops take enough of the defender's food for the return journey. If the defender does not have that much food, the unit may start starving on the way back. The attacker chooses how much food to give the unit before it leaves: enough for the journey there and back, only enough for the journey there, or any amount between those. That choice is the balance of risk.
 
 ## Dissolve
 
-Dissolve is available while the unit is stationed. The owner chooses which troops dissolve and how much of the food supply goes with them. A noble is transferred the same way as any other troop.
+Dissolve is available while the unit is stationed in a settlement owned by the same player. The owner chooses which troops dissolve and how much of the food supply goes with them. A noble is transferred the same way as any other troop.
 
-Dissolving into the owner's own settlement puts those troops in that settlement's garrison.
-
-Dissolving into another player's settlement sends a request. If that player accepts, those troops become the garrison of that settlement and that player has full control of them. Food given to a settlement stops at that granary's capacity.
+Those troops join that settlement's garrison. Food given to the settlement stops at the granary's capacity. A unit standing in another player's settlement cannot dissolve there.
 
 Dissolving into another unit adds those troops and that food to the target unit. The target unit must be stationed. If someone else owns the target unit, that owner accepts, and the troops then belong to that unit. This is how a stationed unit is reinforced.
 

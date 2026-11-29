@@ -100,13 +100,48 @@ export type BuildingBenefit = {
   villagerGrant: number | null
 }
 
+export type BattleReport = {
+  id: string
+  unitName: string
+  settlementId: string
+  winner: 'attacker' | 'defender'
+  captured: boolean
+  summary: string
+  createdAt: string
+  youAre: 'attacker' | 'defender'
+}
+
+export type UnitCommand = {
+  order: 'support' | 'attack'
+  destinationSettlementId: string
+  returnSettlementId: string | null
+}
+
 export type Unit = {
   id: string
   name: string
-  stationedSettlementId: string
+  stationedSettlementId: string | null
   foodSupply: number
   housed: boolean
+  travelling: boolean
+  returning: boolean
+  attacking: boolean
+  retreatOnAttack: boolean
+  canRetreatOnAttack: boolean
+  returnSettlementId: string | null
+  returnSettlementName: string | null
+  destinationSettlementId: string | null
+  destinationName: string | null
+  stationedName: string | null
+  arrivesAt: string | null
+  distance: number | null
   troops: Garrison
+}
+
+export type UnitList = {
+  units: Unit[]
+  incoming: Unit[]
+  hosted: Unit[]
 }
 
 export type TroopKind =

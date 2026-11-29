@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Show, SignInButton, SignOutButton, SignUpButton, UserButton, useAuth } from '@clerk/react'
-import type { BuildingBenefit, ConstructionProject, Health, MapSettlement, Settlement, TroopKind, TroopOffer, Unit, World } from '@game/contracts'
+import type { BattleReport, BuildingBenefit, ConstructionProject, Health, MapSettlement, Settlement, TroopKind, TroopOffer, Unit, UnitCommand, UnitList, World } from '@game/contracts'
 
 export function App() {
   return (
@@ -48,6 +48,21 @@ const villagerJobs = [
   ['iron', 'Iron'],
   ['gold', 'Gold'],
 ] as const
+
+function placeLabel(name: string, x: number, y: number) {
+  return `${name} (${x}, ${y})`
+}
+
+function placeById(id: string | null, fallback: string | null, map: MapSettlement[]) {
+  const place = map.find((settlement) => settlement.id === id)
+  if (!place) return fallback ?? 'a settlement'
+  return placeLabel(place.name, place.x, place.y)
+}
+
+function sentBackText(unit: Unit, map: MapSettlement[]) {
+  if (unit.attacking || !unit.returnSettlementId) return ''
+  return ` If sent back, it goes to ${placeById(unit.returnSettlementId, unit.returnSettlementName, map)}.`
+}
 
 const troopLabels: Record<TroopKind, string> = {
   spearman: 'Spearman',
@@ -153,6 +168,129 @@ function CreateUnitForm({
       <p>{lasts}</p>
       <button type="submit">Create unit</button>
     </form>
+  )
+}
+
+function CommandForm({
+  formId,
+  action,
+  stationedSettlementId,
+  settlements,
+  mapSettlements,
+  onSubmit,
+}: {
+  formId: string
+  action: string
+  stationedSettlementId: string | null
+  settlements: Settlement[]
+  mapSettlements: MapSettlement[]
+  onSubmit: (form: HTMLFormElement) => void
+}) {
+  const [order, setOrder] = useState<'support' | 'attack'>('support')
+  const standing = mapSettlements.find((candidate) => candidate.id === stationedSettlementId)
+  const ownsStanding = settlements.some((home) => home.id === stationedSettlementId)
+  const originLabel = ownsStanding && standing
+    ? `Origin — ${standing.name} (${standing.x}, ${standing.y})`
+    : 'Origin'
+
+  return (
+    <form
+      className="unit-form"
+      method="post"
+      action={action}
+      aria-labelledby={`${formId}-order-legend`}
+      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        onSubmit(event.currentTarget)
+      }}
+    >
+      <fieldset>
+        <legend id={`${formId}-order-legend`}>Order</legend>
+        <input
+          id={`${formId}-support`}
+          type="radio"
+          name="order"
+          value="support"
+          defaultChecked
+          required
+          onChange={() => setOrder('support')}
+        />
+        <label htmlFor={`${formId}-support`}>Support</label>
+        <input
+          id={`${formId}-attack`}
+          type="radio"
+          name="order"
+          value="attack"
+          required
+          onChange={() => setOrder('attack')}
+        />
+        <label htmlFor={`${formId}-attack`}>Attack</label>
+      </fieldset>
+      <label htmlFor={`${formId}-target`}>
+        To
+        <select id={`${formId}-target`} name="destinationSettlementId" required>
+          <option value="">Choose a settlement</option>
+          {mapSettlements
+            .filter((candidate) => candidate.id !== stationedSettlementId)
+            .map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>
+                {candidate.name} ({candidate.x}, {candidate.y})
+              </option>
+            ))}
+        </select>
+      </label>
+      <label htmlFor={`${formId}-return`}>
+        Return to
+        <select
+          id={`${formId}-return`}
+          name="returnSettlementId"
+          aria-describedby={`${formId}-return-hint`}
+        >
+          <option value="">{originLabel}</option>
+          {settlements
+            .filter((home) => home.id !== stationedSettlementId)
+            .map((home) => {
+            const spot = mapSettlements.find((candidate) => candidate.id === home.id)
+            return (
+              <option key={home.id} value={home.id}>
+                {spot ? `${home.name} (${spot.x}, ${spot.y})` : home.name}
+              </option>
+            )
+          })}
+        </select>
+      </label>
+      <p id={`${formId}-return-hint`}>
+        Origin is the settlement this unit is leaving, when you own it. Otherwise it is the settlement the unit last left.
+      </p>
+      <button type="submit">{order === 'attack' ? 'Send attack' : 'Send support'}</button>
+    </form>
+  )
+}
+
+function RetreatSetting({
+  unitId,
+  enabled,
+  available,
+  onChange,
+}: {
+  unitId: string
+  enabled: boolean
+  available: boolean
+  onChange: (enabled: boolean) => void
+}) {
+  if (!available) {
+    return <p>Retreat stays off because this is the unit's return settlement.</p>
+  }
+  return (
+    <div>
+      <input
+        id={`${unitId}-retreat-on-attack`}
+        type="checkbox"
+        checked={enabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <label htmlFor={`${unitId}-retreat-on-attack`}>Retreat if the station is attacked</label>
+    </div>
   )
 }
 
@@ -267,9 +405,13 @@ function Game() {
   const [error, setError] = useState<string | null>(null)
   const [settlements, setSettlements] = useState<Settlement[]>([])
   const [units, setUnits] = useState<Unit[]>([])
+  const [incoming, setIncoming] = useState<Unit[]>([])
+  const [hosted, setHosted] = useState<Unit[]>([])
+  const [reports, setReports] = useState<BattleReport[]>([])
   const [mapSettlements, setMapSettlements] = useState<MapSettlement[]>([])
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [orderNotice, setOrderNotice] = useState<{ unitId: string, tone: 'ok' | 'error', text: string } | null>(null)
 
   async function readSettlements(response: Response) {
     if (!response.ok) {
@@ -280,6 +422,17 @@ function Game() {
 
     setActionError(null)
     setSettlements(await response.json() as Settlement[])
+  }
+
+  async function readUnitList(worldId: string, body: UnitList) {
+    setUnits(body.units)
+    setIncoming(body.incoming)
+    setHosted(body.hosted)
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/reports`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (response.ok) setReports(await response.json() as BattleReport[])
   }
 
   async function createTroopUnit(worldId: string, settlementId: string, form: HTMLFormElement) {
@@ -310,7 +463,7 @@ function Game() {
       setActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
-    setUnits(await response.json() as Unit[])
+    await readUnitList(worldId, await response.json() as UnitList)
     form.reset()
     const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -336,7 +489,7 @@ function Game() {
       setActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
-    setUnits(await response.json() as Unit[])
+    await readUnitList(worldId, await response.json() as UnitList)
     const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -358,7 +511,7 @@ function Game() {
       setActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
-    setUnits(await response.json() as Unit[])
+    await readUnitList(worldId, await response.json() as UnitList)
     const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -380,11 +533,101 @@ function Game() {
       setActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
-    setUnits(await response.json() as Unit[])
+    await readUnitList(worldId, await response.json() as UnitList)
     const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     await readSettlements(settlementsResponse)
+  }
+
+  async function commandTroopUnit(worldId: string, unitId: string, form: HTMLFormElement) {
+    const token = await getToken()
+    const formData = new FormData(form)
+    const order = String(formData.get('order') ?? '')
+    if (order !== 'support' && order !== 'attack') {
+      setOrderNotice({ unitId, tone: 'error', text: 'Choose support or attack' })
+      return
+    }
+    const returnSettlementId = String(formData.get('returnSettlementId') ?? '')
+    const command: UnitCommand = {
+      order,
+      destinationSettlementId: String(formData.get('destinationSettlementId') ?? ''),
+      returnSettlementId: returnSettlementId === '' ? null : returnSettlementId,
+    }
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/command`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(command),
+    })
+    if (!response.ok) {
+      const failed = await response.json() as { error?: string }
+      setOrderNotice({ unitId, tone: 'error', text: failed.error ?? `Server responded with ${response.status}` })
+      return
+    }
+    setActionError(null)
+    const list = await response.json() as UnitList
+    await readUnitList(worldId, list)
+    const place = mapSettlements.find((candidate) => candidate.id === command.destinationSettlementId)
+    const placeName = place ? `${place.name} (${place.x}, ${place.y})` : 'the chosen settlement'
+    const sent = list.units.find((unit) => unit.id === unitId)
+    const arrival = sent?.arrivesAt ? ` Arrives ${new Date(sent.arrivesAt).toLocaleString()}.` : ''
+    setOrderNotice({
+      unitId,
+      tone: 'ok',
+      text: order === 'attack'
+        ? `Attack sent to ${placeName}.${arrival} It is listed under Units on the road.`
+        : `Support sent to ${placeName}.${arrival} It is listed under Units on the road.`,
+    })
+  }
+
+  async function setRetreatOnAttack(worldId: string, unitId: string, retreatOnAttack: boolean) {
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/retreat-on-attack`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ retreatOnAttack }),
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    setActionError(null)
+    await readUnitList(worldId, await response.json() as UnitList)
+  }
+
+  async function retreatTroopUnit(worldId: string, unitId: string) {
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/retreat`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    await readUnitList(worldId, await response.json() as UnitList)
+  }
+
+  async function dismissTroopUnit(worldId: string, unitId: string) {
+    const token = await getToken()
+    const response = await fetch(`/worlds/${worldId}/units/${unitId}/dismiss`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) {
+      const body = await response.json() as { error?: string }
+      setActionError(body.error ?? `Server responded with ${response.status}`)
+      return
+    }
+    await readUnitList(worldId, await response.json() as UnitList)
   }
 
   async function moveVillager(
@@ -549,8 +792,17 @@ function Game() {
       if (!unitsResponse.ok) {
         throw new Error(`Server responded with ${unitsResponse.status}`)
       }
-      const loadedUnits = await unitsResponse.json() as Unit[]
-      if (!ignore) setUnits(loadedUnits)
+      const loadedUnits = await unitsResponse.json() as UnitList
+      if (!ignore) {
+        setUnits(loadedUnits.units)
+        setIncoming(loadedUnits.incoming)
+        setHosted(loadedUnits.hosted)
+      }
+      const reportsResponse = await fetch(`/worlds/${world.id}/reports`, { headers })
+      if (reportsResponse.ok) {
+        const loadedReports = await reportsResponse.json() as BattleReport[]
+        if (!ignore) setReports(loadedReports)
+      }
     }
 
     load().catch((caught: unknown) => {
@@ -571,45 +823,169 @@ function Game() {
     <>
       <p>Server status: {health.status}</p>
       {actionError && <p role="status">{actionError}</p>}
+      {worlds[0] && <h1>{worlds[0].name}</h1>}
       <SettlementMap
         settlements={mapSettlements}
         selectedId={selectedMapId}
         onSelect={setSelectedMapId}
       />
+      {reports.length > 0 && (
+        <section aria-labelledby="reports-heading">
+          <h2 id="reports-heading">Battle reports</h2>
+          <ul>
+            {reports.map((report) => (
+              <li key={report.id}>
+                <strong>{report.unitName}</strong> — you were the {report.youAre}. {report.winner === 'attacker' ? 'Attackers won.' : 'Defenders held.'}
+                {report.captured ? ' The settlement was captured.' : ''}
+                <pre>{report.summary}</pre>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {incoming.length > 0 && (
+        <section aria-labelledby="incoming-heading">
+          <h2 id="incoming-heading">Incoming units</h2>
+          <ul>
+            {incoming.map((unit) => (
+              <li key={unit.id}>
+                <article className="unit-card">
+                  <h3>{unit.attacking ? 'Incoming attack' : 'Incoming support'}: {unit.name}</h3>
+                  <p>
+                    {unit.attacking ? 'Attacking' : 'Coming to'} {placeById(unit.destinationSettlementId, unit.destinationName, mapSettlements)}.
+                    {unit.arrivesAt && ` Arrives ${new Date(unit.arrivesAt).toLocaleString()}.`}
+                    {unit.distance !== null && ` Distance ${unit.distance.toFixed(1)}.`}
+                    {sentBackText(unit, mapSettlements)}
+                    {unit.retreatOnAttack && !unit.attacking && ' It retreats if the settlement is attacked.'}
+                  </p>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {worlds[0] && (orderNotice?.tone === 'ok' || units.some((unit) => unit.travelling)) && (
+        <section aria-labelledby="travelling-heading">
+          <h2 id="travelling-heading">Units on the road</h2>
+          {orderNotice?.tone === 'ok' && <p role="status" className="notice">{orderNotice.text}</p>}
+          <ul>
+            {units.filter((unit) => unit.travelling).map((unit) => (
+              <li key={unit.id}>
+                <article className="unit-card">
+                  <h3>{unit.returning ? 'Retreat' : unit.attacking ? 'Attack' : 'Support'}: {unit.name}</h3>
+                  <p>
+                    {unit.returning ? 'Retreating to' : unit.attacking ? 'Attacking' : 'Supporting'} {placeById(unit.destinationSettlementId, unit.destinationName, mapSettlements)}.
+                    {unit.arrivesAt && ` Arrives ${new Date(unit.arrivesAt).toLocaleString()}.`}
+                    {unit.distance !== null && ` Distance ${unit.distance.toFixed(1)}.`}
+                    {sentBackText(unit, mapSettlements)}
+                  </p>
+                  <RetreatSetting
+                    unitId={unit.id}
+                    enabled={unit.retreatOnAttack}
+                    available={unit.canRetreatOnAttack}
+                    onChange={(enabled) => setRetreatOnAttack(worlds[0].id, unit.id, enabled)}
+                  />
+                  {!unit.returning && (
+                    <button type="button" onClick={() => retreatTroopUnit(worlds[0].id, unit.id)}>Retreat</button>
+                  )}
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {worlds[0] && units.some((unit) => unit.stationedSettlementId && !settlements.some((settlement) => settlement.id === unit.stationedSettlementId)) && (
+        <section aria-labelledby="away-heading">
+          <h2 id="away-heading">Units away</h2>
+          <ul>
+            {units.filter((unit) => unit.stationedSettlementId && !settlements.some((settlement) => settlement.id === unit.stationedSettlementId)).map((unit) => {
+              const rates = Object.fromEntries((settlements[0]?.troopOffers ?? []).map((offer) => [offer.kind, offer.foodUpkeep]))
+              const speed = settlements[0]?.productionSpeed ?? 1
+              return (
+              <li key={unit.id}>
+                <article className="unit-card">
+                  <h3>{unit.name}</h3>
+                  <p>
+                    Stationed at {placeById(unit.stationedSettlementId, unit.stationedName, mapSettlements)}. Food {unit.foodSupply}.
+                    {unit.housed ? ' The settlement is feeding it.' : ` ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, speed))}`}
+                    {sentBackText(unit, mapSettlements)}
+                  </p>
+                  {orderNotice?.unitId === unit.id && orderNotice.tone === 'error' && (
+                    <p role="alert" className="notice notice-error">{orderNotice.text}</p>
+                  )}
+                  <RetreatSetting
+                  unitId={unit.id}
+                  enabled={unit.retreatOnAttack}
+                  available={unit.canRetreatOnAttack}
+                  onChange={(enabled) => setRetreatOnAttack(worlds[0].id, unit.id, enabled)}
+                />
+                <CommandForm
+                  formId={`${unit.id}-away`}
+                  action={`/worlds/${worlds[0].id}/units/${unit.id}/command`}
+                  stationedSettlementId={unit.stationedSettlementId}
+                  settlements={settlements}
+                  mapSettlements={mapSettlements}
+                  onSubmit={(form) => commandTroopUnit(worlds[0].id, unit.id, form)}
+                />
+                </article>
+              </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
       <ul>
         {worlds.map((world) => (
           <li key={world.id}>
-            {world.name}
             <ul>
-              {settlements.map((settlement) => (
+              {settlements.map((settlement) => {
+                const spot = mapSettlements.find((candidate) => candidate.id === settlement.id)
+                const settlementTitle = spot ? placeLabel(settlement.name, spot.x, spot.y) : settlement.name
+                return (
                 <li key={settlement.id}>
-                  {settlement.name}
-                  <div>Villagers: {settlement.villagers.total}</div>
-                  <div>Free villagers: {settlement.villagers.free}</div>
-                  <div>Food: {settlement.food} / {settlement.granaryCapacity}</div>
-                  <div>Food per hour: {settlement.foodPerHour}</div>
-                  <div>Wood: {settlement.wood} / {settlement.warehouseCapacity} — {settlement.productionPerHour.wood} per hour</div>
-                  <div>Stone: {settlement.stone} / {settlement.warehouseCapacity} — {settlement.productionPerHour.stone} per hour</div>
-                  <div>Iron: {settlement.iron} / {settlement.warehouseCapacity} — {settlement.productionPerHour.iron} per hour</div>
-                  <div>Gold: {settlement.gold} — {settlement.productionPerHour.gold} per hour</div>
-                  <div>Unmined gold: {settlement.goldReserve}</div>
+                  <h2>{settlementTitle}</h2>
+                  <details className="settlement-extra">
+                    <summary>Resources</summary>
+                    <div>Villagers: {settlement.villagers.total}</div>
+                    <div>Free villagers: {settlement.villagers.free}</div>
+                    <div>Food: {settlement.food} / {settlement.granaryCapacity}</div>
+                    <div>Food per hour: {settlement.foodPerHour}</div>
+                    <div>Wood: {settlement.wood} / {settlement.warehouseCapacity} — {settlement.productionPerHour.wood} per hour</div>
+                    <div>Stone: {settlement.stone} / {settlement.warehouseCapacity} — {settlement.productionPerHour.stone} per hour</div>
+                    <div>Iron: {settlement.iron} / {settlement.warehouseCapacity} — {settlement.productionPerHour.iron} per hour</div>
+                    <div>Gold: {settlement.gold} — {settlement.productionPerHour.gold} per hour</div>
+                    <div>Unmined gold: {settlement.goldReserve}</div>
+                  </details>
+                  <h3>Garrison</h3>
                   {(Object.entries(settlement.garrison) as [TroopKind, number][])
                     .filter(([, count]) => count > 0)
                     .map(([kind, count]) => (
                       <div key={kind}>{troopLabels[kind]}: {count}</div>
                     ))}
-                  {units.filter((unit) => unit.stationedSettlementId === settlement.id).map((unit) => {
+                  <h3>Units</h3>
+                  {[
+                    ...units.filter((unit) => unit.stationedSettlementId === settlement.id),
+                    ...hosted.filter((unit) => unit.stationedSettlementId === settlement.id),
+                  ].map((unit) => {
+                    const guest = hosted.some((visitor) => visitor.id === unit.id)
                     const rates = Object.fromEntries(settlement.troopOffers.map((offer) => [offer.kind, offer.foodUpkeep]))
                     const troopList = (Object.entries(unit.troops) as [TroopKind, number][])
                       .filter(([, count]) => count > 0)
                       .map(([kind, count]) => `${count} ${troopLabels[kind]}`)
                       .join(', ')
                     return (
-                      <div key={unit.id}>
-                        {unit.name} — {troopList} — food {unit.foodSupply}
-                        {unit.housed
-                          ? ` — housed, supply sealed — ${granaryRunsOut(settlement.food, settlement.foodPerHour)}`
-                          : ` — ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}`}
+                      <article key={unit.id} className="unit-card">
+                        <h4>{unit.name}</h4>
+                        <p>
+                          {guest ? 'Guest unit' : 'Your unit'} at {settlementTitle}. {troopList || 'No troops'}. Food {unit.foodSupply}.
+                          {unit.housed
+                            ? ` Housed, supply sealed. ${granaryRunsOut(settlement.food, settlement.foodPerHour)}`
+                            : ` ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, settlement.productionSpeed))}`}
+                          {sentBackText(unit, mapSettlements)}
+                        </p>
+                        {orderNotice?.unitId === unit.id && orderNotice.tone === 'error' && (
+                          <p role="alert" className="notice notice-error">{orderNotice.text}</p>
+                        )}
                         <div>
                           <input
                             id={`${unit.id}-house`}
@@ -642,8 +1018,36 @@ function Game() {
                           </label>
                           <button type="submit">Add food</button>
                         </form>
-                        <button type="button" onClick={() => dissolveTroopUnit(world.id, unit)}>Dissolve</button>
-                      </div>
+                        {guest && (
+                          <p>
+                            {unit.retreatOnAttack
+                              ? 'This unit retreats if the settlement is attacked.'
+                              : 'This unit fights if the settlement is attacked.'}
+                          </p>
+                        )}
+                        {guest && (
+                          <button type="button" onClick={() => dismissTroopUnit(world.id, unit.id)}>Send back</button>
+                        )}
+                        {!guest && (
+                          <>
+                            <RetreatSetting
+                              unitId={unit.id}
+                              enabled={unit.retreatOnAttack}
+                              available={unit.canRetreatOnAttack}
+                              onChange={(enabled) => setRetreatOnAttack(world.id, unit.id, enabled)}
+                            />
+                            <CommandForm
+                              formId={unit.id}
+                              action={`/worlds/${world.id}/units/${unit.id}/command`}
+                              stationedSettlementId={unit.stationedSettlementId}
+                              settlements={settlements}
+                              mapSettlements={mapSettlements}
+                              onSubmit={(form) => commandTroopUnit(world.id, unit.id, form)}
+                            />
+                            <button type="button" onClick={() => dissolveTroopUnit(world.id, unit)}>Dissolve</button>
+                          </>
+                        )}
+                      </article>
                     )
                   })}
                   <CreateUnitForm
@@ -653,14 +1057,19 @@ function Game() {
                     productionSpeed={settlement.productionSpeed}
                     onSubmit={(form) => createTroopUnit(world.id, settlement.id, form)}
                   />
-                  <div>
-                    Test speed
-                    {[1, 10, 100, 1000].map((speed) => (
-                      <button key={speed} type="button" onClick={() => setSpeed(world.id, speed)}>{speed}x</button>
-                    ))}
-                  </div>
-                  <div>Resource speed: {settlement.productionSpeed}</div>
-                  <div>Construction speed: {settlement.constructionSpeed}</div>
+                  <details className="settlement-extra">
+                    <summary>Test speed</summary>
+                    <div>
+                      Test speed
+                      {[1, 10, 100, 1000].map((speed) => (
+                        <button key={speed} type="button" onClick={() => setSpeed(world.id, speed)}>{speed}x</button>
+                      ))}
+                    </div>
+                    <div>Resource speed: {settlement.productionSpeed}</div>
+                    <div>Construction speed: {settlement.constructionSpeed}</div>
+                  </details>
+                  <details className="settlement-extra">
+                    <summary>Buildings</summary>
                   {buildingLevels.map(([kind, label]) => {
                     const project = settlement.projects.find((item) => item.kind === kind)
                     const cost = settlement.upgradeCosts[kind]
@@ -708,15 +1117,20 @@ function Game() {
                       </div>
                     )
                   })}
-                  {villagerJobs.map(([job, label]) => (
-                    <div key={job}>
-                      <button type="button" onClick={() => moveVillager(world.id, settlement, job, -1)}>-</button>
-                      {label} villagers: {settlement.villagers[job]}
-                      <button type="button" onClick={() => moveVillager(world.id, settlement, job, 1)}>+</button>
-                    </div>
-                  ))}
+                  </details>
+                  <details className="settlement-extra">
+                    <summary>Villagers</summary>
+                    {villagerJobs.map(([job, label]) => (
+                      <div key={job}>
+                        <button type="button" onClick={() => moveVillager(world.id, settlement, job, -1)}>-</button>
+                        {label} villagers: {settlement.villagers[job]}
+                        <button type="button" onClick={() => moveVillager(world.id, settlement, job, 1)}>+</button>
+                      </div>
+                    ))}
+                  </details>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           </li>
         ))}

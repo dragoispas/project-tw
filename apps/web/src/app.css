@@ -110,10 +110,61 @@
   gap: 0.25rem;
 }
 
-.unit-form input,
+.unit-form input:not([type='radio']),
 .unit-form select {
   font: inherit;
   font-size: max(1rem, 1em);
   min-block-size: 3rem;
   box-sizing: border-box;
+}
+
+.unit-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.unit-form legend {
+  flex-basis: 100%;
+  padding: 0;
+}
+
+.unit-form fieldset label {
+  flex-direction: row;
+  align-items: center;
+}
+
+.unit-card {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c8c2b4;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.unit-card > :is(h3, h4) {
+  margin-block: 0 0.35rem;
+}
+
+.notice {
+  margin-block: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.35rem;
+  background: #e7f0e4;
+}
+
+.notice-error {
+  background: #f8e6e0;
+}
+
+.settlement-extra {
+  margin-block: 0.75rem;
+}
+
+.settlement-extra > summary {
+  font-weight: 600;
 }
