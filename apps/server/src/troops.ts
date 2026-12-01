@@ -4,12 +4,10 @@ export type TroopKind =
   | 'spearman'
   | 'swordsman'
   | 'archer'
-  | 'scout'
   | 'lightCavalry'
   | 'heavyCavalry'
   | 'ram'
   | 'catapult'
-  | 'noble'
 
 type Troop = {
   building: BuildingKind
@@ -17,21 +15,12 @@ type Troop = {
   wood: number
   stone: number
   iron: number
-  gold: number
   // Base training time in minutes, before recruitment-building speed.
   trainingMinutes: number
   foodUpkeep: number
-  attack: number
-  hitPoints: number
-  armor: number
   // Minutes to travel one coordinate unit, before the world movement multiplier.
   travelMinutes: number
   carryingCapacity: number
-  // Extra attack percent against the listed troops. 150 means 2.5x attack.
-  attackBonus?: { against: TroopKind[], percent: number }
-  scoutStrength?: number
-  wallDamage?: number
-  buildingDamage?: number
 }
 
 export const troops: Record<TroopKind, Troop> = {
@@ -41,15 +30,10 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 40,
     stone: 0,
     iron: 20,
-    gold: 0,
     trainingMinutes: 12,
     foodUpkeep: 1,
-    attack: 10,
-    hitPoints: 90,
-    armor: 5,
     travelMinutes: 18,
     carryingCapacity: 25,
-    attackBonus: { against: ['lightCavalry', 'heavyCavalry'], percent: 150 },
   },
   swordsman: {
     building: 'barracks',
@@ -57,12 +41,8 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 30,
     stone: 0,
     iron: 70,
-    gold: 0,
     trainingMinutes: 18,
     foodUpkeep: 1,
-    attack: 18,
-    hitPoints: 130,
-    armor: 15,
     travelMinutes: 22,
     carryingCapacity: 15,
   },
@@ -72,31 +52,10 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 80,
     stone: 0,
     iron: 20,
-    gold: 0,
     trainingMinutes: 18,
     foodUpkeep: 1,
-    attack: 24,
-    hitPoints: 70,
-    armor: 3,
     travelMinutes: 20,
     carryingCapacity: 10,
-    attackBonus: { against: ['spearman', 'swordsman'], percent: 40 },
-  },
-  scout: {
-    building: 'stable',
-    food: 80,
-    wood: 50,
-    stone: 0,
-    iron: 20,
-    gold: 0,
-    trainingMinutes: 15,
-    foodUpkeep: 1,
-    attack: 2,
-    hitPoints: 50,
-    armor: 1,
-    travelMinutes: 8,
-    carryingCapacity: 0,
-    scoutStrength: 10,
   },
   lightCavalry: {
     building: 'stable',
@@ -104,15 +63,10 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 60,
     stone: 0,
     iron: 100,
-    gold: 0,
     trainingMinutes: 30,
     foodUpkeep: 2,
-    attack: 38,
-    hitPoints: 125,
-    armor: 8,
     travelMinutes: 10,
     carryingCapacity: 80,
-    attackBonus: { against: ['archer', 'scout', 'ram', 'catapult'], percent: 100 },
   },
   heavyCavalry: {
     building: 'stable',
@@ -120,15 +74,10 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 80,
     stone: 0,
     iron: 300,
-    gold: 0,
     trainingMinutes: 60,
     foodUpkeep: 4,
-    attack: 65,
-    hitPoints: 260,
-    armor: 28,
     travelMinutes: 15,
     carryingCapacity: 50,
-    attackBonus: { against: ['swordsman'], percent: 25 },
   },
   ram: {
     building: 'siegeWorkshop',
@@ -136,15 +85,10 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 350,
     stone: 0,
     iron: 150,
-    gold: 0,
     trainingMinutes: 90,
     foodUpkeep: 5,
-    attack: 5,
-    hitPoints: 220,
-    armor: 20,
     travelMinutes: 30,
     carryingCapacity: 0,
-    wallDamage: 60,
   },
   catapult: {
     building: 'siegeWorkshop',
@@ -152,29 +96,9 @@ export const troops: Record<TroopKind, Troop> = {
     wood: 500,
     stone: 300,
     iron: 250,
-    gold: 0,
     trainingMinutes: 120,
     foodUpkeep: 8,
-    attack: 5,
-    hitPoints: 160,
-    armor: 10,
     travelMinutes: 30,
-    carryingCapacity: 0,
-    buildingDamage: 50,
-  },
-  noble: {
-    building: 'noble',
-    food: 0,
-    wood: 0,
-    stone: 0,
-    iron: 0,
-    gold: 10000,
-    trainingMinutes: 24 * 60,
-    foodUpkeep: 10,
-    attack: 1,
-    hitPoints: 100,
-    armor: 5,
-    travelMinutes: 35,
     carryingCapacity: 0,
   },
 }

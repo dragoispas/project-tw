@@ -8,10 +8,8 @@ export type WorldConfig = {
     wood: number
     stone: number
     iron: number
-    gold: number
   }
   foodUpkeepPerVillagerPerHour: number
-  goldReserve: number
   constructionSpeed: number
   productionSpeed: number
 }
@@ -80,13 +78,11 @@ export function parseWorldConfig(value: unknown): WorldConfig {
       wood: wholeNumber(production.wood, 'productionPerVillagerPerHour.wood'),
       stone: wholeNumber(production.stone, 'productionPerVillagerPerHour.stone'),
       iron: wholeNumber(production.iron, 'productionPerVillagerPerHour.iron'),
-      gold: wholeNumber(production.gold, 'productionPerVillagerPerHour.gold'),
     },
     foodUpkeepPerVillagerPerHour: wholeNumber(
       config.foodUpkeepPerVillagerPerHour,
       'foodUpkeepPerVillagerPerHour',
     ),
-    goldReserve: wholeNumber(config.goldReserve, 'goldReserve'),
     constructionSpeed: config.constructionSpeed === undefined
       ? 1
       : positiveInteger(config.constructionSpeed, 'constructionSpeed'),

@@ -5,6 +5,7 @@ import {
   isBuildingKind,
   levelCap,
   levelCost,
+  stageOneBuildings,
   storageCapacity,
   villagersAtHeadquarters,
 } from './buildings.js'
@@ -112,7 +113,7 @@ export async function startConstruction(
   settlementId: string,
   kind: string,
 ) {
-  if (!isBuildingKind(kind)) {
+  if (!isBuildingKind(kind) || !stageOneBuildings.has(kind)) {
     throw new Error('Unknown building')
   }
 
@@ -235,7 +236,7 @@ export async function assignConstructionWorkers(
     const population = await client.query<{ villagers: number, assigned: number }>(
       `SELECT
          villagers,
-         food_villagers + wood_villagers + stone_villagers + iron_villagers + gold_villagers
+         food_villagers + wood_villagers + stone_villagers + iron_villagers
            + COALESCE((
              SELECT SUM(assigned_workers)
              FROM construction_projects

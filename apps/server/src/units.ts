@@ -1,8 +1,8 @@
 import type { PoolClient } from 'pg'
-import type { BattleReport, TroopKind, Unit, UnitCommand, UnitList } from '@game/contracts'
+import type { TroopKind, Unit, UnitCommand, UnitList } from '@game/contracts'
 import { storageCapacity } from './buildings.js'
-import { emptyStack, fight, shareSurvivors, type TroopStack } from './combat.js'
-import { db, withTransaction } from './db.js'
+import { withTransaction } from './db.js'
+import { hexDistance } from './placement.js'
 import { isTroopKind, troopFoodUpkeep, troops } from './troops.js'
 
 type UnitRow = {
@@ -22,37 +22,6 @@ export async function listUnits(worldId: string, userId: string, worldSpeed: num
     const hosted = await readHosted(client, worldId, userId)
     return { units, incoming, hosted }
   })
-}
-
-export async function listReports(worldId: string, userId: string) {
-  const result = await db.query<{
-    id: string
-    unit_name: string
-    settlement_id: string
-    winner: 'attacker' | 'defender'
-    captured: boolean
-    summary: string
-    created_at: Date
-    attacker_user_id: string
-  }>(
-    `SELECT id, unit_name, settlement_id, winner, captured, summary, created_at, attacker_user_id
-     FROM battle_reports
-     WHERE world_id = $1
-       AND (attacker_user_id = $2 OR defender_user_id = $2)
-     ORDER BY created_at DESC
-     LIMIT 20`,
-    [worldId, userId],
-  )
-  return result.rows.map((row): BattleReport => ({
-    id: row.id,
-    unitName: row.unit_name,
-    settlementId: row.settlement_id,
-    winner: row.winner,
-    captured: row.captured,
-    summary: row.summary,
-    createdAt: row.created_at.toISOString(),
-    youAre: row.attacker_user_id === userId ? 'attacker' : 'defender',
-  }))
 }
 
 export async function createUnit(
@@ -151,27 +120,6 @@ export async function setUnitHousing(
            supply_updated_at = now()
        WHERE id = $1`,
       [unitId, housed],
-    )
-  })
-}
-
-export async function setRetreatOnAttack(
-  worldId: string,
-  userId: string,
-  worldSpeed: number,
-  unitId: string,
-  retreatOnAttack: boolean,
-) {
-  await withTransaction(async (client) => {
-    await settle(client, worldId, worldSpeed)
-    const unit = await lockedUnit(client, worldId, unitId)
-    if (unit.owner_user_id !== userId) throw new Error('You do not command that unit')
-    if (retreatOnAttack && await standingAtReturn(client, unitId)) {
-      throw new Error('This unit is already at its return settlement')
-    }
-    await client.query(
-      'UPDATE units SET retreat_on_attack = $2 WHERE id = $1',
-      [unitId, retreatOnAttack],
     )
   })
 }
@@ -276,8 +224,8 @@ export async function commandUnit(
   unitId: string,
   command: UnitCommand,
 ) {
-  if (command.order !== 'support' && command.order !== 'attack') {
-    throw new Error('Choose support or attack')
+  if (command.order !== 'support') {
+    throw new Error('Choose support')
   }
   await withTransaction(async (client) => {
     await settle(client, worldId, worldSpeed)
@@ -304,7 +252,7 @@ export async function commandUnit(
       selected,
       worldSpeed,
       false,
-      command.order === 'attack' ? 'attack' : 'march',
+      'march',
       returnSettlementId,
     )
   })
@@ -460,7 +408,7 @@ async function depart(
   selected: Partial<Record<TroopKind, number>>,
   worldSpeed: number,
   returning: boolean,
-  orderKind: 'march' | 'attack',
+  orderKind: 'march',
   returnSettlementId: string | null,
 ) {
   const slowest = Object.entries(selected).reduce((highest, [kind, count]) => {
@@ -468,7 +416,7 @@ async function depart(
     return Math.max(highest, troops[kind].travelMinutes)
   }, 0)
   if (slowest === 0) throw new Error('This unit has no troops')
-  const distance = Math.hypot(destination.x - origin.x, destination.y - origin.y)
+  const distance = hexDistance(destination, origin)
   const minutes = Math.max(1, Math.ceil(distance * slowest / worldSpeed))
   await client.query(
     `UPDATE units
@@ -518,47 +466,9 @@ const returnPlaceJoins = `
   LEFT JOIN settlements origin_home ON origin_home.id = units.origin_settlement_id
 `
 
-const atReturnSettlement = `
-  units.stationed_settlement_id IS NOT NULL
-  AND units.stationed_settlement_id = COALESCE(
-    CASE WHEN return_home.owner_user_id = units.owner_user_id THEN units.return_settlement_id END,
-    CASE WHEN station.owner_user_id = units.owner_user_id THEN units.stationed_settlement_id END,
-    CASE WHEN origin_home.owner_user_id = units.owner_user_id THEN units.origin_settlement_id END
-  )
-`
-
 async function settle(client: PoolClient, worldId: string, worldSpeed: number) {
   await arriveTravellers(client, worldId, worldSpeed)
-  await clearRetreatAtReturn(client, worldId)
   await drainSupply(client, worldId, worldSpeed)
-}
-
-async function standingAtReturn(client: PoolClient, unitId: string) {
-  const result = await client.query(
-    `SELECT units.id
-     FROM units
-     ${returnPlaceJoins}
-     WHERE units.id = $1
-       AND ${atReturnSettlement}`,
-    [unitId],
-  )
-  return (result.rowCount ?? 0) > 0
-}
-
-async function clearRetreatAtReturn(client: PoolClient, worldId: string) {
-  await client.query(
-    `UPDATE units
-     SET retreat_on_attack = false
-     WHERE id IN (
-       SELECT units.id
-       FROM units
-       ${returnPlaceJoins}
-       WHERE units.world_id = $1
-         AND units.retreat_on_attack
-         AND ${atReturnSettlement}
-     )`,
-    [worldId],
-  )
 }
 
 async function arriveTravellers(client: PoolClient, worldId: string, worldSpeed: number) {
@@ -589,10 +499,6 @@ async function arriveTravellers(client: PoolClient, worldId: string, worldSpeed:
     const upkeepPerHour = troopFoodUpkeep(troopRows.get(unit.id) ?? {}) * worldSpeed
     const hours = Math.max(0, (unit.arrives_at.getTime() - unit.supply_updated_at.getTime()) / 3600000)
     const supply = Math.max(0, unit.food_supply - Math.floor(hours * upkeepPerHour))
-    if (unit.order_kind === 'attack') {
-      await resolveAttack(client, worldSpeed, { ...unit, food_supply: supply }, troopRows.get(unit.id) ?? {})
-      continue
-    }
     await client.query(
       `UPDATE units
        SET stationed_settlement_id = $2,
@@ -616,249 +522,6 @@ async function arriveTravellers(client: PoolClient, worldId: string, worldSpeed:
   void now
 }
 
-async function resolveAttack(
-  client: PoolClient,
-  worldSpeed: number,
-  unit: {
-    id: string
-    name: string
-    owner_user_id: string
-    world_id: string
-    food_supply: number
-    destination_settlement_id: string
-    return_settlement_id: string | null
-    arrives_at: Date
-  },
-  attackers: Partial<Record<TroopKind, number>>,
-) {
-  const settlement = await client.query<{ owner_user_id: string | null, name: string, x: number | null, y: number | null }>(
-    `SELECT owner_user_id, name, x, y
-     FROM settlements
-     WHERE id = $1
-     FOR UPDATE`,
-    [unit.destination_settlement_id],
-  )
-  const defenderUserId = settlement.rows[0]?.owner_user_id ?? null
-  const garrison = await client.query<{ kind: string, count: number }>(
-    `SELECT kind, count FROM garrison WHERE settlement_id = $1 FOR UPDATE`,
-    [unit.destination_settlement_id],
-  )
-  const stationed = await client.query<{
-    id: string
-    name: string
-    owner_user_id: string
-    food_supply: number
-    housed: boolean
-    retreat_on_attack: boolean
-  }>(
-    `SELECT id, name, owner_user_id, food_supply, housed, retreat_on_attack
-     FROM units
-     WHERE stationed_settlement_id = $1
-       AND id <> $2
-     FOR UPDATE`,
-    [unit.destination_settlement_id, unit.id],
-  )
-  const withdrawals: string[] = []
-  const staying: typeof stationed.rows = []
-  for (const row of stationed.rows) {
-    if (!row.retreat_on_attack) {
-      staying.push(row)
-      continue
-    }
-    const destination = await returnSettlement(client, unit.world_id, row.id, row.owner_user_id, unit.destination_settlement_id)
-    if (!destination) {
-      staying.push(row)
-      withdrawals.push(`${row.name} was set to retreat but had no other settlement, so it stayed.`)
-      continue
-    }
-    if (row.housed) {
-      await client.query('UPDATE units SET supply_updated_at = now() WHERE id = $1', [row.id])
-    }
-    const selected = (await troopsFor(client, [row.id])).get(row.id) ?? {}
-    const home = await settlementPoint(client, unit.world_id, unit.destination_settlement_id)
-    await depart(client, row.id, home, destination, selected, worldSpeed, false, 'march', null)
-    const place = await client.query<{ name: string }>('SELECT name FROM settlements WHERE id = $1', [destination.id])
-    withdrawals.push(`${row.name} retreated to ${place.rows[0]?.name ?? 'another settlement'} and did not fight.`)
-  }
-  const stationedTroops = await troopsFor(client, staying.map((row) => row.id))
-  const groups = [
-    { id: 'garrison' as const, troops: stackFrom(garrison.rows) },
-    ...staying.map((row) => ({ id: row.id, troops: stackFromEntries(stationedTroops.get(row.id) ?? {}) })),
-  ]
-  const defenders = emptyStack()
-  for (const group of groups) {
-    for (const kind of Object.keys(troops) as TroopKind[]) defenders[kind] += group.troops[kind] ?? 0
-  }
-  const attackerStack = stackFromEntries(attackers)
-  const result = fight(attackerStack, defenders)
-  const defenderShares = shareSurvivors(groups, result.defender)
-  await writeGarrison(client, unit.world_id, unit.destination_settlement_id, defenderShares[0] ?? emptyStack())
-  for (let index = 0; index < staying.length; index += 1) {
-    await writeUnitTroops(client, staying[index].id, defenderShares[index + 1] ?? emptyStack())
-  }
-  const attackerSurvivors = totalStack(result.attacker)
-  const lines = [...withdrawals, ...result.lines]
-  if (result.winner === 'defender' || attackerSurvivors === 0) {
-    await returnFood(client, unit.destination_settlement_id, unit.food_supply)
-    await client.query('DELETE FROM units WHERE id = $1', [unit.id])
-    lines.push(`The attackers' remaining food, ${unit.food_supply}, was left at ${settlement.rows[0]?.name ?? 'the settlement'}.`)
-    await saveReport(client, unit, defenderUserId, result.winner, false, lines)
-    return
-  }
-
-  await writeUnitTroops(client, unit.id, result.attacker)
-  const nobleSurvived = (result.attacker.noble ?? 0) > 0
-  const alreadyOwned = defenderUserId === unit.owner_user_id
-  if (nobleSurvived || alreadyOwned) {
-    if (!alreadyOwned) {
-      await client.query('UPDATE settlements SET owner_user_id = $2 WHERE id = $1', [unit.destination_settlement_id, unit.owner_user_id])
-      lines.push(`${settlement.rows[0]?.name ?? 'The settlement'} was captured.`)
-    } else {
-      lines.push('The settlement already belonged to the attacker. The unit stays there.')
-    }
-    await client.query(
-      `UPDATE units
-       SET stationed_settlement_id = $2,
-           housed = false,
-           is_returning = false,
-           food_supply = $3,
-           supply_updated_at = arrives_at,
-           order_kind = 'march',
-           return_settlement_id = NULL,
-           destination_settlement_id = NULL,
-           origin_x = NULL,
-           origin_y = NULL,
-           destination_x = NULL,
-           destination_y = NULL,
-           distance = NULL,
-           slowest_minutes_per_coordinate = NULL,
-           departs_at = NULL,
-           arrives_at = NULL
-       WHERE id = $1`,
-      [unit.id, unit.destination_settlement_id, unit.food_supply],
-    )
-    await saveReport(client, unit, defenderUserId, result.winner, !alreadyOwned && nobleSurvived, lines)
-    return
-  }
-
-  const returnId = unit.return_settlement_id
-  if (!returnId) throw new Error('This attack has no return settlement')
-  const home = await settlementPoint(client, unit.world_id, returnId)
-  const target = settlement.rows[0]
-  if (!target || target.x === null || target.y === null) throw new Error('That settlement has no coordinates')
-  const distance = Math.hypot(home.x - target.x, home.y - target.y)
-  const slowest = slowestMinutes(result.attacker)
-  const minutes = Math.max(1, Math.ceil(distance * slowest / worldSpeed))
-  const needed = Math.ceil(troopFoodUpkeep(result.attacker) * worldSpeed * minutes / 60)
-  const stored = await client.query<{ food: number }>(
-    'SELECT food FROM settlement_resources WHERE settlement_id = $1 FOR UPDATE',
-    [unit.destination_settlement_id],
-  )
-  const raided = Math.min(stored.rows[0]?.food ?? 0, needed)
-  if (raided > 0) {
-    await client.query(
-      'UPDATE settlement_resources SET food = food - $2 WHERE settlement_id = $1',
-      [unit.destination_settlement_id, raided],
-    )
-  }
-  lines.push(`The survivors took ${raided} food for the return. They needed ${needed}.`)
-  await client.query(
-    'UPDATE units SET food_supply = $2, supply_updated_at = $3 WHERE id = $1',
-    [unit.id, unit.food_supply + raided, unit.arrives_at],
-  )
-  await depart(
-    client,
-    unit.id,
-    { id: unit.destination_settlement_id, x: target.x, y: target.y },
-    home,
-    result.attacker,
-    worldSpeed,
-    false,
-    'march',
-    null,
-  )
-  await saveReport(client, unit, defenderUserId, result.winner, false, lines)
-}
-
-async function writeGarrison(client: PoolClient, worldId: string, settlementId: string, stack: TroopStack) {
-  for (const kind of Object.keys(troops) as TroopKind[]) {
-    const count = stack[kind] ?? 0
-    if (count <= 0) {
-      await client.query('DELETE FROM garrison WHERE settlement_id = $1 AND kind = $2', [settlementId, kind])
-      continue
-    }
-    await client.query(
-      `INSERT INTO garrison (world_id, settlement_id, kind, count)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (settlement_id, kind)
-       DO UPDATE SET count = EXCLUDED.count`,
-      [worldId, settlementId, kind, count],
-    )
-  }
-}
-
-async function writeUnitTroops(client: PoolClient, unitId: string, stack: TroopStack) {
-  let any = false
-  for (const kind of Object.keys(troops) as TroopKind[]) {
-    const count = stack[kind] ?? 0
-    if (count <= 0) {
-      await client.query('DELETE FROM unit_troops WHERE unit_id = $1 AND kind = $2', [unitId, kind])
-      continue
-    }
-    any = true
-    await client.query(
-      `INSERT INTO unit_troops (unit_id, kind, count)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (unit_id, kind)
-       DO UPDATE SET count = EXCLUDED.count`,
-      [unitId, kind, count],
-    )
-  }
-  if (!any) await client.query('DELETE FROM units WHERE id = $1', [unitId])
-}
-
-async function saveReport(
-  client: PoolClient,
-  unit: { name: string, owner_user_id: string, world_id: string, destination_settlement_id: string },
-  defenderUserId: string | null,
-  winner: 'attacker' | 'defender',
-  captured: boolean,
-  lines: string[],
-) {
-  await client.query(
-    `INSERT INTO battle_reports (
-       world_id, settlement_id, attacker_user_id, defender_user_id, unit_name, winner, captured, summary
-     )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [unit.world_id, unit.destination_settlement_id, unit.owner_user_id, defenderUserId, unit.name, winner, captured, lines.join('\n')],
-  )
-}
-
-function stackFrom(rows: { kind: string, count: number }[]) {
-  const stack = emptyStack()
-  for (const row of rows) {
-    if (!isTroopKind(row.kind)) continue
-    stack[row.kind] = row.count
-  }
-  return stack
-}
-
-function stackFromEntries(troopsInUnit: Partial<Record<TroopKind, number>>) {
-  const stack = emptyStack()
-  for (const kind of Object.keys(troops) as TroopKind[]) stack[kind] = troopsInUnit[kind] ?? 0
-  return stack
-}
-
-function totalStack(stack: TroopStack) {
-  return Object.values(stack).reduce((sum, count) => sum + count, 0)
-}
-
-function slowestMinutes(stack: TroopStack) {
-  return (Object.keys(troops) as TroopKind[]).reduce((highest, kind) => {
-    if ((stack[kind] ?? 0) <= 0) return highest
-    return Math.max(highest, troops[kind].travelMinutes)
-  }, 0)
-}
 
 async function drainSupply(client: PoolClient, worldId: string, worldSpeed: number) {
   const now = await client.query<{ now: Date }>('SELECT now() AS now')
@@ -921,9 +584,6 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
     arrives_at: Date | null
     distance: number | null
     returning: boolean
-    attacking: boolean
-    retreat_on_attack: boolean
-    at_return_settlement: boolean
     return_settlement_id: string | null
     return_settlement_name: string | null
   }>(
@@ -938,9 +598,6 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
        units.arrives_at,
        units.distance::float8 AS distance,
        units.is_returning AS returning,
-       units.order_kind = 'attack' AS attacking,
-       units.retreat_on_attack,
-       (${atReturnSettlement}) AS at_return_settlement,
        units.return_settlement_id,
        destination.name AS destination_name,
        station.name AS stationed_name,
@@ -962,9 +619,6 @@ async function readVisibleUnits(client: PoolClient, worldId: string, where: stri
     housed: row.housed,
     travelling: row.arrives_at !== null,
     returning: row.returning,
-    attacking: row.attacking,
-    retreatOnAttack: row.retreat_on_attack,
-    canRetreatOnAttack: !row.at_return_settlement,
     returnSettlementId: row.return_settlement_id,
     returnSettlementName: row.return_settlement_name,
     destinationSettlementId: row.destination_settlement_id,

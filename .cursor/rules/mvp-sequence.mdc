@@ -7,11 +7,11 @@ alwaysApply: true
 
 Follow `docs/ROADMAP.md`. The settlement economy, construction, and recruitment loop is done.
 
-The map placement is provisional and stays as it is unless asked: players at least 8 apart, growing outward from the center, with exactly two neutrals closer to their own player than to anyone else.
+The map is hexes. Player settlements only, at least 2 hexes apart, never overlapping. No neutrals. Do not add terrain or pathfinding around obstacles unless asked.
 
-The current work is units. A player can create a unit, feed it, house it, dissolve it, send it, or order it to attack. An attack resolves when it arrives: the garrison and every unit standing there fight together, and a battle report is written. The sender can retreat a trip until it arrives. Do not add siege or scouting until asked.
+The current work is stage 1 in `docs/STAGES.md`. A player can create a unit, feed it, house it, dissolve it, and send it as support. Support stations the unit on arrival. Do not add attack, combat, reports, siege, or scouting until stage 2.
 
-Repair, ruined buildings, and a background worker that finishes actions while nobody is looking wait until movement and siege. Wall defense and watchtower radius are stored only. Do not apply them until combat and scouting.
+Repair, ruined buildings, and a background worker that finishes actions while nobody is looking wait. Wall, watchtower, market, and the noble building stay in the database and are not offered. Gold is not in this stage.
 
 When a milestone item is explicitly deferred in the roadmap, do not implement it early unless asked.
 

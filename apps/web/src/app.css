@@ -97,44 +97,51 @@
 }
 
 .map {
-  position: relative;
-  block-size: 22rem;
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
   border: 1px solid #c8c2b4;
   border-radius: 0.5rem;
   background-color: #f6f3ec;
-  background-image:
-    linear-gradient(to right, rgb(36 48 36 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(36 48 36 / 0.08) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
 }
 
-.map-dot {
-  position: absolute;
-  min-inline-size: 1.5rem;
-  min-block-size: 1.5rem;
-  padding: 0;
-  border: 2px solid #243024;
-  border-radius: 50%;
-  background: transparent;
-  transform: translate(-50%, -50%);
-  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+.map-hex {
+  fill: transparent;
+  stroke: #c8c2b4;
+  stroke-width: 1.5;
 }
 
-.map-dot.is-yours,
-.map-dot.is-player {
-  background: #2f5d3a;
+.map-hex.is-yours,
+.map-hex.is-player {
+  fill: #2f5d3a;
+  stroke: #243024;
+  cursor: pointer;
 }
 
-.map-dot.is-player {
+.map-hex.is-player {
   opacity: 0.45;
 }
 
-.map-dot:hover {
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+.map-hex.is-yours:hover,
+.map-hex.is-player:hover {
+  stroke-width: 2.5;
 }
 
-.map-dot:active {
-  scale: 0.97;
+.map-hex:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
+
+.map-hex-label {
+  fill: #243024;
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.map-hex-label.is-yours {
+  fill: #f6f3ec;
 }
 
 .map-legend {
@@ -264,6 +271,10 @@ footer {
 }
 
 .unit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
   margin-block: 0.75rem;
   padding: 0.75rem 1rem;
   border: 1px solid #c8c2b4;
@@ -271,8 +282,30 @@ footer {
   background: #fff;
 }
 
-.unit-card > :is(h3, h4) {
-  margin-block: 0 0.35rem;
+.unit-card > :is(h3, p) {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.unit-line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.unit-commands {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.unit-select-menu {
+  width: max-content;
+  min-width: var(--anchor-width);
+  background: #fff;
 }
 
 .notice {
@@ -329,7 +362,50 @@ main :where(ul, ol):not(.map-legend) {
   padding-inline-start: 1.25rem;
 }
 
-main :where(button) {
+.building-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.building-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.building-cost {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.building-action {
+  margin-inline-start: auto;
+}
+
+.building-work {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+[data-slot="tooltip-trigger"] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+main :where(button):not([data-slot="button"], [data-slot="tooltip-trigger"], [data-slot="select-trigger"]) {
   font: inherit;
   padding: 0.35rem 0.7rem;
   border: 1px solid #c8c2b4;

@@ -1,7 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router'
 import { Show, SignInButton, SignOutButton, SignUpButton } from '@clerk/react'
 import { GameProvider, useGame } from './game.js'
-import { AccountPage, MapPage, OverviewPage, ReportsPage, WorldPage } from './pages.js'
+import { AccountPage, MapPage, OverviewPage, WorldPage } from './pages.js'
 
 export function App() {
   return (
@@ -23,8 +23,7 @@ export function App() {
 }
 
 function GameShell() {
-  const { world, incoming } = useGame()
-  const incomingAttack = incoming.some((unit) => unit.attacking)
+  const { world } = useGame()
 
   return (
     <>
@@ -44,18 +43,13 @@ function GameShell() {
       <nav className="game-nav" aria-label="Game">
         <ul>
           <li><NavLink to="/" end>Overview</NavLink></li>
-          <li>
-            <NavLink to="/map">Map</NavLink>
-            {incomingAttack && <span>Incoming attack</span>}
-          </li>
-          <li><NavLink to="/reports">Reports</NavLink></li>
+          <li><NavLink to="/map">Map</NavLink></li>
         </ul>
       </nav>
       <main>
         <Routes>
           <Route path="/" element={<OverviewPage />} />
           <Route path="/map" element={<MapPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/world" element={<WorldPage />} />
         </Routes>

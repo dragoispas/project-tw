@@ -16,7 +16,7 @@ export type World = {
   name: string
 }
 
-export type VillagerJob = 'food' | 'wood' | 'stone' | 'iron' | 'gold'
+export type VillagerJob = 'food' | 'wood' | 'stone' | 'iron'
 
 export type Villagers = {
   total: number
@@ -25,7 +25,6 @@ export type Villagers = {
   wood: number
   stone: number
   iron: number
-  gold: number
 }
 
 export type VillagerAssignments = Pick<Villagers, VillagerJob>
@@ -38,7 +37,6 @@ export type Buildings = {
   lumber: number
   quarry: number
   ironMine: number
-  goldMine: number
   market: number
   barracks: number
   archeryRange: number
@@ -57,7 +55,6 @@ export const buildingLevelCaps: Record<keyof Buildings, number> = {
   lumber: 5,
   quarry: 5,
   ironMine: 5,
-  goldMine: 1,
   market: 1,
   barracks: 5,
   archeryRange: 5,
@@ -100,19 +97,8 @@ export type BuildingBenefit = {
   villagerGrant: number | null
 }
 
-export type BattleReport = {
-  id: string
-  unitName: string
-  settlementId: string
-  winner: 'attacker' | 'defender'
-  captured: boolean
-  summary: string
-  createdAt: string
-  youAre: 'attacker' | 'defender'
-}
-
 export type UnitCommand = {
-  order: 'support' | 'attack'
+  order: 'support'
   destinationSettlementId: string
   returnSettlementId: string | null
 }
@@ -125,9 +111,6 @@ export type Unit = {
   housed: boolean
   travelling: boolean
   returning: boolean
-  attacking: boolean
-  retreatOnAttack: boolean
-  canRetreatOnAttack: boolean
   returnSettlementId: string | null
   returnSettlementName: string | null
   destinationSettlementId: string | null
@@ -148,12 +131,10 @@ export type TroopKind =
   | 'spearman'
   | 'swordsman'
   | 'archer'
-  | 'scout'
   | 'lightCavalry'
   | 'heavyCavalry'
   | 'ram'
   | 'catapult'
-  | 'noble'
 
 export type Garrison = Record<TroopKind, number>
 
@@ -173,7 +154,6 @@ export type TroopOffer = {
   wood: number
   stone: number
   iron: number
-  gold: number
   trainingMinutes: number
   foodUpkeep: number
 }
@@ -182,7 +162,6 @@ export type ProductionPerHour = {
   wood: number
   stone: number
   iron: number
-  gold: number
 }
 
 export type Settlement = {
@@ -192,10 +171,8 @@ export type Settlement = {
   wood: number
   stone: number
   iron: number
-  gold: number
   granaryCapacity: number
   warehouseCapacity: number
-  goldReserve: number
   foodPerHour: number
   productionPerHour: ProductionPerHour
   constructionSpeed: number

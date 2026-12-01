@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from '@clerk/react'
-import type { BattleReport, Health, MapSettlement, Settlement, TroopKind, Unit, UnitCommand, UnitList, World } from '@game/contracts'
+import type { Health, MapSettlement, Settlement, TroopKind, Unit, UnitCommand, UnitList, World } from '@game/contracts'
 import { buildingLevels, villagerJobs } from './pieces.js'
 
 type OrderNotice = { unitId: string, tone: 'ok' | 'error', text: string }
@@ -15,7 +15,6 @@ type GameValue = {
   units: Unit[]
   incoming: Unit[]
   hosted: Unit[]
-  reports: BattleReport[]
   mapSettlements: MapSettlement[]
   selectedMapId: string | null
   setSelectedMapId: (id: string | null) => void
@@ -26,7 +25,6 @@ type GameValue = {
   addUnitFood: (worldId: string, unitId: string, food: number) => Promise<void>
   setHousing: (worldId: string, unitId: string, housed: boolean) => Promise<void>
   commandTroopUnit: (worldId: string, unitId: string, form: HTMLFormElement) => Promise<void>
-  setRetreatOnAttack: (worldId: string, unitId: string, retreatOnAttack: boolean) => Promise<void>
   retreatTroopUnit: (worldId: string, unitId: string) => Promise<void>
   dismissTroopUnit: (worldId: string, unitId: string) => Promise<void>
   moveVillager: (worldId: string, settlement: Settlement, job: (typeof villagerJobs)[number][0], change: number) => Promise<void>
@@ -55,7 +53,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [units, setUnits] = useState<Unit[]>([])
   const [incoming, setIncoming] = useState<Unit[]>([])
   const [hosted, setHosted] = useState<Unit[]>([])
-  const [reports, setReports] = useState<BattleReport[]>([])
   const [mapSettlements, setMapSettlements] = useState<MapSettlement[]>([])
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -73,15 +70,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSettlements(await response.json() as Settlement[])
   }
 
-  async function readUnitList(worldId: string, body: UnitList) {
+  function readUnitList(_worldId: string, body: UnitList) {
     setUnits(body.units)
     setIncoming(body.incoming)
     setHosted(body.hosted)
-    const token = await getToken()
-    const response = await fetch(`/worlds/${worldId}/reports`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    if (response.ok) setReports(await response.json() as BattleReport[])
   }
 
   async function createTroopUnit(worldId: string, settlementId: string, form: HTMLFormElement) {
@@ -193,8 +185,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const token = await getToken()
     const formData = new FormData(form)
     const order = String(formData.get('order') ?? '')
-    if (order !== 'support' && order !== 'attack') {
-      setOrderNotice({ unitId, tone: 'error', text: 'Choose support or attack' })
+    if (order !== 'support') {
+      setOrderNotice({ unitId, tone: 'error', text: 'Choose support' })
       return
     }
     const returnSettlementId = String(formData.get('returnSettlementId') ?? '')
@@ -226,29 +218,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setOrderNotice({
       unitId,
       tone: 'ok',
-      text: order === 'attack'
-        ? `Attack sent to ${placeName}.${arrival} It is listed under Units on the road.`
-        : `Support sent to ${placeName}.${arrival} It is listed under Units on the road.`,
+      text: `Support sent to ${placeName}.${arrival} It is listed under Units on the road.`,
     })
-  }
-
-  async function setRetreatOnAttack(worldId: string, unitId: string, retreatOnAttack: boolean) {
-    const token = await getToken()
-    const response = await fetch(`/worlds/${worldId}/units/${unitId}/retreat-on-attack`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ retreatOnAttack }),
-    })
-    if (!response.ok) {
-      const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
-      return
-    }
-    setActionError(null)
-    await readUnitList(worldId, await response.json() as UnitList)
   }
 
   async function retreatTroopUnit(worldId: string, unitId: string) {
@@ -302,7 +273,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
           wood: settlement.villagers.wood,
           stone: settlement.villagers.stone,
           iron: settlement.villagers.iron,
-          gold: settlement.villagers.gold,
           [job]: nextCount,
         }),
       },
@@ -447,11 +417,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setIncoming(loadedUnits.incoming)
         setHosted(loadedUnits.hosted)
       }
-      const reportsResponse = await fetch(`/worlds/${world.id}/reports`, { headers })
-      if (reportsResponse.ok) {
-        const loadedReports = await reportsResponse.json() as BattleReport[]
-        if (!ignore) setReports(loadedReports)
-      }
     }
 
     load().catch((caught: unknown) => {
@@ -479,7 +444,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       units,
       incoming,
       hosted,
-      reports,
       mapSettlements,
       selectedMapId,
       setSelectedMapId,
@@ -490,7 +454,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       addUnitFood,
       setHousing,
       commandTroopUnit,
-      setRetreatOnAttack,
       retreatTroopUnit,
       dismissTroopUnit,
       moveVillager,

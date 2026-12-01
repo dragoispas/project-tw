@@ -29,23 +29,22 @@ export async function ensureSettlement(worldId: string, userId: string) {
       }
       const config = parseWorldConfig(world.rows[0].config)
 
-      // gold_reserve comes from this world's snapshot, so a later config change does not alter it.
       const created = await client.query<{ id: string }>(
-        `INSERT INTO settlements (world_id, owner_user_id, name, gold_reserve)
-         VALUES ($1, $2, 'Starting Settlement', $3)
+        `INSERT INTO settlements (world_id, owner_user_id, name)
+         VALUES ($1, $2, 'Starting Settlement')
          RETURNING id`,
-        [worldId, userId, config.goldReserve],
+        [worldId, userId],
       )
 
       // The resource row has to be created in this same transaction, or the settlement would exist with nothing to read.
       await client.query(
         `INSERT INTO settlement_resources
-           (settlement_id, food, wood, stone, iron, gold)
-         VALUES ($1, 1500, 1500, 1000, 800, 0)`,
+           (settlement_id, food, wood, stone, iron)
+         VALUES ($1, 1500, 1500, 1000, 800)`,
         [created.rows[0].id],
       )
 
-      // These nine buildings exist at level 1. The others stay unbuilt until construction exists.
+      // These eight buildings exist at level 1. The others stay unbuilt until construction exists.
       await client.query(
         `INSERT INTO buildings (world_id, settlement_id, kind, level)
          SELECT $1, $2, starting.kind, 1
@@ -58,15 +57,13 @@ export async function ensureSettlement(worldId: string, userId: string) {
              ('lumber'),
              ('quarry'),
              ('iron_mine'),
-             ('gold_mine'),
              ('market')
          ) AS starting (kind)`,
         [worldId, created.rows[0].id],
       )
     }
 
-    // Give this player coordinates, then two nearby neutral settlements, if they are missing.
-    await placeSettlements(client, worldId, userId)
+    await placeSettlements(client, worldId)
 
     // The settlement, its resources, and its buildings are saved together. If any insert failed, execution jumps to ROLLBACK.
   })
@@ -80,14 +77,12 @@ export async function listSettlements(worldId: string, userId: string) {
     wood: config.productionPerVillagerPerHour.wood * config.productionSpeed,
     stone: config.productionPerVillagerPerHour.stone * config.productionSpeed,
     iron: config.productionPerVillagerPerHour.iron * config.productionSpeed,
-    gold: config.productionPerVillagerPerHour.gold * config.productionSpeed,
   }
   const foodUpkeep = config.foodUpkeepPerVillagerPerHour * config.productionSpeed
   const farmOutput = levelCase('farm', 'COALESCE(farm.level, 0)', 'outputMultiplier')
   const lumberOutput = levelCase('lumber', 'COALESCE(lumber.level, 0)', 'outputMultiplier')
   const quarryOutput = levelCase('quarry', 'COALESCE(quarry.level, 0)', 'outputMultiplier')
   const ironOutput = levelCase('ironMine', 'COALESCE(iron_mine.level, 0)', 'outputMultiplier')
-  const goldOutput = levelCase('goldMine', 'COALESCE(gold_mine.level, 0)', 'outputMultiplier')
   const granaryCapacity = levelCase('granary', 'COALESCE(granary.level, 0)', 'storageCapacity')
   const warehouseCapacity = levelCase('warehouse', 'COALESCE(warehouse.level, 0)', 'storageCapacity')
 
@@ -108,27 +103,16 @@ export async function listSettlements(worldId: string, userId: string) {
   // Apply production since food_updated_at, then store the new balances. Reading is what makes resources catch up.
   await db.query(
     `WITH accrual AS (
-       -- elapsed_hours is the gap since the last save. mined_gold cannot pass the remaining reserve.
+       -- elapsed_hours is the gap since the last save.
        SELECT
          settlements.id AS settlement_id,
-         EXTRACT(EPOCH FROM (now() - settlement_resources.food_updated_at)) / 3600 AS elapsed_hours,
-         GREATEST(0, LEAST(
-           settlements.gold_reserve,
-           CAST(FLOOR(
-             settlements.gold_villagers * $6 * ${goldOutput} / 100.0
-             * EXTRACT(EPOCH FROM (now() - settlement_resources.food_updated_at)) / 3600
-           ) AS integer)
-         )) AS mined_gold
+         EXTRACT(EPOCH FROM (now() - settlement_resources.food_updated_at)) / 3600 AS elapsed_hours
        FROM settlement_resources
        JOIN settlements ON settlements.id = settlement_resources.settlement_id
-       LEFT JOIN buildings gold_mine
-         ON gold_mine.settlement_id = settlements.id
-        AND gold_mine.kind = 'gold_mine'
-       WHERE settlements.world_id = $7
-         AND settlements.owner_user_id = $8
-     ),
-     updated_resources AS (
-       -- Food stops at the granary. Wood, stone, and iron stop at the warehouse. Stored gold does not.
+       WHERE settlements.world_id = $6
+         AND settlements.owner_user_id = $7
+     )
+       -- Food stops at the granary. Wood, stone, and iron stop at the warehouse.
        UPDATE settlement_resources
        SET
          food = LEAST(
@@ -140,8 +124,8 @@ export async function listSettlements(worldId: string, userId: string) {
                 SELECT SUM(garrison.count * ${troopUpkeep})
                 FROM garrison
                 WHERE garrison.settlement_id = settlements.id
-              ), 0) * $9
-              - ${housedUpkeep} * $9)
+              ), 0) * $8
+              - ${housedUpkeep} * $8)
              * accrual.elapsed_hours
            ) AS integer))
          ),
@@ -163,7 +147,6 @@ export async function listSettlements(worldId: string, userId: string) {
              settlements.iron_villagers * $5 * ${ironOutput} / 100.0 * accrual.elapsed_hours
            ) AS integer)
          ),
-         gold = settlement_resources.gold + accrual.mined_gold,
          food_updated_at = now()
        FROM accrual
        JOIN settlements ON settlements.id = accrual.settlement_id
@@ -179,20 +162,13 @@ export async function listSettlements(worldId: string, userId: string) {
          ON granary.settlement_id = settlements.id AND granary.kind = 'granary'
        LEFT JOIN buildings warehouse
          ON warehouse.settlement_id = settlements.id AND warehouse.kind = 'warehouse'
-       WHERE settlement_resources.settlement_id = accrual.settlement_id
-     )
-     -- The gold added above is removed from the unmined reserve in the same statement.
-     UPDATE settlements
-     SET gold_reserve = settlements.gold_reserve - accrual.mined_gold
-     FROM accrual
-     WHERE settlements.id = accrual.settlement_id`,
+       WHERE settlement_resources.settlement_id = accrual.settlement_id`,
     [
       production.food,
       foodUpkeep,
       production.wood,
       production.stone,
       production.iron,
-      production.gold,
       worldId,
       userId,
       config.productionSpeed,
@@ -214,7 +190,6 @@ export async function listSettlements(worldId: string, userId: string) {
            - settlements.wood_villagers
            - settlements.stone_villagers
            - settlements.iron_villagers
-           - settlements.gold_villagers
            - COALESCE((
              SELECT SUM(assigned_workers)::integer
              FROM construction_projects
@@ -224,8 +199,7 @@ export async function listSettlements(worldId: string, userId: string) {
          'food', settlements.food_villagers,
          'wood', settlements.wood_villagers,
          'stone', settlements.stone_villagers,
-         'iron', settlements.iron_villagers,
-         'gold', settlements.gold_villagers
+         'iron', settlements.iron_villagers
        ) AS villagers,
        COALESCE((
          SELECT ${levelCase('granary', 'level', 'storageCapacity')}
@@ -237,12 +211,10 @@ export async function listSettlements(worldId: string, userId: string) {
          FROM buildings
          WHERE settlement_id = settlements.id AND kind = 'warehouse'
        ), 0) AS "warehouseCapacity",
-       settlements.gold_reserve AS "goldReserve",
        settlement_resources.food,
        settlement_resources.wood,
        settlement_resources.stone,
        settlement_resources.iron,
-       settlement_resources.gold,
        (
          SELECT json_build_object(
            'headquarters', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'headquarters'), 0),
@@ -252,7 +224,6 @@ export async function listSettlements(worldId: string, userId: string) {
            'lumber', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'lumber'), 0),
            'quarry', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'quarry'), 0),
            'ironMine', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'iron_mine'), 0),
-           'goldMine', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'gold_mine'), 0),
            'market', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'market'), 0),
            'barracks', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'barracks'), 0),
            'archeryRange', COALESCE(MAX(buildings.level) FILTER (WHERE kinds.kind = 'archery_range'), 0),
@@ -271,7 +242,6 @@ export async function listSettlements(worldId: string, userId: string) {
              ('lumber'),
              ('quarry'),
              ('iron_mine'),
-             ('gold_mine'),
              ('market'),
              ('barracks'),
              ('archery_range'),
@@ -290,7 +260,6 @@ export async function listSettlements(worldId: string, userId: string) {
            'id', construction_projects.id,
            'kind', CASE construction_projects.kind
              WHEN 'iron_mine' THEN 'ironMine'
-             WHEN 'gold_mine' THEN 'goldMine'
              WHEN 'archery_range' THEN 'archeryRange'
              WHEN 'siege_workshop' THEN 'siegeWorkshop'
              ELSE construction_projects.kind
@@ -372,7 +341,6 @@ export async function listSettlements(worldId: string, userId: string) {
       wood: hourlyOutput(settlement.villagers.wood, production.wood, outputMultiplier('lumber', settlement.buildings.lumber)),
       stone: hourlyOutput(settlement.villagers.stone, production.stone, outputMultiplier('quarry', settlement.buildings.quarry)),
       iron: hourlyOutput(settlement.villagers.iron, production.iron, outputMultiplier('ironMine', settlement.buildings.ironMine)),
-      gold: hourlyOutput(settlement.villagers.gold, production.gold, outputMultiplier('goldMine', settlement.buildings.goldMine)),
     },
     foodPerHour:
       settlement.villagers.food * production.food * outputMultiplier('farm', settlement.buildings.farm) / 100
@@ -405,7 +373,6 @@ function troopOffers(buildings: Buildings) {
       wood: unit.wood,
       stone: unit.stone,
       iron: unit.iron,
-      gold: unit.gold,
       trainingMinutes: unit.trainingMinutes / (speed / 100),
       foodUpkeep: unit.foodUpkeep,
     }]
@@ -474,17 +441,15 @@ export async function assignVillagers(
      SET food_villagers = $1,
          wood_villagers = $2,
          stone_villagers = $3,
-         iron_villagers = $4,
-         gold_villagers = $5
-     WHERE id = $6
-       AND world_id = $7
-       AND owner_user_id = $8`,
+         iron_villagers = $4
+     WHERE id = $5
+       AND world_id = $6
+       AND owner_user_id = $7`,
     [
       assignments.food,
       assignments.wood,
       assignments.stone,
       assignments.iron,
-      assignments.gold,
       settlementId,
       worldId,
       userId,

@@ -30,7 +30,6 @@ export const databaseBuildingKind: Record<BuildingKind, string> = {
   lumber: 'lumber',
   quarry: 'quarry',
   ironMine: 'iron_mine',
-  goldMine: 'gold_mine',
   market: 'market',
   barracks: 'barracks',
   archeryRange: 'archery_range',
@@ -76,9 +75,6 @@ const levels: Record<BuildingKind, BuildingLevel[]> = {
     { wood: 1400, stone: 900, iron: 550, workerHours: 820, outputMultiplier: 150 },
     { wood: 3000, stone: 2000, iron: 1250, workerHours: 1850, outputMultiplier: 175 },
     { wood: 6500, stone: 4500, iron: 2800, workerHours: 4200, outputMultiplier: 200 },
-  ],
-  goldMine: [
-    { wood: 700, stone: 600, iron: 400, workerHours: 500, outputMultiplier: 100 },
   ],
   warehouse: [
     { wood: 300, stone: 300, iron: 50, workerHours: 150, storageCapacity: 5000 },
@@ -207,6 +203,20 @@ export function levelCase(kind: BuildingKind, levelExpression: string, field: 'o
 
   return `CASE ${levelExpression} ${branches.join(' ')} ELSE 0 END`
 }
+
+export const stageOneBuildings = new Set<BuildingKind>([
+  'headquarters',
+  'warehouse',
+  'granary',
+  'farm',
+  'lumber',
+  'quarry',
+  'ironMine',
+  'barracks',
+  'archeryRange',
+  'stable',
+  'siegeWorkshop',
+])
 
 export function outputMultiplier(kind: BuildingKind, level: number) {
   return levels[kind][level - 1]?.outputMultiplier ?? 0

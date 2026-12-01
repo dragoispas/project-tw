@@ -6,7 +6,7 @@ Every route except `GET /health` requires a Clerk session. Send `Authorization: 
 
 A rule the player broke returns `400` and `{ "error": "<sentence>" }`. A database failure is logged and returns `500` with a short message, not the database sentence. Commands that succeed return the refreshed list named below, not an empty body.
 
-Loading settlements or units advances the world to now: due arrivals are resolved, including battles, then unhoused unit supplies drain, then settlement resources accrue. The report list does not advance the world.
+Loading settlements or units advances the world to now: due arrivals station, then unhoused unit supplies drain, then settlement resources accrue.
 
 Troop kinds are `spearman`, `swordsman`, `archer`, `scout`, `lightCavalry`, `heavyCavalry`, `ram`, `catapult`, and `noble`. Building kinds are the keys of `Buildings` in the contracts package.
 
@@ -44,7 +44,7 @@ Creates the caller's starting settlement if they do not have one. Returns `MapSe
 
 ### `POST /worlds/:worldId/settlements/:settlementId/assignments`
 
-Body: `{ "food", "wood", "stone", "iron", "gold" }`, each a villager count. The caller must own the settlement. Returns `Settlement[]`.
+Body: `{ "food", "wood", "stone", "iron" }`, each a villager count. The caller must own the settlement. Returns `Settlement[]`.
 
 ### `POST /worlds/:worldId/settlements/:settlementId/projects`
 
@@ -72,7 +72,7 @@ Advances the world. Returns `UnitList`:
 - `incoming`: other players' units travelling to a settlement the caller owns
 - `hosted`: other players' units stationed at a settlement the caller owns
 
-Each `Unit` includes troops, food, housing, travel, whether the order is an attack, the return settlement, and whether retreat-on-attack can be turned on. See `Unit` in the contracts package.
+Each `Unit` includes troops, food, housing, travel, and the return settlement. See `Unit` in the contracts package.
 
 ### `POST /worlds/:worldId/units`
 
@@ -101,10 +101,6 @@ Body: `{ "food": number }`, a positive whole number. The caller must own the set
 
 Body: `{ "housed": boolean }`. Only the owner of the settlement where the unit is standing can set this. While housed, the granary pays upkeep and the unit's own supply is sealed. Returns `UnitList`.
 
-### `POST /worlds/:worldId/units/:unitId/retreat-on-attack`
-
-Body: `{ "retreatOnAttack": boolean }`. Only the unit's owner can set this. It cannot be turned on while the unit is standing at its return settlement. When an attack arrives at the unit's station, a unit with this on leaves for its return settlement before the fight. Returns `UnitList`.
-
 ### `POST /worlds/:worldId/units/:unitId/command`
 
 Body, matching `UnitCommand`:
@@ -117,35 +113,14 @@ Body, matching `UnitCommand`:
 }
 ```
 
-`order` is `support` or `attack`. The unit must be stationed, and the destination must be a different settlement. `returnSettlementId` is one of the caller's settlements, or `null` to use the default: the settlement the unit is leaving when the caller owns it, otherwise the settlement it last left, otherwise another settlement the caller owns that is not the target. The return settlement cannot be the target.
+`order` is `support`. The unit must be stationed, and the destination must be a different settlement. `returnSettlementId` is one of the caller's settlements, or `null` to use the default: the settlement the unit is leaving when the caller owns it, otherwise the settlement it last left, otherwise another settlement the caller owns that is not the target. The return settlement cannot be the target.
 
-Support stations the unit on arrival. Attack fights on arrival. Returns `UnitList`.
+Support stations the unit on arrival. Returns `UnitList`.
 
 ### `POST /worlds/:worldId/units/:unitId/retreat`
 
-No body. The owner turns a travelling unit around, back toward the settlement that leg left. An attack that is retreated does not fight. Returns `UnitList`.
+No body. The owner turns a travelling unit around, back toward the settlement that leg left. Returns `UnitList`.
 
 ### `POST /worlds/:worldId/units/:unitId/dismiss`
 
 No body. The owner of the settlement where a foreign unit is standing sends that unit to its return settlement. Returns `UnitList`.
-
-## Reports
-
-### `GET /worlds/:worldId/reports`
-
-Does not advance the world. Returns up to 20 `BattleReport` rows for fights where the caller was the attacker or the defender, newest first.
-
-```json
-{
-  "id": "uuid",
-  "unitName": "string",
-  "settlementId": "uuid",
-  "winner": "attacker",
-  "captured": false,
-  "summary": "string",
-  "createdAt": "ISO time",
-  "youAre": "attacker"
-}
-```
-
-`winner` is `attacker` or `defender`. `youAre` is which side the caller was on. `summary` is plain text. A neutral settlement has no defender user, so only the attacker receives that report.

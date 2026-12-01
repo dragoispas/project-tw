@@ -139,9 +139,8 @@ export async function startRecruitment(
       wood: number
       stone: number
       iron: number
-      gold: number
     }>(
-      `SELECT food, wood, stone, iron, gold
+      `SELECT food, wood, stone, iron
        FROM settlement_resources
        WHERE settlement_id = $1
        FOR UPDATE`,
@@ -154,10 +153,9 @@ export async function startRecruitment(
       || stored.wood < unit.wood
       || stored.stone < unit.stone
       || stored.iron < unit.iron
-      || stored.gold < unit.gold
     ) {
       throw new Error(
-        `Not enough resources. This costs ${unit.food} food, ${unit.wood} wood, ${unit.stone} stone, ${unit.iron} iron, and ${unit.gold} gold`,
+        `Not enough resources. This costs ${unit.food} food, ${unit.wood} wood, ${unit.stone} stone, and ${unit.iron} iron`,
       )
     }
 
@@ -166,10 +164,9 @@ export async function startRecruitment(
        SET food = food - $1,
            wood = wood - $2,
            stone = stone - $3,
-           iron = iron - $4,
-           gold = gold - $5
-       WHERE settlement_id = $6`,
-      [unit.food, unit.wood, unit.stone, unit.iron, unit.gold, settlementId],
+           iron = iron - $4
+       WHERE settlement_id = $5`,
+      [unit.food, unit.wood, unit.stone, unit.iron, settlementId],
     )
 
     const active = await client.query(
