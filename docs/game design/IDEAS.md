@@ -37,3 +37,10 @@ The terrain types, and whether they affect travel, combat, or building, are not 
 Villagers may be tied to how developed the settlement is overall, rather than only to a single building's level.
 
 What "overall development" counts, and how many villagers that grants, are not decided yet.
+
+## Unit flexibility
+
+An owner can create a new unit out of an existing unit, choosing which troops and how much food the new unit takes with it.
+
+An owner can merge one unit into another. The merged unit's troops and food join the target unit, and the merged unit is removed. If the merged unit belongs to someone else, that owner receives a request and the merge happens only if they accept.
+
