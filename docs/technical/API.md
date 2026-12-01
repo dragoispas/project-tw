@@ -6,9 +6,9 @@ Every route except `GET /health` requires a Clerk session. Send `Authorization: 
 
 A rule the player broke returns `400` and `{ "error": "<sentence>" }`. A database failure is logged and returns `500` with a short message, not the database sentence. Commands that succeed return the refreshed list named below, not an empty body.
 
-Loading settlements or units advances the world to now: due arrivals station, then unhoused unit supplies drain, then settlement resources accrue.
+Loading settlements advances the world to now: construction, then due arrivals, then unhoused unit supplies, then resources, then recruitment. Loading units resolves arrivals and drains unhoused supplies. It does not accrue resources.
 
-Troop kinds are `spearman`, `swordsman`, `archer`, `scout`, `lightCavalry`, `heavyCavalry`, `ram`, `catapult`, and `noble`. Building kinds are the keys of `Buildings` in the contracts package.
+Troop kinds are `spearman`, `swordsman`, `archer`, `lightCavalry`, `heavyCavalry`, `ram`, and `catapult`. A player can start construction for headquarters, warehouse, granary, farm, lumber, quarry, iron mine, barracks, archery range, stable, and siege workshop. Market, wall, watchtower, and noble stay in `Buildings` and the database and are not offered. There is no gold.
 
 ## Health
 
@@ -40,7 +40,7 @@ A settlement includes resources, capacities, per-hour rates, villagers, building
 
 ### `GET /worlds/:worldId/map`
 
-Creates the caller's starting settlement if they do not have one. Returns `MapSettlement[]` for every settlement in the world that has coordinates: `{ "id", "name", "x", "y", "ownerUserId", "distance" }`. `distance` is from the caller's settlement, rounded to one decimal. It is `0` when the caller has no placed settlement.
+Creates the caller's starting settlement if they do not have one, then places owned settlements on the placeholder hex map. Returns `MapSettlement[]` for owned settlements that have coordinates: `{ "id", "name", "x", "y", "ownerUserId", "distance" }`. `x` and `y` are axial hex coordinates. `distance` is the hex distance from the caller's settlement. It is `0` when the caller has no placed settlement. This read does not accrue resources or resolve travel.
 
 ### `POST /worlds/:worldId/settlements/:settlementId/assignments`
 
