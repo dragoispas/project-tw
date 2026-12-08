@@ -1,4 +1,5 @@
 export { AccountPage } from './Account';
 export { MapPage } from './Map';
-export { OverviewPage } from './Overview';
+export { SettlementPage } from './Settlement';
+export { SettlementsPage } from './Settlements';
 export { WorldPage } from './World';

@@ -16,7 +16,7 @@ The browser is untrusted. Production, construction, recruitment, food, travel ti
 
 React, Vite, React Router, Clerk, and Tailwind. A signed-out player sees Clerk's sign-in and sign-up buttons. A signed-in player is wrapped in `GameProvider`, which calls the API with the Clerk token.
 
-Pages are Overview (`/`), Map (`/map`), Account (`/account`), and World (`/world`). The map is an SVG of the placeholder hexes. There is no live channel. The page updates when the player loads it or sends a command.
+Pages are Map (`/map`), Settlements (`/settlements`), a settlement (`/settlements/:settlementId`), Account (`/account`), and World (`/world`). `/` redirects to the map, and signing in opens the map. The map is an SVG of the placeholder hexes. There is no live channel. The page updates when the player loads it or sends a command.
 
 ## Server
 

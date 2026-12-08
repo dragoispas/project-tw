@@ -49,6 +49,7 @@ From the repo root:
 | `apps/web/src/components/<Name>` | Features built from atoms. See [components.md](components.md) |
 | `apps/web/src/pages/<Name>` | One folder per screen. The page and any helpers for that screen live there. `index.ts` is the barrel |
 | `apps/web/src/routes` | The route table and path constants. The shell renders `AppRoutes` and does not list paths |
+| `apps/web/src/shell/<Name>` | App chrome. `AppSidebar` is the signed-in navigation, composed from `components/Sidebar` |
 | `apps/web/src/app.css` | Tailwind entry and theme tokens. See [styling.md](styling.md) |
 | `apps/web/src/App.tsx` | Application shell. Leave it alone when the task is a primitive or a feature component |
 
