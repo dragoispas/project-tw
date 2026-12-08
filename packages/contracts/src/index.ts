@@ -37,14 +37,10 @@ export type Buildings = {
   lumber: number
   quarry: number
   ironMine: number
-  market: number
   barracks: number
   archeryRange: number
   stable: number
   siegeWorkshop: number
-  wall: number
-  watchtower: number
-  noble: number
 }
 
 export const buildingLevelCaps: Record<keyof Buildings, number> = {
@@ -55,14 +51,10 @@ export const buildingLevelCaps: Record<keyof Buildings, number> = {
   lumber: 5,
   quarry: 5,
   ironMine: 5,
-  market: 1,
   barracks: 5,
   archeryRange: 5,
   stable: 5,
   siegeWorkshop: 5,
-  wall: 5,
-  watchtower: 5,
-  noble: 1,
 }
 
 export type ConstructionProject = {
@@ -91,9 +83,6 @@ export type BuildingBenefit = {
   outputMultiplier: number | null
   storageCapacity: number | null
   recruitmentSpeed: number | null
-  defenseMultiplier: number | null
-  hitPoints: number | null
-  detectionRadius: number | null
   villagerGrant: number | null
 }
 

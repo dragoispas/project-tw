@@ -1,31 +1,8 @@
 import type { PoolClient } from 'pg'
-import type { MapSettlement } from '@game/contracts'
-import { db } from './db.js'
+import { db } from '../db.js'
 
-type Hex = { x: number, y: number }
-
-export function hexDistance(a: Hex, b: Hex) {
-  const dq = a.x - b.x
-  const dr = a.y - b.y
-  return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2
-}
-
-function nextHex(placed: Hex[]) {
-  for (let radius = 0; radius < 1000; radius += 1) {
-    for (let x = -radius; x <= radius; x += 1) {
-      const rMin = Math.max(-radius, -x - radius)
-      const rMax = Math.min(radius, -x + radius)
-      for (let y = rMin; y <= rMax; y += 1) {
-        const spot = { x, y }
-        if (hexDistance(spot, { x: 0, y: 0 }) !== radius) continue
-        if (placed.every((point) => hexDistance(spot, point) >= 2)) return spot
-      }
-    }
-  }
-  throw new Error('No room for a settlement')
-}
-
-async function deleteNeutrals(client: PoolClient, worldId: string) {
+// Deletes settlements with no owner, and the rows that point at them.
+export async function deleteNeutrals(client: PoolClient, worldId: string) {
   const neutrals = await client.query<{ id: string }>(
     `SELECT id FROM settlements WHERE world_id = $1 AND owner_user_id IS NULL`,
     [worldId],
@@ -66,10 +43,9 @@ async function deleteNeutrals(client: PoolClient, worldId: string) {
   await client.query('DELETE FROM settlements WHERE id = ANY($1::uuid[])', [ids])
 }
 
-export async function placeSettlements(client: PoolClient, worldId: string) {
-  await deleteNeutrals(client, worldId)
-
-  const players = await client.query<{ id: string }>(
+// Locks owned settlements in the order they were created.
+export async function ownedSettlements(client: PoolClient, worldId: string) {
+  return client.query<{ id: string }>(
     `SELECT id
      FROM settlements
      WHERE world_id = $1
@@ -78,25 +54,27 @@ export async function placeSettlements(client: PoolClient, worldId: string) {
      FOR UPDATE`,
     [worldId],
   )
+}
 
+// Clears hex coordinates so they can be assigned again.
+export async function clearCoordinates(client: PoolClient, worldId: string) {
   await client.query(
     'UPDATE settlements SET x = NULL, y = NULL WHERE world_id = $1 AND owner_user_id IS NOT NULL',
     [worldId],
   )
-
-  const placed: Hex[] = []
-  for (const player of players.rows) {
-    const spot = nextHex(placed)
-    await client.query(
-      'UPDATE settlements SET x = $1, y = $2 WHERE id = $3',
-      [spot.x, spot.y, player.id],
-    )
-    placed.push(spot)
-  }
 }
 
-export async function listMap(worldId: string, userId: string) {
-  const result = await db.query<{
+// Writes one settlement's axial coordinates.
+export async function setCoordinates(client: PoolClient, settlementId: string, x: number, y: number) {
+  await client.query(
+    'UPDATE settlements SET x = $1, y = $2 WHERE id = $3',
+    [x, y, settlementId],
+  )
+}
+
+// Owned settlements that already have coordinates.
+export async function mapRows(worldId: string) {
+  return db.query<{
     id: string
     name: string
     x: number
@@ -112,15 +90,4 @@ export async function listMap(worldId: string, userId: string) {
      ORDER BY created_at`,
     [worldId],
   )
-
-  const mine = result.rows.find((settlement) => settlement.owner_user_id === userId)
-
-  return result.rows.map((settlement): MapSettlement => ({
-    id: settlement.id,
-    name: settlement.name,
-    x: settlement.x,
-    y: settlement.y,
-    ownerUserId: settlement.owner_user_id,
-    distance: mine ? hexDistance(settlement, mine) : 0,
-  }))
 }
