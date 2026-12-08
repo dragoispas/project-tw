@@ -17,7 +17,8 @@
       "@atoms": ["./src/atoms/index.ts"],
       "@atoms/*": ["./src/atoms/*"],
       "@components/*": ["./src/components/*"],
-      "@hooks/*": ["./src/hooks/*"]
+      "@hooks/*": ["./src/hooks/*"],
+      "@lib/*": ["./src/lib/*"]
     }
   },
   "include": ["src"]

@@ -1,6 +1,7 @@
-import { cn } from 'cn';
+import { useListItem } from '@floating-ui/react';
 import { IconCheck } from '@tabler/icons-react';
-import { useContext } from 'react';
+import { cn } from 'cn';
+import type { MouseEvent } from 'react';
 
 import { Stack } from '@atoms/structure/Stack';
 import {
@@ -9,7 +10,7 @@ import {
   selectOptionIconClasses,
 } from '@atoms/inputs/Select/styles';
 import type { SelectOptionProps } from '@atoms/inputs/Select/types';
-import { optionId, SelectContext } from './useSelect';
+import { useSelectContext } from './context';
 
 export const SelectOption = ({
   value,
@@ -18,40 +19,33 @@ export const SelectOption = ({
   className,
   children,
   onClick,
-  onPointerOver,
   ...rest
 }: SelectOptionProps) => {
-  const select = useContext(SelectContext);
-  const selected = select?.value === value;
+  const select = useSelectContext();
+  const item = useListItem();
+  const active = select.activeIndex === item.index;
+  const selected = select.value === value;
 
   return (
     <button
-      {...rest}
-      id={select ? optionId(select.listboxId, value) : undefined}
+      ref={item.ref}
+      {...select.getItemProps({
+        ...rest,
+        tabIndex: active ? 0 : -1,
+        className: cn(selectOptionClasses, select.optionClass, className),
+        'aria-selected': selected,
+        'aria-disabled': disabled || undefined,
+        onClick: (event: MouseEvent<HTMLButtonElement>) => {
+          onClick?.(event);
+
+          if (!event.defaultPrevented && !disabled) select.pick(item.index);
+        },
+      })}
       type='button'
-      role='option'
-      tabIndex={-1}
-      className={cn(selectOptionClasses, select?.optionClass, className)}
-      data-value={value}
-      data-highlighted={select?.highlighted === value ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
-      aria-disabled={disabled || undefined}
-      aria-selected={selected}
       disabled={disabled}
-      onClick={(event) => {
-        onClick?.(event);
-
-        if (!event.defaultPrevented && !disabled) {
-          select?.pick(value);
-        }
-      }}
-      onPointerOver={(event) => {
-        onPointerOver?.(event);
-
-        if (event.pointerType !== 'touch' && !disabled) {
-          select?.highlight(value);
-        }
-      }}
+      data-value={value}
+      data-highlighted={active ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
     >
       {icon && (
         <Stack

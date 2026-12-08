@@ -1,5 +1,6 @@
-export { nodeText } from './navigation';
+export { SelectContext } from './context';
+export { nodeText } from './nodeText';
 export { SelectOption } from './Option';
-export { SelectContext, useSelect } from './useSelect';
+export { useSelect } from './useSelect';
 
 export type { SelectOptionEntry } from './useSelect';

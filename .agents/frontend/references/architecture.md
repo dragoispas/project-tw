@@ -12,12 +12,12 @@
 | Style | Tailwind v4 via `@tailwindcss/vite`. Tokens live in [`apps/web/src/app.css`](../../../apps/web/src/app.css). Sass is installed for stylesheets that need it |
 | Class names | The `cn` package. Import `cn` from `'cn'` |
 | Icons in atoms | `@tabler/icons-react` |
-| Overlay position | `@floating-ui/react`. Select is the example |
+| Overlays | `@floating-ui/react`, through [`lib/floating`](../../../apps/web/src/lib/floating). See [atoms.md](atoms.md#overlays) |
 | Package manager | npm workspaces. The web workspace is `apps/web` |
 
 ## Aliases
 
-Declared in [`apps/web/tsconfig.json`](../../../apps/web/tsconfig.json).
+Declared in [`apps/web/tsconfig.json`](../../../apps/web/tsconfig.json) and mirrored in [`apps/web/vite.config.ts`](../../../apps/web/vite.config.ts). A new alias goes in both.
 
 | Alias | Path |
 | --- | --- |
@@ -25,6 +25,7 @@ Declared in [`apps/web/tsconfig.json`](../../../apps/web/tsconfig.json).
 | `@atoms/*` | `apps/web/src/atoms/*` |
 | `@components/*` | `apps/web/src/components/*` |
 | `@hooks/*` | `apps/web/src/hooks/*` |
+| `@lib/*` | `apps/web/src/lib/*` |
 | `@/*` | `apps/web/src/*` |
 
 Pages and features import atoms from `@atoms`. One atom imports another through `@atoms/...` when it needs that module directly. [`Card`](../../../apps/web/src/atoms/structure/Card/Card.tsx) does this with `Box` and `Stack`.
@@ -44,6 +45,7 @@ From the repo root:
 | Path | Role |
 | --- | --- |
 | `apps/web/src/atoms` | Primitives. See [atoms.md](atoms.md) |
+| `apps/web/src/lib` | Shared building blocks with no look of their own. `lib/floating` is the overlay layer |
 | `apps/web/src/components/<Name>` | Features built from atoms. See [components.md](components.md) |
 | `apps/web/src/app.css` | Tailwind entry and theme tokens. See [styling.md](styling.md) |
 | `apps/web/src/App.tsx` | Application shell. Leave it alone when the task is a primitive or a feature component |

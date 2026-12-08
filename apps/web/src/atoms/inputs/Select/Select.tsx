@@ -1,4 +1,4 @@
-import { FloatingPortal } from '@floating-ui/react';
+import { FloatingList } from '@floating-ui/react';
 import { cn } from 'cn';
 import { IconChevronDown } from '@tabler/icons-react';
 import {
@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from 'react';
 
-import { Box } from '@atoms/structure/Box';
 import { Stack } from '@atoms/structure/Stack';
+import { FloatingPanel, FloatingTrigger } from '@lib/floating';
+import { selectContentDefaults } from './defaults';
 import {
   nodeText,
   SelectContext,
@@ -24,7 +25,6 @@ import {
   selectErrorMessageClasses,
   selectHelperTextClasses,
   selectLabelClasses,
-  selectListboxClasses,
   selectOptionIconClasses,
   selectPopupClasses,
   selectRootClasses,
@@ -54,7 +54,7 @@ const collectOptions = (children: ReactNode): SelectOptionEntry[] =>
           disabled: Boolean(disabled),
           icon,
           label,
-          text: nodeText(label).trim().toLocaleLowerCase(),
+          text: nodeText(label).trim(),
         },
       ];
     }
@@ -80,13 +80,11 @@ const SelectRoot = ({
   value,
   defaultValue,
   onValueChange,
-  onClick,
   children,
   ...rest
 }: SelectProps) => {
   const generatedId = useId();
   const triggerId = id ?? generatedId;
-  const listboxId = `${triggerId}-listbox`;
   const helperId = `${triggerId}-helper`;
   const errorId = `${triggerId}-error`;
   const describedBy =
@@ -97,12 +95,10 @@ const SelectRoot = ({
   const options = collectOptions(children);
   const select = useSelect({
     options,
-    listboxId,
     value,
     defaultValue,
     onValueChange,
     disabled,
-    optionClass: classNames?.option,
   });
   const selected = options.find((option) => option.value === select.value);
 
@@ -129,99 +125,83 @@ const SelectRoot = ({
         </Stack>
       )}
 
-      <div
-        ref={select.rootRef}
-        className={selectElementClasses}
-        onKeyDown={select.onKeyDown}
-      >
+      <div className={selectElementClasses}>
         <input
           type='hidden'
           name={name}
           value={select.value}
           disabled={disabled}
         />
-        <button
-          {...rest}
-          ref={select.refs.setReference}
-          id={triggerId}
-          type='button'
-          role='combobox'
-          aria-haspopup='listbox'
-          aria-expanded={select.open}
-          aria-controls={listboxId}
-          aria-activedescendant={select.activeDescendant}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          disabled={disabled}
-          className={cn(
-            selectTriggerClasses(variant, Boolean(error)),
-            classNames?.trigger,
-            className,
-          )}
-          onClick={(event) => {
-            onClick?.(event);
-
-            if (!event.defaultPrevented) {
-              select.toggle();
-            }
-          }}
-        >
-          <Stack
-            as='span'
-            direction='row'
-            align='center'
-            gap='sm'
-            className={cn(selectValueClasses, classNames?.value)}
-          >
-            {selected ? (
-              <>
-                {selected.icon && (
-                  <Stack
-                    as='span'
-                    direction='row'
-                    align='center'
-                    justify='center'
-                    className={selectOptionIconClasses}
-                    aria-hidden='true'
-                  >
-                    {selected.icon}
-                  </Stack>
-                )}
-                <span className='truncate'>{selected.label}</span>
-              </>
-            ) : (
-              <span className='truncate text-muted-foreground'>
-                {placeholder || '\u00A0'}
-              </span>
+        <FloatingTrigger host={select.host}>
+          <button
+            {...rest}
+            id={triggerId}
+            type='button'
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            disabled={disabled}
+            className={cn(
+              selectTriggerClasses(variant, Boolean(error)),
+              classNames?.trigger,
+              className,
             )}
-          </Stack>
-          <IconChevronDown
-            className={cn(selectChevronClasses, classNames?.chevron)}
-            aria-hidden='true'
-          />
-        </button>
-        {select.open && (
-          <FloatingPortal>
-            <div
-              ref={select.refs.setFloating}
-              style={select.floatingStyles}
-              className={cn(selectPopupClasses, classNames?.content)}
-              data-state='open'
+          >
+            <Stack
+              as='span'
+              direction='row'
+              align='center'
+              gap='sm'
+              className={cn(selectValueClasses, classNames?.value)}
             >
-              <Box
-                id={listboxId}
-                role='listbox'
-                tabIndex={-1}
-                aria-labelledby={triggerId}
-                className={selectListboxClasses}
-              >
-                <SelectContext.Provider value={select.context}>
-                  {children}
-                </SelectContext.Provider>
-              </Box>
-            </div>
-          </FloatingPortal>
-        )}
+              {selected ? (
+                <>
+                  {selected.icon && (
+                    <Stack
+                      as='span'
+                      direction='row'
+                      align='center'
+                      justify='center'
+                      className={selectOptionIconClasses}
+                      aria-hidden='true'
+                    >
+                      {selected.icon}
+                    </Stack>
+                  )}
+                  <span className='truncate'>{selected.label}</span>
+                </>
+              ) : (
+                <span className='truncate text-muted-foreground'>
+                  {placeholder || '\u00A0'}
+                </span>
+              )}
+            </Stack>
+            <IconChevronDown
+              className={cn(selectChevronClasses, classNames?.chevron)}
+              aria-hidden='true'
+            />
+          </button>
+        </FloatingTrigger>
+        <FloatingPanel
+          host={select.host}
+          defaults={selectContentDefaults}
+          focusManager={{ modal: false }}
+          aria-labelledby={triggerId}
+          className={cn(selectPopupClasses, classNames?.content)}
+        >
+          <FloatingList elementsRef={select.elementsRef}>
+            <SelectContext.Provider
+              value={{
+                value: select.value,
+                activeIndex: select.activeIndex,
+                optionClass: classNames?.option,
+                getItemProps: select.host.getItemProps,
+                pick: select.pick,
+              }}
+            >
+              {children}
+            </SelectContext.Provider>
+          </FloatingList>
+        </FloatingPanel>
       </div>
 
       <p

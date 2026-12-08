@@ -13,6 +13,7 @@ export default defineConfig({
       { find: '@atoms', replacement: fileURLToPath(new URL('./src/atoms', import.meta.url)) },
       { find: '@components', replacement: fileURLToPath(new URL('./src/components', import.meta.url)) },
       { find: '@hooks', replacement: fileURLToPath(new URL('./src/hooks', import.meta.url)) },
+      { find: '@lib', replacement: fileURLToPath(new URL('./src/lib', import.meta.url)) },
       { find: '@', replacement: src }
     ]
   },

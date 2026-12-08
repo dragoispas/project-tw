@@ -1,22 +1,24 @@
 import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  size,
-  useFloating,
+  useClick,
+  useInteractions,
+  useListNavigation,
+  useRole,
+  useTypeahead,
 } from '@floating-ui/react';
 import {
-  createContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 
-import { findTypeaheadItem, getItemAt } from './navigation';
+import {
+  useFloatingDismiss,
+  useFloatingRoot,
+  type FloatingHost,
+} from '@lib/floating';
 
 export interface SelectOptionEntry {
   value: string;
@@ -26,281 +28,95 @@ export interface SelectOptionEntry {
   text: string;
 }
 
-export interface SelectContextValue {
-  listboxId: string;
-  value: string;
-  highlighted?: string;
-  optionClass?: string;
-  pick: (value: string) => void;
-  highlight: (value: string) => void;
-}
-
-export const SelectContext = createContext<SelectContextValue | null>(null);
-
-export const optionId = (listboxId: string, value: string) =>
-  `${listboxId}-option-${encodeURIComponent(value)}`;
-
 interface UseSelectInput {
   options: SelectOptionEntry[];
-  listboxId: string;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   disabled: boolean;
-  optionClass?: string;
 }
 
-const openKeys = ['ArrowDown', 'ArrowUp', 'Enter', ' '];
-
+/**
+ * The value and the listbox. Arrow keys open the list on the selected option. Typing jumps to a
+ * matching option, and picks it while the list is closed, as a native select does.
+ */
 export function useSelect({
   options,
-  listboxId,
   value,
   defaultValue,
   onValueChange,
   disabled,
-  optionClass,
 }: UseSelectInput) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
-  const [open, setOpen] = useState(false);
-  const [highlighted, setHighlighted] = useState<string>();
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const current = value ?? uncontrolled;
-
-  const rootRef = useRef<HTMLDivElement>(null);
-  const focusOnOpen = useRef<string>(undefined);
-  const { refs, floatingStyles } = useFloating({
-    open,
-    placement: 'bottom-start',
-    strategy: 'fixed',
-    middleware: [
-      offset(4),
-      flip({ padding: 8 }),
-      shift({ padding: 8 }),
-      size({
-        padding: 8,
-        apply({ rects, elements, availableHeight }) {
-          Object.assign(elements.floating.style, {
-            minWidth: `${rects.reference.width}px`,
-            // Cap at the previous `max-h-72` (18rem), or the space left in the viewport.
-            maxHeight: `${Math.min(availableHeight, 288)}px`,
-          });
-        },
-      }),
-    ],
-    whileElementsMounted: autoUpdate,
-  });
-  const typeahead = useRef('');
-  const typeaheadTimer = useRef<number>(undefined);
-
-  const enabled = options.filter((option) => !option.disabled);
-
-  const focusOption = (next: string) => {
-    setHighlighted(next);
-    document.getElementById(optionId(listboxId, next))?.focus();
-  };
-
-  const openList = () => {
-    if (disabled || open) {
-      return;
-    }
-
-    const start = (
-      enabled.find((option) => option.value === current) ?? enabled[0]
-    )?.value;
-    focusOnOpen.current = start;
-    setHighlighted(start);
-    setOpen(true);
-  };
-
-  const close = (restoreFocus: boolean) => {
-    setOpen(false);
-    setHighlighted(undefined);
-
-    const trigger = refs.domReference.current;
-
-    if (restoreFocus && trigger instanceof HTMLElement) {
-      trigger.focus();
-    }
-  };
-
-  const pick = (next: string) => {
-    if (value === undefined) {
-      setUncontrolled(next);
-    }
-
-    if (next !== current) {
-      onValueChange?.(next);
-    }
-
-    close(true);
-  };
-
-  const toggle = () => {
-    if (open) {
-      close(false);
-    } else {
-      openList();
-    }
-  };
+  const selected = options.findIndex((option) => option.value === current);
+  const selectedIndex = selected < 0 ? null : selected;
+  const elementsRef = useRef<Array<HTMLElement | null>>([]);
+  // From props, so typeahead works while the list is closed and unmounted.
+  const labelsRef = useRef<Array<string | null>>([]);
 
   useLayoutEffect(() => {
-    if (!open || focusOnOpen.current === undefined) {
-      return;
-    }
+    labelsRef.current = options.map((option) =>
+      option.disabled ? null : option.text,
+    );
+  });
 
-    document.getElementById(optionId(listboxId, focusOnOpen.current))?.focus();
-  }, [open, listboxId]);
+  const root = useFloatingRoot();
+  const { context } = root;
+
+  const choose = (index: number) => {
+    const next = options[index]?.value;
+
+    if (next === undefined) return;
+    if (value === undefined) setUncontrolled(next);
+    if (next !== current) onValueChange?.(next);
+  };
+
+  const pick = (index: number) => {
+    choose(index);
+    context.onOpenChange(false);
+  };
+
+  const click = useClick(context, { event: 'mousedown', enabled: !disabled });
+  const dismiss = useFloatingDismiss(context);
+  const role = useRole(context, { role: 'select' });
+  const listNavigation = useListNavigation(context, {
+    listRef: elementsRef,
+    activeIndex,
+    selectedIndex,
+    loop: true,
+    enabled: !disabled,
+    onNavigate: setActiveIndex,
+  });
+  const typeahead = useTypeahead(context, {
+    listRef: labelsRef,
+    activeIndex,
+    selectedIndex,
+    enabled: !disabled,
+    onMatch: context.open ? setActiveIndex : choose,
+  });
+  const interactions = useInteractions([
+    click,
+    dismiss,
+    role,
+    listNavigation,
+    typeahead,
+  ]);
+  const host = useMemo<FloatingHost>(
+    () => ({ ...root, ...interactions }),
+    [root, interactions],
+  );
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const onOutside = (event: Event) => {
-      const path = event.composedPath();
-      const floating = refs.floating.current;
-      const insideRoot =
-        rootRef.current !== null && path.includes(rootRef.current);
-      const insideList = floating !== null && path.includes(floating);
-
-      if (!insideRoot && !insideList) {
-        setOpen(false);
-        setHighlighted(undefined);
-      }
-    };
-
-    document.addEventListener('pointerdown', onOutside, true);
-    document.addEventListener('focusin', onOutside);
-
-    return () => {
-      document.removeEventListener('pointerdown', onOutside, true);
-      document.removeEventListener('focusin', onOutside);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (disabled) {
-      setOpen(false);
-      setHighlighted(undefined);
-    }
-  }, [disabled]);
-
-  useEffect(() => () => window.clearTimeout(typeaheadTimer.current), []);
-
-  const onTypeahead = (event: KeyboardEvent<HTMLElement>) => {
-    if (
-      event.key.length !== 1 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    typeahead.current += event.key.toLocaleLowerCase();
-    window.clearTimeout(typeaheadTimer.current);
-    typeaheadTimer.current = window.setTimeout(() => {
-      typeahead.current = '';
-    }, 500);
-
-    const match = findTypeaheadItem(enabled, typeahead.current);
-
-    if (match) {
-      event.preventDefault();
-      focusOption(match.value);
-    }
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (disabled || event.defaultPrevented) {
-      return;
-    }
-
-    if (!open) {
-      if (
-        event.target === refs.domReference.current &&
-        openKeys.includes(event.key)
-      ) {
-        event.preventDefault();
-        openList();
-      }
-
-      return;
-    }
-
-    const index = enabled.findIndex((option) => option.value === highlighted);
-
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        event.preventDefault();
-        const next =
-          index < 0 && event.key === 'ArrowUp'
-            ? enabled.at(-1)
-            : getItemAt(
-                enabled,
-                index + (event.key === 'ArrowDown' ? 1 : -1),
-                true,
-              );
-
-        if (next) {
-          focusOption(next.value);
-        }
-
-        break;
-      }
-      case 'Home':
-      case 'End': {
-        event.preventDefault();
-        const next = event.key === 'Home' ? enabled[0] : enabled.at(-1);
-
-        if (next) {
-          focusOption(next.value);
-        }
-
-        break;
-      }
-      case 'Escape':
-        event.preventDefault();
-        close(true);
-        break;
-      case 'Tab':
-        close(false);
-        break;
-      case 'Enter':
-      case ' ':
-        if (highlighted !== undefined && index >= 0) {
-          event.preventDefault();
-          pick(highlighted);
-        }
-
-        break;
-      default:
-        onTypeahead(event);
-    }
-  };
-
-  const context: SelectContextValue = {
-    listboxId,
-    value: current,
-    highlighted,
-    optionClass,
-    pick,
-    highlight: setHighlighted,
-  };
+    if (disabled) context.onOpenChange(false);
+  }, [disabled, context]);
 
   return {
     value: current,
-    open,
-    activeDescendant:
-      open && highlighted !== undefined
-        ? optionId(listboxId, highlighted)
-        : undefined,
-    context,
-    rootRef,
-    refs,
-    floatingStyles,
-    toggle,
-    onKeyDown,
+    activeIndex,
+    elementsRef,
+    host,
+    pick,
   };
 }

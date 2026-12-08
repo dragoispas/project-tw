@@ -7,9 +7,9 @@ import type { BoxProps } from './types';
 
 export const Box = <T extends StructureTag = 'div'>({
   as,
-  padding = 'none',
-  rounded = 'none',
-  surface = 'transparent',
+  padding,
+  rounded,
+  surface,
   className,
   ...rest
 }: BoxProps<T>) => {

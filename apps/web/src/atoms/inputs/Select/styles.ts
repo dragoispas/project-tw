@@ -23,10 +23,9 @@ export const selectElementClasses = 'relative block w-full';
 export const selectValueClasses = 'min-w-0 flex-1';
 export const selectChevronClasses = 'size-5 shrink-0 text-muted-foreground';
 
-// Height is capped in the positioning hook, which also sets the width and the coordinates.
+/** Added to the shared floating surface. At least as wide as the trigger, and scrolls inside the viewport. */
 export const selectPopupClasses =
-  'z-50 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none';
-export const selectListboxClasses = 'outline-none';
+  'min-w-(--floating-reference-width) max-h-[min(18rem,var(--floating-available-height))] overflow-y-auto p-1';
 
 // Highlight (pointer or keyboard) and selection must read differently, and `accent` and
 // `muted` are the same grey, so selection is the weight and the check, not a fill.

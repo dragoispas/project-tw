@@ -2,7 +2,8 @@ import type { SpacingScale } from '@atoms/structure/tokens';
 import { spacingPaddingClasses } from '@atoms/structure/tokens';
 import type { BoxRounded, BoxSurface } from './types';
 
-const base = '';
+/** The only class Box always applies. Padding, radius, and surface are added only when those props are set. */
+export const boxBaseClasses = 'box-border';
 
 const roundedClasses: Record<BoxRounded, string> = {
   none: 'rounded-none',
@@ -20,12 +21,17 @@ const surfaceClasses: Record<BoxSurface, string> = {
   custom: '',
 };
 
+/** Classes for the props that were actually passed. An omitted prop adds nothing. */
 export function boxClasses(
-  padding: SpacingScale = 'none',
-  rounded: BoxRounded = 'none',
-  surface: BoxSurface = 'transparent',
+  padding?: SpacingScale,
+  rounded?: BoxRounded,
+  surface?: BoxSurface,
 ): string {
-  return `${spacingPaddingClasses[padding]} ${roundedClasses[rounded]} ${surfaceClasses[surface]}`.trim();
+  return [
+    padding && spacingPaddingClasses[padding],
+    rounded && roundedClasses[rounded],
+    surface && surfaceClasses[surface],
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
-
-export { base as boxBaseClasses };
