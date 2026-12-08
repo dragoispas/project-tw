@@ -12,7 +12,9 @@
     "@ark-ui/react": "^5.40.1",
     "@base-ui/react": "^1.9.0",
     "@clerk/react": "^6.19.5",
+    "@floating-ui/react": "^0.27.20",
     "@game/contracts": "*",
+    "@tabler/icons-react": "^3.55.0",
     "@tailwindcss/vite": "^4.3.5",
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
@@ -30,6 +32,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "sass": "^1.108.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

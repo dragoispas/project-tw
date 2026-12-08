@@ -15,8 +15,8 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "../inputs/inputGroup";
-import { Separator } from "../layout/separator";
+} from "@components/ui/inputs/inputGroup";
+import { Separator } from "@components/ui/layout/separator";
 
 // Built on Ark's combobox, styled as the Combobox component is: this base's
 // Combobox has another API, and the autocomplete installs without replacing it.

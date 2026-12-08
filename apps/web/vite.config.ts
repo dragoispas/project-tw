@@ -1,9 +1,21 @@
+import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+const src = fileURLToPath(new URL('./src', import.meta.url))
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: {
+    // Mirrors compilerOptions.paths in tsconfig.json.
+    alias: [
+      { find: '@atoms', replacement: fileURLToPath(new URL('./src/atoms', import.meta.url)) },
+      { find: '@components', replacement: fileURLToPath(new URL('./src/components', import.meta.url)) },
+      { find: '@hooks', replacement: fileURLToPath(new URL('./src/hooks', import.meta.url)) },
+      { find: '@', replacement: src }
+    ]
+  },
   server: {
     proxy: {
       '/health': 'http://localhost:3001',

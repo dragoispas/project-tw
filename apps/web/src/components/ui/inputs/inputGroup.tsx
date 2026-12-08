@@ -3,7 +3,7 @@
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "cn";
-import { Button } from "../buttons/button";
+import { Button } from "@components/ui/buttons/button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 

@@ -5,7 +5,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import type React from "react";
 import { createContext, useContext, useId } from "react";
 import { cn } from "cn";
-import { buttonVariants } from "../buttons/button";
+import { buttonVariants } from "@components/ui/buttons/button";
 import { FieldLabel } from "./field";
 
 const NumberInputContext = createContext<{

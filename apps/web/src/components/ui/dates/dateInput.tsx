@@ -12,7 +12,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-} from "../inputs/inputGroup";
+} from "@components/ui/inputs/inputGroup";
 
 type DateInputSize = "sm" | "md" | "lg";
 

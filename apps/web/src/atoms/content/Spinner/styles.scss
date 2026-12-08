@@ -1,0 +1,77 @@
+.spinner {
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  // IconLoader draws eight spokes, one path each, clockwise from the top.
+  &[data-variant='loader-1'] svg > path {
+    animation: spinner-spoke-fade 0.8s linear infinite;
+  }
+
+  // Delays run -0.7s through 0s so the bright spoke travels clockwise.
+  @for $i from 1 through 8 {
+    &[data-variant='loader-1'] svg > path:nth-child(#{$i}) {
+      animation-delay: #{($i - 8) * 0.1}s;
+    }
+  }
+
+  &[data-variant='loader-2'] svg,
+  &[data-variant='loader-4'] svg {
+    transform-origin: center;
+  }
+
+  &[data-variant='loader-2'] svg {
+    animation: spinner-rotate-cw 0.75s linear infinite;
+  }
+
+  // IconLoader3 is an outer arc and an inner arc. They turn in opposite directions.
+  &[data-variant='loader-3'] svg > path {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  &[data-variant='loader-3'] svg > path:nth-child(1) {
+    animation: spinner-rotate-cw 1.1s linear infinite;
+  }
+
+  &[data-variant='loader-3'] svg > path:nth-child(2) {
+    animation: spinner-rotate-ccw 0.8s linear infinite;
+  }
+
+  &[data-variant='loader-4'] svg {
+    animation: spinner-rotate-cw 1s linear infinite;
+  }
+}
+
+@keyframes spinner-rotate-cw {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinner-rotate-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes spinner-spoke-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // Matches the variant selectors. A shorter rule loses, and the parts keep moving.
+  .spinner[data-variant] svg,
+  .spinner[data-variant] svg > path,
+  .spinner[data-variant] svg > path:nth-child(n) {
+    animation: none;
+  }
+}

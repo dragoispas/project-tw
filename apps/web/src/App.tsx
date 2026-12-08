@@ -1,7 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router'
 import { Show, SignInButton, SignOutButton, SignUpButton } from '@clerk/react'
-import { GameProvider, useGame } from './game.js'
-import { AccountPage, MapPage, OverviewPage, WorldPage } from './pages.js'
+import { GameProvider, useGame } from '@/game.js'
+import { AccountPage, MapPage, OverviewPage, WorldPage } from '@/pages.js'
 
 export function App() {
   return (

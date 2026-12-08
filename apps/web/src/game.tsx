@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from '@clerk/react'
 import type { Health, MapSettlement, Settlement, TroopKind, Unit, UnitCommand, UnitList, World } from '@game/contracts'
-import { buildingLevels, villagerJobs } from './pieces.js'
+import { buildingLevels, villagerJobs } from '@/pieces.js'
 
 type OrderNotice = { unitId: string, tone: 'ok' | 'error', text: string }
 

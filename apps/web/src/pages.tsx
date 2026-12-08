@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { SignOutButton, useAuth } from '@clerk/react'
 import type { TroopKind } from '@game/contracts'
-import { Button } from './components/ui/buttons/button.js'
-import { Input } from './components/ui/inputs/input.js'
-import { Checkbox } from './components/ui/selection/checkbox.js'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/overlays/tooltip.js'
-import { useGame } from './game.js'
+import { Button } from '@components/ui/buttons/button.js'
+import { Input } from '@components/ui/inputs/input.js'
+import { Checkbox } from '@components/ui/selection/checkbox.js'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@components/ui/overlays/tooltip.js'
+import { useGame } from '@/game.js'
 import {
   CommandForm,
   CreateUnitForm,
@@ -23,7 +23,7 @@ import {
   troopLabels,
   upkeepPerHour,
   villagerJobs,
-} from './pieces.js'
+} from '@/pieces.js'
 
 export function OverviewPage() {
   const game = useGame()

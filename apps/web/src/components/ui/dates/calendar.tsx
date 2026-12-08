@@ -19,7 +19,7 @@ import {
   type WeekNumberProps,
 } from "react-day-picker";
 import { cn } from "cn";
-import { Button, buttonVariants } from "../buttons/button";
+import { Button, buttonVariants } from "@components/ui/buttons/button";
 
 export const Calendar = (
   props: React.ComponentProps<typeof DayPicker> & {
