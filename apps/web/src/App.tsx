@@ -1,7 +1,7 @@
-import { NavLink, Route, Routes } from 'react-router'
+import { NavLink } from 'react-router'
 import { Show, SignInButton, SignOutButton, SignUpButton } from '@clerk/react'
 import { GameProvider, useGame } from '@/game.js'
-import { AccountPage, MapPage, OverviewPage, WorldPage } from '@/pages.js'
+import { AppRoutes, paths } from '@/routes'
 
 export function App() {
   return (
@@ -28,10 +28,10 @@ function GameShell() {
   return (
     <>
       <header className="site-header">
-        <NavLink to="/world">{world?.name ?? 'World'}</NavLink>
+        <NavLink to={paths.world}>{world?.name ?? 'World'}</NavLink>
         <nav aria-label="Account">
           <ul>
-            <li><NavLink to="/account">Account</NavLink></li>
+            <li><NavLink to={paths.account}>Account</NavLink></li>
             <li>
               <SignOutButton>
                 <button type="button" className="logout">Log out</button>
@@ -42,17 +42,12 @@ function GameShell() {
       </header>
       <nav className="game-nav" aria-label="Game">
         <ul>
-          <li><NavLink to="/" end>Overview</NavLink></li>
-          <li><NavLink to="/map">Map</NavLink></li>
+          <li><NavLink to={paths.overview} end>Overview</NavLink></li>
+          <li><NavLink to={paths.map}>Map</NavLink></li>
         </ul>
       </nav>
       <main>
-        <Routes>
-          <Route path="/" element={<OverviewPage />} />
-          <Route path="/map" element={<MapPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/world" element={<WorldPage />} />
-        </Routes>
+        <AppRoutes />
       </main>
       <footer>
         <p>{world?.name}</p>

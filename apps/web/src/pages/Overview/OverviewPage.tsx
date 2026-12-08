@@ -1,5 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { SignOutButton, useAuth } from '@clerk/react'
+import { type FormEvent } from 'react'
 import type { TroopKind } from '@game/contracts'
 import { Button } from '@components/ui/buttons/button.js'
 import { Input } from '@components/ui/inputs/input.js'
@@ -9,7 +8,6 @@ import { useGame } from '@/game.js'
 import {
   CommandForm,
   CreateUnitForm,
-  SettlementMap,
   benefitText,
   buildingLevels,
   completionText,
@@ -18,7 +16,6 @@ import {
   offerCost,
   placeById,
   placeLabel,
-  sentBackText,
   supplyLasts,
   troopLabels,
   upkeepPerHour,
@@ -212,173 +209,6 @@ export function OverviewPage() {
           </section>
         )
       })}
-    </>
-  )
-}
-
-export function MapPage() {
-  const game = useGame()
-  const world = game.world
-  return (
-    <>
-      <h1>Map</h1>
-      {game.actionError && <p role="alert">{game.actionError}</p>}
-      {game.orderNotice?.tone === 'ok' && <p role="status">{game.orderNotice.text}</p>}
-      <SettlementMap
-        settlements={game.mapSettlements}
-        selectedId={game.selectedMapId}
-        onSelect={game.setSelectedMapId}
-      />
-      <h2>Units on the road</h2>
-      {game.units.some((unit) => unit.travelling) ? (
-        <ul>
-          {game.units.filter((unit) => unit.travelling).map((unit) => (
-            <li key={unit.id}>
-              <article>
-                <h3>{unit.returning ? 'Retreat' : 'Support'}: {unit.name}</h3>
-                <p>
-                  {unit.returning ? 'Retreating to' : 'Supporting'} {placeById(unit.destinationSettlementId, unit.destinationName, game.mapSettlements)}.
-                  {unit.arrivesAt && ` Arrives ${new Date(unit.arrivesAt).toLocaleString()}.`}
-                  {unit.distance !== null && ` Distance ${unit.distance.toFixed(1)}.`}
-                  {sentBackText(unit, game.mapSettlements)}
-                </p>
-                {world && !unit.returning && (
-                  <button type="button" onClick={() => game.retreatTroopUnit(world.id, unit.id)}>Retreat</button>
-                )}
-              </article>
-            </li>
-          ))}
-        </ul>
-      ) : <p>No units are on the road.</p>}
-      {game.incoming.length > 0 && (
-        <>
-          <h2>Incoming</h2>
-          <ul>
-            {game.incoming.map((unit) => (
-              <li key={unit.id}>
-                <article>
-                  <h3>Support: {unit.name}</h3>
-                  <p>
-                    Coming to {placeById(unit.destinationSettlementId, unit.destinationName, game.mapSettlements)}.
-                    {unit.arrivesAt && ` Arrives ${new Date(unit.arrivesAt).toLocaleString()}.`}
-                    {unit.distance !== null && ` Distance ${unit.distance.toFixed(1)}.`}
-                    {sentBackText(unit, game.mapSettlements)}
-                  </p>
-                </article>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {world && game.units.some((unit) => unit.stationedSettlementId && !game.settlements.some((settlement) => settlement.id === unit.stationedSettlementId)) && (
-        <>
-          <h2>Units away</h2>
-          <ul>
-            {game.units.filter((unit) => unit.stationedSettlementId && !game.settlements.some((settlement) => settlement.id === unit.stationedSettlementId)).map((unit) => {
-              const rates = Object.fromEntries((game.settlements[0]?.troopOffers ?? []).map((offer) => [offer.kind, offer.foodUpkeep]))
-              const speed = game.settlements[0]?.productionSpeed ?? 1
-              return (
-                <li key={unit.id}>
-                  <article>
-                    <h3>{unit.name}</h3>
-                    <p>
-                      Stationed at {placeById(unit.stationedSettlementId, unit.stationedName, game.mapSettlements)}. Food {unit.foodSupply}.
-                      {unit.housed ? ' The settlement is feeding it.' : ` ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, speed))}`}
-                      {sentBackText(unit, game.mapSettlements)}
-                    </p>
-                    {game.orderNotice?.unitId === unit.id && game.orderNotice.tone === 'error' && (
-                      <p role="alert">{game.orderNotice.text}</p>
-                    )}
-                    <CommandForm
-                      formId={`${unit.id}-away`}
-                      action={`/worlds/${world.id}/units/${unit.id}/command`}
-                      stationedSettlementId={unit.stationedSettlementId}
-                      settlements={game.settlements}
-                      mapSettlements={game.mapSettlements}
-                      onSubmit={(form) => game.commandTroopUnit(world.id, unit.id, form)}
-                    />
-                  </article>
-                </li>
-              )
-            })}
-          </ul>
-        </>
-      )}
-    </>
-  )
-}
-
-export function AccountPage() {
-  const { getToken } = useAuth()
-  const [userId, setUserId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let ignore = false
-    async function load() {
-      const token = await getToken()
-      const response = await fetch('/me', { headers: { Authorization: `Bearer ${token}` } })
-      if (!response.ok) {
-        if (!ignore) setError('Could not load the account')
-        return
-      }
-      const body = await response.json() as { id: string }
-      if (!ignore) setUserId(body.id)
-    }
-    load().catch(() => {
-      if (!ignore) setError('Could not load the account')
-    })
-    return () => {
-      ignore = true
-    }
-  }, [getToken])
-
-  return (
-    <>
-      <h1>Account</h1>
-      {error && <p role="alert">{error}</p>}
-      <p>Game user {userId ?? '…'}</p>
-      <SignOutButton>
-        <button type="button" className="logout">Log out</button>
-      </SignOutButton>
-    </>
-  )
-}
-
-export function WorldPage() {
-  const game = useGame()
-  return (
-    <>
-      <h1>World</h1>
-      <p>Choose the world to play. The oldest world is used until you choose another.</p>
-      <ul>
-        {game.worlds.map((world) => (
-          <li key={world.id}>
-            <button
-              type="button"
-              aria-pressed={world.id === game.world?.id}
-              onClick={() => game.chooseWorld(world.id)}
-            >
-              {world.name}
-            </button>
-            {world.id === game.world?.id && ' Current world'}
-          </li>
-        ))}
-      </ul>
-      {game.world && (
-        <>
-          <h2>Test speed</h2>
-          <p>Server status: {game.health?.status}</p>
-          <div>
-            {[1, 10, 100, 1000].map((speed) => (
-              <button key={speed} type="button" onClick={() => game.setSpeed(game.world!.id, speed)}>{speed}x</button>
-            ))}
-          </div>
-          {game.settlements[0] && (
-            <p>Resource speed {game.settlements[0].productionSpeed}. Construction speed {game.settlements[0].constructionSpeed}.</p>
-          )}
-        </>
-      )}
     </>
   )
 }
