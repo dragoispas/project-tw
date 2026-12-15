@@ -25,13 +25,13 @@ export function AppSidebar() {
           title={world?.name ?? 'World'}
           icon={<IconWorld />}
         />
+        <SidebarLink to={paths.map} title='Map' icon={<IconMap />} />
         <SidebarLink
           to={paths.settlements}
           title='Settlements'
           icon={<IconBuildingCottage />}
           match='prefix'
         />
-        <SidebarLink to={paths.map} title='Map' icon={<IconMap />} />
         <SidebarLink to={paths.account} title='Account' icon={<IconUser />} />
       </Sidebar.Content>
       <Sidebar.Footer>

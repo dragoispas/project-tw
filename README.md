@@ -59,7 +59,13 @@ Run the migration only after its SQL file contains the intended statements. The 
 
 ## Development
 
-Use three terminals from the repository root:
+From the repository root, start the web app, API, and worker together:
+
+```bash
+npm run dev
+```
+
+Each line of output is prefixed with `web`, `server`, or `worker`. Ctrl+C stops all three. To run one process on its own:
 
 ```bash
 npm run dev:web

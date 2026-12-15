@@ -5,8 +5,12 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --names web,server,worker --prefix-colors blue,green,yellow npm:dev:web npm:dev:server npm:dev:worker",
     "dev:web": "npm run dev -w web",
     "dev:server": "npm run dev -w server",
     "dev:worker": "npm run dev -w worker"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
