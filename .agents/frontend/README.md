@@ -21,7 +21,7 @@ Follow these when doing the task.
 | --- | --- |
 | New primitive | [skills/add-atom.md](skills/add-atom.md) |
 | New feature built from atoms | [skills/add-component.md](skills/add-component.md) |
-| Tokens, color, glass, motion | [skills/styling.md](skills/styling.md) |
+| Tokens, color, motion | [skills/styling.md](skills/styling.md) |
 
 ## Issues
 

@@ -1,0 +1,41 @@
+/*
+  Tiled wood. The paintings are mostly transparent, so the element's own
+  background color shows through the grain. Pair one with a surface:
+  bg-card bg-wood-planks, or bg-sidebar bg-wood-fibre.
+
+  texture-size-* sets the tile. A number is rem, and texture-size-[32rem]
+  sets a length. texture-size-48 matches the page, and it is the default.
+
+  texture-rotate-* turns that same layer. A number is degrees, and
+  texture-rotate-[-90deg] sets an angle. The layer grows so the turn still
+  covers the box. overflow-clip on the box keeps the spare from spilling.
+  On a ::before: overflow-clip before:bg-wood-planks before:texture-rotate-90
+*/
+@source inline("bg-wood-fibre bg-wood-planks");
+
+@utility bg-wood-fibre {
+  background-image: url('../assets/textures/wood_fibre.png');
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility bg-wood-planks {
+  background-image: url('../assets/textures/wood_planks.png');
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility texture-size-* {
+  --texture-size: --value([length]);
+  --texture-size: calc(--value(integer) * 1rem);
+}
+
+@utility texture-rotate-* {
+  position: absolute;
+  pointer-events: none;
+  /* Outruns the box on every side, so a quarter turn still covers it.
+     The inset wins against inset-0 on the same layer. */
+  inset: -100vmax !important;
+  rotate: --value([angle]);
+  rotate: calc(--value(integer) * 1deg);
+}

@@ -11,7 +11,7 @@ const nativeResets =
 
 // transition-[...] instead of Tailwind's blanket `transition` utility: the default
 // transition-property list includes filter/backdrop-filter, which breaks backdrop-filter
-// rendering in Chromium for any glass surface the field is placed on.
+// rendering in Chromium.
 const base = `textfield w-full text-sm text-foreground placeholder:text-muted-foreground transition-[color,background-color,border-color,box-shadow] ease-in duration-200 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${nativeResets}`;
 
 const variants: Record<TextFieldVariant, string> = {

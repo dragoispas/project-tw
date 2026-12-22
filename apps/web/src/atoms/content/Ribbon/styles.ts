@@ -19,7 +19,6 @@ const fills: Record<RibbonColor, string> = {
   primary: 'bg-primary text-primary-foreground shadow-md',
   secondary: 'bg-secondary text-secondary-foreground shadow-md',
   tertiary: 'bg-muted text-muted-foreground shadow-md',
-  glass: 'glass',
   custom: '',
 };
 

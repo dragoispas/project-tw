@@ -5,7 +5,6 @@ export type SwitchColor =
   | 'primary'
   | 'secondary'
   | 'tertiary'
-  | 'glass'
   | 'custom';
 
 /** `sm` is a 36×20 track, `md` 44×24, `lg` 52×28. */

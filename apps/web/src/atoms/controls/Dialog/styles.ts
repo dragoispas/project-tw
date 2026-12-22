@@ -50,7 +50,9 @@ export function dialogContentClasses(
 ): string {
   return cn(
     cardBaseClasses,
-    cardClasses(variant),
+    variant === 'standard'
+      ? 'bg-card text-foreground frame-simple frame-w-4 frame-all rounded-none shadow-sm'
+      : cardClasses(variant),
     content,
     sizes[size],
     placements[placement],

@@ -22,7 +22,6 @@ const base = [
 
 const fills: Record<CardVariant, string> = {
   standard: 'bg-card text-foreground border border-border shadow-sm',
-  glass: 'glass',
   custom: '',
 };
 

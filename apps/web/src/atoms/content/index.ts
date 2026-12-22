@@ -5,6 +5,7 @@ export { ListItem } from './ListItem';
 export { Price } from './Price';
 export { Ribbon } from './Ribbon';
 export { Spinner } from './Spinner';
+export { Sprite } from './Sprite';
 export { Text } from './Text';
 export { Timeline } from './Timeline';
 
@@ -21,6 +22,7 @@ export type { ListItemIconProps, ListItemProps } from './ListItem';
 export type { ContentAlignment, PriceProps } from './Price';
 export type { RibbonColor, RibbonPosition, RibbonProps } from './Ribbon';
 export type { SpinnerProps, SpinnerSize, SpinnerVariant } from './Spinner';
+export type { SpriteId, SpriteProps } from './Sprite';
 export type {
   TextAlign,
   TextAs,

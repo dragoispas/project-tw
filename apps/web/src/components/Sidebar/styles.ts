@@ -3,11 +3,12 @@ import { cn } from 'cn';
 // `--sidebar-label-opacity` fades row labels on the rail. The flyout is portaled out of the
 // sidebar, so it sets the token back to 1 itself and its rows keep their labels.
 export const sidebarClasses =
-  'group/sidebar relative flex h-full shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground [--sidebar-width:16rem] [--sidebar-collapsed-width:4rem] [--sidebar-label-opacity:1] data-[state=collapsed]:[--sidebar-label-opacity:0] w-(--sidebar-width) data-[state=collapsed]:w-(--sidebar-collapsed-width) transition-[width] duration-300 ease-in-out motion-reduce:transition-none';
+  'group/sidebar relative flex h-full shrink-0 flex-col overflow-hidden frame-simple frame-w-4 frame-right bg-sidebar text-sidebar-foreground [--sidebar-width:calc(16rem_+_var(--frame-simple-size))] [--sidebar-collapsed-width:calc(4rem_+_var(--frame-simple-size))] [--sidebar-label-opacity:1] data-[state=collapsed]:[--sidebar-label-opacity:0] w-(--sidebar-width) data-[state=collapsed]:w-(--sidebar-collapsed-width) transition-[width] duration-300 ease-in-out motion-reduce:transition-none';
 
 export const sidebarHeaderClasses =
   'min-h-16 shrink-0 border-b border-sidebar-border p-2';
-export const sidebarFooterClasses = 'shrink-0 border-t border-sidebar-border p-2';
+export const sidebarFooterClasses =
+  'shrink-0 border-t border-sidebar-border p-2';
 
 // The gutter stays reserved while expanded, so rows do not shift when the scrollbar appears.
 // The rail drops it: any scrollbar would narrow the icon track and push the icons off-center.

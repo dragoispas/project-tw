@@ -9,7 +9,12 @@ export { Stack } from './Stack';
 
 export type { BoxProps, BoxRounded, BoxSurface } from './Box';
 export type { CardProps, CardSlotProps, CardVariant } from './Card';
-export type { DividerColor, DividerOrientation, DividerProps } from './Divider';
+export type {
+  DividerColor,
+  DividerOrientation,
+  DividerProps,
+  DividerVariant,
+} from './Divider';
 export type { GridCols, GridJustify, GridProps } from './Grid';
 export type {
   HeadlineAlignment,

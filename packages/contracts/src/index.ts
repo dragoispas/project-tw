@@ -164,6 +164,13 @@ export type ProductionPerHour = {
   iron: number
 }
 
+export type FoodPerHourBreakdown = {
+  farmProduction: number
+  villagerUpkeep: number
+  garrisonUpkeep: number
+  housedUpkeep: number
+}
+
 export type Settlement = {
   id: string
   name: string
@@ -174,6 +181,7 @@ export type Settlement = {
   granaryCapacity: number
   warehouseCapacity: number
   foodPerHour: number
+  foodPerHourBreakdown: FoodPerHourBreakdown
   productionPerHour: ProductionPerHour
   constructionSpeed: number
   productionSpeed: number

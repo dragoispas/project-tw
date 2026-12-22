@@ -1,16 +1,10 @@
-export const sceneLayoutClasses =
-  'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]';
+export const sceneClasses = "flex h-full min-h-0";
 
-export const sceneScrollClasses = 'min-w-0 overflow-x-auto';
+export const villageImageClasses = "pointer-events-none object-center";
 
-export const sceneStageClasses = 'relative w-full min-w-[40rem] max-w-[52rem]';
+export const sceneHudClasses = "pointer-events-none absolute inset-0 z-10";
 
-export const plotClasses =
-  'group absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-primary';
+export const drawerClasses =
+  "relative isolate flex h-full w-96 shrink-0 flex-col overflow-y-auto overscroll-contain border-l border-border [scrollbar-gutter:stable] frame-simple frame-w-4 frame-left bg-sidebar ";
 
-export const plotImageClasses = 'aspect-square w-[22%]';
-
-export const plotIconClasses =
-  'size-11 rounded-full bg-card/95 text-foreground ring-1 ring-border';
-
-export const readoutClasses = 'rounded-md border border-border bg-card p-3 lg:sticky lg:top-4';
+export const drawerSectionClasses = "flex flex-col gap-2";

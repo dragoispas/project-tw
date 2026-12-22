@@ -13,6 +13,8 @@
     "@base-ui/react": "^1.9.0",
     "@clerk/react": "^6.19.5",
     "@floating-ui/react": "^0.27.20",
+    "@fontsource/libre-baskerville": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@game/contracts": "*",
     "@tabler/icons-react": "^3.55.0",
     "@tailwindcss/vite": "^4.3.5",

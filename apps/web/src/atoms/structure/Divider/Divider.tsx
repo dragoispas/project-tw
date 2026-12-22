@@ -1,33 +1,16 @@
-import { cn } from 'cn';
-import type { ComponentProps } from 'react';
-
-import { dividerBaseClasses, dividerClasses } from './styles';
+import { DividerElegant, DividerOrnate, DividerSimple } from './parts';
 import type { DividerProps } from './types';
 
 export const Divider = ({
+  variant = 'simple',
   orientation = 'horizontal',
   color = 'border',
-  className,
   ...rest
 }: DividerProps) => {
-  const classes = cn(
-    dividerBaseClasses,
-    dividerClasses(orientation, color),
-    className,
-  );
+  if (variant === 'elegant') return <DividerElegant {...rest} />;
+  if (variant === 'ornate') return <DividerOrnate {...rest} />;
 
-  if (orientation === 'horizontal') {
-    return <hr className={classes} {...(rest as ComponentProps<'hr'>)} />;
-  }
-
-  return (
-    <div
-      {...(rest as ComponentProps<'div'>)}
-      role='separator'
-      aria-orientation='vertical'
-      className={classes}
-    />
-  );
+  return <DividerSimple orientation={orientation} color={color} {...rest} />;
 };
 
 Divider.displayName = 'Divider';

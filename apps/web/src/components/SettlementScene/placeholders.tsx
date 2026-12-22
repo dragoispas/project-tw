@@ -1,6 +1,7 @@
 import {
   IconAxe,
   IconBow,
+  IconBuildingCastle,
   IconBuildingCottage,
   IconBuildingWarehouse,
   IconCrane,
@@ -9,18 +10,19 @@ import {
   IconPick,
   IconSword,
   IconWheat,
-} from '@tabler/icons-react';
-import type { ComponentType } from 'react';
+} from "@tabler/icons-react";
+import type { ComponentType } from "react";
 
-import type { SettlementBuilding } from './types';
+import type { SettlementBuilding } from "./types";
 
 type IconProps = { className?: string };
 
-/** Stand-in until that building has a 1024 level image of its own. */
-export const placeholderIcons: Record<
-  Exclude<SettlementBuilding, 'headquarters'>,
+/** Stand-in until that building has artwork of its own. */
+export const buildingIcons: Record<
+  SettlementBuilding,
   ComponentType<IconProps>
 > = {
+  headquarters: IconBuildingCastle,
   lumber: IconAxe,
   ironMine: IconPick,
   quarry: IconMountain,

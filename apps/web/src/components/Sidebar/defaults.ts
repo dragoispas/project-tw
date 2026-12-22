@@ -7,10 +7,11 @@ export const sidebarDefaults = {
 };
 
 /**
- * A flyout is placed against its trigger row, which sits inside the rail's `p-2` padding and 1px
- * border. `sideOffset` is the gap from the rail, so the placement adds this much to clear it.
+ * A flyout is placed against its trigger row, which sits inside the rail's `p-2` padding and the
+ * simple frame on the right. `sideOffset` is the gap from the rail, so the placement adds this
+ * much to clear it. A wider frame on the sidebar needs this raised by the extra thickness.
  */
-export const sidebarRailInset = 9;
+export const sidebarRailInset = 12;
 
 /** The flyout opens to the right of the rail, lined up with its row. */
 export const sidebarFlyoutDefaults: FloatingContentDefaults = {

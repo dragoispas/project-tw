@@ -36,10 +36,6 @@ const sizes: Record<SwitchSize, SizeClasses> = {
   },
 };
 
-// `glass` is a plain class, not a Tailwind utility, so `has-[:checked]:glass` would not compile.
-// The glass track stays glass and swaps its fill variable instead. The thumb is light in both
-// themes, so the tint is stronger in light (55%) and lighter in dark (40%). One mix cannot
-// clear the thumb in both.
 const tracks: Record<SwitchColor, string> = {
   primary: 'bg-muted has-[:checked]:bg-primary',
   secondary: 'bg-muted has-[:checked]:bg-secondary',
@@ -47,8 +43,6 @@ const tracks: Record<SwitchColor, string> = {
   // thumb, so the checked dark track stops at 40%.
   tertiary:
     'bg-muted has-[:checked]:bg-muted-foreground dark:has-[:checked]:bg-foreground/40',
-  glass:
-    'glass has-[:checked]:[--glass-fill:color-mix(in_srgb,var(--foreground)_55%,transparent)] dark:has-[:checked]:[--glass-fill:color-mix(in_srgb,var(--foreground)_40%,transparent)]',
   custom: '',
 };
 
@@ -58,8 +52,6 @@ const checkedThumbText: Record<SwitchColor, string> = {
   secondary: 'group-has-[:checked]/switch:text-secondary',
   tertiary:
     'group-has-[:checked]/switch:text-muted-foreground dark:group-has-[:checked]/switch:text-muted',
-  glass:
-    'group-has-[:checked]/switch:text-foreground dark:group-has-[:checked]/switch:text-background',
   custom: '',
 };
 
@@ -75,27 +67,11 @@ function thumbIconColor(color: SwitchColor): string {
 
 // The track is the group, so the thumb and glyphs follow the input without script.
 // transition-[...] instead of `transition`: the default list includes backdrop-filter,
-// which breaks the glass track in Chromium.
+// which breaks backdrop-filter rendering in Chromium.
 const track =
   'group/switch relative inline-flex shrink-0 items-center rounded-full p-0.5 align-middle transition-[background-color,box-shadow] ease-in duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:disabled]:opacity-50';
 
-// `.glass` sets `box-shadow: var(--glass-shadow)` later in the stylesheet, so an `inset-ring`
-// on the same element never paints. The edge has to go through that variable. A real border
-// would also shrink the track and the shared thumb travel would overshoot it.
-function glassEdge(invalid: boolean): string {
-  const shadow = invalid
-    ? '[--glass-shadow:inset_0_0_0_1px_var(--destructive)]'
-    : '[--glass-shadow:inset_0_0_0_1px_var(--glass-border)]';
-
-  return `[--glass-border-width:0] ${shadow}`;
-}
-
-// Glass draws its own edge, so only the painted tracks get the inset ring.
-function trackRing(color: SwitchColor, invalid: boolean): string {
-  if (color === 'glass') {
-    return glassEdge(invalid);
-  }
-
+function trackRing(invalid: boolean): string {
   if (invalid) {
     return 'inset-ring inset-ring-destructive';
   }
@@ -108,7 +84,7 @@ export function switchTrackClasses(
   size: SwitchSize,
   invalid: boolean,
 ): string {
-  return cn(track, sizes[size].track, tracks[color], trackRing(color, invalid));
+  return cn(track, sizes[size].track, tracks[color], trackRing(invalid));
 }
 
 // Stretched over the track and above the thumb, so the whole track is the hit area.

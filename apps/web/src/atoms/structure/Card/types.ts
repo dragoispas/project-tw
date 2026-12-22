@@ -5,8 +5,8 @@ import type {
   StructureTag,
 } from '@atoms/structure/polymorphic';
 
-/** `standard` = solid card surface, `glass` = frosted glass effect, `custom` applies no built-in classes. */
-export type CardVariant = 'standard' | 'glass' | 'custom';
+/** `standard` = solid card surface, `custom` applies no built-in classes. */
+export type CardVariant = 'standard' | 'custom';
 
 type CardOwn = {
   variant?: CardVariant;

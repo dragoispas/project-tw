@@ -9,7 +9,7 @@ import type { CardVariant } from '@atoms/structure/Card';
 /** `alertdialog` is for a dialog that interrupts to ask for a decision. */
 export type DialogRole = 'dialog' | 'alertdialog';
 
-/** The card surfaces: `standard`, `glass`, or `custom` with no built-in fill. */
+/** The card surfaces: `standard`, or `custom` with no built-in fill. */
 export type DialogVariant = CardVariant;
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';

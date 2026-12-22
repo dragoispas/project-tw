@@ -23,4 +23,6 @@ Create a commit or push only when asked.
 
 ## Issues
 
-[issues/README.md](issues/README.md) is where a repo-wide constraint will go once one exists.
+| Constraint | File |
+| --- | --- |
+| Settlement production rates are split across unlike fields | [issues/settlement-production-rates.md](issues/settlement-production-rates.md) |

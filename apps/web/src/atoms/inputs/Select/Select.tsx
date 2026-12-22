@@ -137,6 +137,7 @@ const SelectRoot = ({
             {...rest}
             id={triggerId}
             type='button'
+            data-slot='select-trigger'
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             disabled={disabled}

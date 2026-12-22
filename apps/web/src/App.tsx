@@ -1,7 +1,7 @@
-import { Show, SignInButton, SignUpButton } from '@clerk/react'
-import { GameProvider } from '@/game.js'
-import { AppRoutes, paths } from '@/routes'
-import { AppSidebar } from '@/shell/AppSidebar'
+import { Show, SignInButton, SignUpButton } from "@clerk/react";
+import { GameProvider } from "@/game.js";
+import { AppRoutes, paths } from "@/routes";
+import { AppSidebar } from "@/shell/AppSidebar";
 
 export function App() {
   return (
@@ -19,16 +19,16 @@ export function App() {
         </GameProvider>
       </Show>
     </>
-  )
+  );
 }
 
 function GameShell() {
   return (
     <div className="flex h-dvh overflow-hidden">
       <AppSidebar />
-      <main className="min-w-0 flex-1 overflow-y-auto px-5 py-4">
+      <main className="min-w-0 flex-1 overflow-y-auto">
         <AppRoutes />
       </main>
     </div>
-  )
+  );
 }

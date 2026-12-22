@@ -179,7 +179,7 @@ export async function listSettlements(worldId: string, userId: string) {
   await advanceRecruitment(worldId, userId, config.productionSpeed)
 
   // Read the balances just saved. free villagers are calculated here and are not a database column.
-  const result = await db.query<Omit<Settlement, 'foodPerHour' | 'productionPerHour' | 'constructionSpeed' | 'productionSpeed' | 'upgradeCosts' | 'benefits' | 'nextBenefits' | 'troopOffers'> & { housed_upkeep: number }>(
+  const result = await db.query<Omit<Settlement, 'foodPerHour' | 'foodPerHourBreakdown' | 'productionPerHour' | 'constructionSpeed' | 'productionSpeed' | 'upgradeCosts' | 'benefits' | 'nextBenefits' | 'troopOffers'> & { housed_upkeep: number }>(
     `SELECT
        settlements.id,
        settlements.name,
@@ -328,6 +328,15 @@ export async function listSettlements(worldId: string, userId: string) {
   // foodPerHour is the current rate for the page. It is not stored, because it changes when villagers move.
   return result.rows.map((settlement) => {
     const { housed_upkeep, ...rest } = settlement
+    const farmProduction = hourlyOutput(
+      settlement.villagers.food,
+      production.food,
+      outputMultiplier('farm', settlement.buildings.farm),
+    )
+    const villagerUpkeep = settlement.villagers.total * foodUpkeep
+    const garrisonUpkeep = troopFoodUpkeep(settlement.garrison) * config.productionSpeed
+    const housedUpkeep = housed_upkeep * config.productionSpeed
+
     return {
     ...rest,
     constructionSpeed: config.constructionSpeed,
@@ -342,11 +351,13 @@ export async function listSettlements(worldId: string, userId: string) {
       stone: hourlyOutput(settlement.villagers.stone, production.stone, outputMultiplier('quarry', settlement.buildings.quarry)),
       iron: hourlyOutput(settlement.villagers.iron, production.iron, outputMultiplier('ironMine', settlement.buildings.ironMine)),
     },
-    foodPerHour:
-      settlement.villagers.food * production.food * outputMultiplier('farm', settlement.buildings.farm) / 100
-      - settlement.villagers.total * foodUpkeep
-      - troopFoodUpkeep(settlement.garrison) * config.productionSpeed
-      - housed_upkeep * config.productionSpeed,
+    foodPerHour: farmProduction - villagerUpkeep - garrisonUpkeep - housedUpkeep,
+    foodPerHourBreakdown: {
+      farmProduction,
+      villagerUpkeep,
+      garrisonUpkeep,
+      housedUpkeep,
+    },
   }
   })
 }

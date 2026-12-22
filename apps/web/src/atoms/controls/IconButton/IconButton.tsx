@@ -48,6 +48,7 @@ export const IconButton = ({
     return (
       <a
         href={href}
+        data-slot='button'
         className={classes}
         aria-label={label}
         target={target}
@@ -62,6 +63,7 @@ export const IconButton = ({
   return (
     <button
       type={type}
+      data-slot='button'
       className={classes}
       aria-label={label}
       disabled={disabled}

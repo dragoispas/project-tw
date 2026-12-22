@@ -4,8 +4,21 @@ import { buildingLevels } from '@/pieces';
 
 export type SettlementBuilding = (typeof buildingLevels)[number][0];
 
+export type SettlementDrawerSection =
+  | 'overview'
+  | 'construction'
+  | 'recruitment'
+  | 'units';
+
 export type SettlementSceneProps = {
   settlement: Settlement;
-  selected: SettlementBuilding | null;
-  onSelect: (kind: SettlementBuilding) => void;
+};
+
+export type VillageStageProps = SettlementSceneProps & {
+  section: SettlementDrawerSection;
+  onSectionChange: (section: SettlementDrawerSection) => void;
+};
+
+export type SettlementDrawerProps = SettlementSceneProps & {
+  section: SettlementDrawerSection;
 };

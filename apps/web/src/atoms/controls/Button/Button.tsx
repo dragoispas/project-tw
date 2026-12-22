@@ -30,6 +30,7 @@ const ButtonRoot = ({
     return (
       <a
         href={href}
+        data-slot='button'
         className={classes}
         target={target}
         rel={target ? 'noopener noreferrer' : undefined}
@@ -43,6 +44,7 @@ const ButtonRoot = ({
   return (
     <button
       type={type}
+      data-slot='button'
       className={classes}
       disabled={disabled}
       {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}

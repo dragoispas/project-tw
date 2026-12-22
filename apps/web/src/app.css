@@ -1,11 +1,27 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/texture.css";
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-ext-400.css";
+@import "@fontsource/source-serif-4/latin-600.css";
+@import "@fontsource/source-serif-4/latin-ext-600.css";
+@import "@fontsource/libre-baskerville/latin-400.css";
+@import "@fontsource/libre-baskerville/latin-ext-400.css";
+@import "@fontsource/libre-baskerville/latin-700.css";
+@import "@fontsource/libre-baskerville/latin-ext-700.css";
 
 /* Light theme only. `dark:` utilities apply when an ancestor has class "dark". */
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --font-sans:
+    "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-heading:
+    "Libre Baskerville", "Source Serif 4", "Iowan Old Style",
+    "Palatino Linotype", Palatino, serif;
+}
+
 @theme inline {
-  --font-heading: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -47,40 +63,84 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: var(--color-red-700);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: oklch(0.955 0.02 85);
+  --foreground: oklch(0.28 0.04 55);
+  --card: oklch(0.978 0.012 85);
+  --card-foreground: oklch(0.28 0.04 55);
+  --popover: oklch(0.978 0.012 85);
+  --popover-foreground: oklch(0.28 0.04 55);
+  --primary: oklch(0.38 0.06 55);
+  --primary-foreground: oklch(0.97 0.015 90);
+  --secondary: oklch(0.9 0.015 80);
+  --secondary-foreground: oklch(0.28 0.04 55);
+  --muted: oklch(0.915 0.016 80);
+  --muted-foreground: oklch(0.46 0.03 55);
+  --accent: oklch(0.9 0.02 75);
+  --accent-foreground: oklch(0.28 0.04 55);
+  --destructive: oklch(0.45 0.12 28);
+  --destructive-foreground: oklch(0.38 0.11 28);
+  --info: oklch(0.48 0.035 250);
+  --info-foreground: oklch(0.38 0.03 250);
+  --success: oklch(0.435 0.077 150);
+  --success-foreground: oklch(0.34 0.06 150);
+  --warning: oklch(0.52 0.11 78);
+  --warning-foreground: oklch(0.42 0.08 75);
+  --border: oklch(0.58 0.02 250);
+  --input: oklch(0.58 0.02 250);
+  --ring: oklch(0.42 0.025 250);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.925 0.018 80);
+  --sidebar-foreground: oklch(0.28 0.04 55);
+  --sidebar-primary: oklch(0.38 0.06 55);
+  --sidebar-primary-foreground: oklch(0.97 0.015 90);
+  --sidebar-accent: oklch(0.88 0.02 75);
+  --sidebar-accent-foreground: oklch(0.28 0.04 55);
+  --sidebar-border: oklch(0.58 0.02 250);
+  --sidebar-ring: oklch(0.42 0.025 250);
+  /* Metal thickness for the simple frame. A width class overrides this per element. */
+  --frame-simple-size: 4px;
+}
+
+/*
+  Simple sheet is 512px and the slice is the rail, so the width is the metal.
+  frame-simple paints the sheet. frame-w-* sets the thickness.
+  Side classes turn edges on and combine: frame-simple frame-w-4 frame-top frame-right.
+  frame-all is every edge. border-image-width of 1 follows each side's border width.
+*/
+@source inline("frame-top frame-right frame-bottom frame-left frame-all");
+@utility frame-w-* {
+  --frame-simple-size: --value([length]);
+  --frame-simple-size: calc(--value(integer) * 1px);
+}
+
+@utility frame-simple {
+  border-style: solid;
+  border-color: #3a3e44;
+  border-image-source: url("./assets/frames/iron_frame_simple.png");
+  border-image-slice: 43;
+  border-image-width: 1;
+  border-image-repeat: stretch;
+  overflow-clip-margin: border-box;
+}
+
+@utility frame-top {
+  border-top-width: var(--frame-simple-size);
+}
+
+@utility frame-right {
+  border-right-width: var(--frame-simple-size);
+}
+
+@utility frame-bottom {
+  border-bottom-width: var(--frame-simple-size);
+}
+
+@utility frame-left {
+  border-left-width: var(--frame-simple-size);
+}
+
+@utility frame-all {
+  border-width: var(--frame-simple-size);
 }
 
 @layer base {
@@ -89,32 +149,49 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-variant-numeric: lining-nums tabular-nums;
+    /* Scale fallbacks and the heading face to Source Serif's x-height. */
+    font-size-adjust: from-font;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    @apply bg-wood-fibre;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }
 
 .map-panel {
   max-width: 40rem;
+  padding: 0.75rem;
+  background: var(--card);
 }
 
 .map {
   display: block;
   max-inline-size: 100%;
   block-size: auto;
-  border: 1px solid #c8c2b4;
-  border-radius: 0.5rem;
-  background-color: #f6f3ec;
+  background-color: var(--background);
 }
 
 .map-hex {
   fill: transparent;
-  stroke: #c8c2b4;
+  stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .map-hex.is-yours,
 .map-hex.is-player {
-  fill: #2f5d3a;
-  stroke: #243024;
+  fill: var(--success);
+  stroke: var(--foreground);
   cursor: pointer;
 }
 
@@ -133,7 +210,7 @@
 }
 
 .map-hex-label {
-  fill: #243024;
+  fill: var(--foreground);
   font-size: 11px;
   text-anchor: middle;
   dominant-baseline: central;
@@ -141,7 +218,7 @@
 }
 
 .map-hex-label.is-yours {
-  fill: #f6f3ec;
+  fill: var(--primary-foreground);
 }
 
 .map-legend {
@@ -160,13 +237,13 @@
 .map-swatch {
   inline-size: 0.8rem;
   block-size: 0.8rem;
-  border: 2px solid #243024;
+  border: 2px solid var(--foreground);
   border-radius: 50%;
 }
 
 .map-swatch.is-yours,
 .map-swatch.is-player {
-  background: #2f5d3a;
+  background: var(--success);
 }
 
 .map-swatch.is-player {
@@ -174,7 +251,9 @@
 }
 
 .logout {
-  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+  transition:
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .logout:hover {
@@ -205,7 +284,7 @@
   gap: 0.25rem;
 }
 
-.unit-form input:not([type='radio']),
+.unit-form input:not([type="radio"]),
 .unit-form select {
   font: inherit;
   font-size: max(1rem, 1em);
@@ -240,9 +319,9 @@
   gap: 0.35rem;
   margin-block: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #c8c2b4;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .unit-card > :is(h3, p) {
@@ -268,18 +347,18 @@
 .unit-select-menu {
   width: max-content;
   min-width: var(--anchor-width);
-  background: #fff;
+  background: var(--card);
 }
 
 .notice {
   margin-block: 0.75rem;
   padding: 0.6rem 0.75rem;
   border-radius: 0.35rem;
-  background: #e7f0e4;
+  background: color-mix(in oklch, var(--success) 18%, var(--background));
 }
 
 .notice-error {
-  background: #f8e6e0;
+  background: color-mix(in oklch, var(--destructive) 16%, var(--background));
 }
 
 .settlement-extra {
@@ -290,7 +369,7 @@
   font-weight: 600;
 }
 
-main {
+/* main {
   padding-block: 0 2rem;
   padding-inline: 1.25rem;
 }
@@ -323,7 +402,7 @@ main :where(p) {
 main :where(ul, ol):not(.map-legend) {
   margin-block: 0.5rem;
   padding-inline-start: 1.25rem;
-}
+} */
 
 .building-row {
   display: flex;
@@ -368,10 +447,15 @@ main :where(ul, ol):not(.map-legend) {
   cursor: help;
 }
 
-main :where(button):not([data-slot="button"], [data-slot="tooltip-trigger"], [data-slot="select-trigger"]) {
+main
+  :where(button):not(
+    [data-slot="button"],
+    [data-slot="tooltip-trigger"],
+    [data-slot="select-trigger"]
+  ) {
   font: inherit;
   padding: 0.35rem 0.7rem;
-  border: 1px solid #c8c2b4;
+  border: 1px solid var(--border);
   border-radius: 0.35rem;
-  background: #fff;
+  background: var(--card);
 }

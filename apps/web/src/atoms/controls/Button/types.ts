@@ -13,7 +13,6 @@ export type ButtonColor =
   | 'primary'
   | 'secondary'
   | 'tertiary'
-  | 'glass'
   | 'custom';
 
 /**

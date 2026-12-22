@@ -6,7 +6,6 @@ export type ChipColor =
   | 'primary'
   | 'secondary'
   | 'tertiary'
-  | 'glass'
   | 'custom';
 
 export type ChipSize = 'sm' | 'md';
