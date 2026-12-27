@@ -5,7 +5,7 @@ import './styles.scss';
 // Native per-type affordances (number spinners, search clear, Edge password reveal) are
 // stripped so every type renders as the same plain box. The date/time picker icon is kept
 // because it is the only way to open the picker. `color-scheme` on `.textfield` (see
-// styles.scss) already paints it for dark, so it is not inverted here.
+// styles.scss) paints it for the paper surface.
 const nativeResets =
   '[&[type=number]]:[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-ms-reveal]:hidden [&::-ms-clear]:hidden';
 

@@ -14,7 +14,7 @@ Hourly rates do not follow that pattern:
 | `foodPerHour`          | Net food change per hour. Farm output minus villager, garrison, and housed-unit upkeep       |
 | `foodPerHourBreakdown` | The parts of that food net: farm production, villager upkeep, garrison upkeep, housed upkeep |
 
-[`listSettlements`](../../../apps/server/src/settlements.ts) computes all three. The web app reads them as they are. Food is a special case in [`VillageStage`](../../../apps/web/src/components/SettlementScene/parts/VillageStage.tsx), [`FoodResourceDetails`](../../../apps/web/src/components/SettlementScene/parts/FoodResourceDetails.tsx), [`DrawerResources`](../../../apps/web/src/components/SettlementScene/parts/DrawerResources.tsx), [`SettlementLegacy`](../../../apps/web/src/pages/Settlement/SettlementLegacy.tsx), and [`granaryRunsOut`](../../../apps/web/src/pieces.tsx).
+[`listSettlements`](../../../apps/server/src/settlements.ts) computes all three. The web app reads them as they are. Food is a special case in [`VillageStage`](../../../apps/web/src/components/SettlementScene/parts/VillageStage.tsx), [`FoodResourceDetails`](../../../apps/web/src/components/SettlementScene/parts/FoodResourceDetails.tsx), and [`granaryRunsOut`](../../../apps/web/src/pieces.tsx).
 
 ## Why this does not scale
 

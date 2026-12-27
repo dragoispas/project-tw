@@ -41,8 +41,7 @@ const tracks: Record<SwitchColor, string> = {
   secondary: 'bg-muted has-[:checked]:bg-secondary',
   // `muted-foreground` is mid-grey. In dark that is light enough to swallow the light
   // thumb, so the checked dark track stops at 40%.
-  tertiary:
-    'bg-muted has-[:checked]:bg-muted-foreground dark:has-[:checked]:bg-foreground/40',
+  tertiary: 'bg-muted has-[:checked]:bg-muted-foreground',
   custom: '',
 };
 
@@ -50,12 +49,11 @@ const tracks: Record<SwitchColor, string> = {
 const checkedThumbText: Record<SwitchColor, string> = {
   primary: 'group-has-[:checked]/switch:text-primary',
   secondary: 'group-has-[:checked]/switch:text-secondary',
-  tertiary:
-    'group-has-[:checked]/switch:text-muted-foreground dark:group-has-[:checked]/switch:text-muted',
+  tertiary: 'group-has-[:checked]/switch:text-muted-foreground',
   custom: '',
 };
 
-const uncheckedThumbText = 'text-muted-foreground dark:text-muted';
+const uncheckedThumbText = 'text-muted-foreground';
 
 function thumbIconColor(color: SwitchColor): string {
   if (color === 'custom') {
@@ -97,7 +95,7 @@ export function switchThumbClasses(
   size: SwitchSize,
 ): string {
   return cn(
-    'pointer-events-none relative flex shrink-0 items-center justify-center rounded-full bg-background shadow-sm transition-transform duration-200 ease-in-out dark:bg-foreground',
+    'pointer-events-none relative flex shrink-0 items-center justify-center rounded-full bg-paper shadow-sm transition-transform duration-200 ease-in-out',
     sizes[size].thumb,
     sizes[size].travel,
     thumbIconColor(color),

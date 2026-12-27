@@ -4,6 +4,7 @@ import {
   IconBlocks,
   IconBow,
   IconBowl,
+  IconChessKing,
   IconChessKnight,
   IconHammer,
   IconHorse,
@@ -22,7 +23,6 @@ import { troopLabels } from "@/pieces";
 import { villageImageClasses } from "../styles";
 import type { VillageStageProps } from "../types";
 
-import { BuildingIcons } from "./BuildingIcons";
 import { FoodResourceDetails } from "./FoodResourceDetails";
 import { ResourceAmount } from "./ResourceAmount";
 import { SectionIcons } from "./SectionIcons";
@@ -79,14 +79,13 @@ export function VillageStage({
 
       <Box className="absolute top-0 left-0 right-0 z-10 flex justify-center">
         <Box className="flex flex-col">
-          <Box className="flex justify-center items-center gap-1 bg-secondary">
-            <Text
-              variant="h2"
-              color="primary"
-              className="px-6 py-2 w-125 text-center"
-            >
-              {settlement.name}
-            </Text>
+          <Box className="overflow-clip flex justify-center items-center gap-1 bg-pine frame-simple frame-w-4 frame-left frame-bottom frame-right texture texture-wood-fibre-alt texture-size-32 texture-opacity-30 texture-rotate-90">
+            <Box className="flex items-center justify-center gap-2 w-125 px-6 py-2">
+              <IconChessKing size={32} className="text-pine-foreground" />
+              <Text variant="h2" className="text-center text-pine-foreground">
+                {settlement.name}
+              </Text>
+            </Box>
           </Box>
 
           <Stack
@@ -94,7 +93,7 @@ export function VillageStage({
             gap="md"
             align="center"
             justify="center"
-            className="bg-secondary m-auto px-2"
+            className="overflow-clip bg-pine text-pine-foreground m-auto px-2 frame-simple frame-w-4 frame-left frame-bottom frame-right texture texture-wood-fibre-alt texture-size-32 texture-opacity-30 texture-rotate-90"
           >
             {villageResources.map(({ resource, label, icon }) => (
               <ResourceAmount
@@ -102,6 +101,11 @@ export function VillageStage({
                 label={label}
                 icon={icon}
                 amount={settlement[resource]}
+                capacity={
+                  resource === "food"
+                    ? settlement.granaryCapacity
+                    : settlement.warehouseCapacity
+                }
                 villagers={settlement.villagers[resource]}
                 perHour={
                   resource === "food"
@@ -125,7 +129,7 @@ export function VillageStage({
           gap="md"
           align="center"
           justify="center"
-          className="bg-secondary m-auto px-2"
+          className="overflow-clip bg-pine text-pine-foreground m-auto px-2 frame-simple frame-w-4 frame-left frame-top frame-right texture texture-wood-fibre-alt texture-size-32 texture-opacity-30 texture-rotate-90"
         >
           {villageTroops.map(({ kind, icon }) => {
             const garrison = settlement.garrison[kind];
@@ -158,7 +162,6 @@ export function VillageStage({
         </Stack>
       </Box>
 
-      <BuildingIcons settlement={settlement} />
       <SectionIcons section={section} onSectionChange={onSectionChange} />
     </Box>
   );

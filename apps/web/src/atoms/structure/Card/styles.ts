@@ -21,7 +21,7 @@ const base = [
 ].join(' ');
 
 const fills: Record<CardVariant, string> = {
-  standard: 'bg-card text-foreground border border-border shadow-sm',
+  standard: 'surface-paper bg-paper text-paper-foreground border border-border shadow-sm',
   custom: '',
 };
 

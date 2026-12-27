@@ -3,17 +3,26 @@ import { cn } from 'cn';
 // `--sidebar-label-opacity` fades row labels on the rail. The flyout is portaled out of the
 // sidebar, so it sets the token back to 1 itself and its rows keep their labels.
 export const sidebarClasses =
-  'group/sidebar relative flex h-full shrink-0 flex-col overflow-hidden frame-simple frame-w-4 frame-right bg-sidebar text-sidebar-foreground [--sidebar-width:calc(16rem_+_var(--frame-simple-size))] [--sidebar-collapsed-width:calc(4rem_+_var(--frame-simple-size))] [--sidebar-label-opacity:1] data-[state=collapsed]:[--sidebar-label-opacity:0] w-(--sidebar-width) data-[state=collapsed]:w-(--sidebar-collapsed-width) transition-[width] duration-300 ease-in-out motion-reduce:transition-none';
+  'group/sidebar surface-pine relative flex h-full shrink-0 flex-col overflow-visible frame-simple frame-w-4 frame-right bg-pine text-pine-foreground [--sidebar-width:calc(16rem_+_var(--frame-simple-size))] [--sidebar-collapsed-width:calc(4rem_+_var(--frame-simple-size))] [--sidebar-label-opacity:1] data-[state=collapsed]:[--sidebar-label-opacity:0] w-(--sidebar-width) data-[state=collapsed]:w-(--sidebar-collapsed-width) transition-[width] duration-300 ease-in-out motion-reduce:transition-none';
+
+// Texture paints on a z-index -1 overlay, which would cover an inset shadow on the host.
+// The ::after layer sits above that overlay and below the region's content.
+const sidebarInsetOverlayClasses =
+  'relative isolate after:pointer-events-none after:absolute after:inset-0 after:z-[-1] after:content-[""]';
+const sidebarInsetShadowSubtleClasses =
+  'after:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--shadow)_10%,transparent),inset_0_0_8px_color-mix(in_oklab,var(--shadow)_8%,transparent)]';
+const sidebarInsetShadowContentClasses =
+  'shadow-[inset_0_2px_6px_color-mix(in_oklab,var(--shadow)_16%,transparent),inset_0_-2px_6px_color-mix(in_oklab,var(--shadow)_12%,transparent),inset_0_0_18px_color-mix(in_oklab,var(--shadow)_14%,transparent)]';
 
 export const sidebarHeaderClasses =
-  'min-h-16 shrink-0 border-b border-sidebar-border p-2';
+  `${sidebarInsetOverlayClasses} ${sidebarInsetShadowSubtleClasses} min-h-16 shrink-0 border-b border-sidebar-border p-2`;
 export const sidebarFooterClasses =
-  'shrink-0 border-t border-sidebar-border p-2';
+  `${sidebarInsetOverlayClasses} ${sidebarInsetShadowSubtleClasses} shrink-0 border-t border-sidebar-border p-2`;
 
 // The gutter stays reserved while expanded, so rows do not shift when the scrollbar appears.
 // The rail drops it: any scrollbar would narrow the icon track and push the icons off-center.
 export const sidebarContentClasses =
-  'min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2 [scrollbar-gutter:stable] group-data-[state=collapsed]/sidebar:[scrollbar-gutter:auto] group-data-[state=collapsed]/sidebar:[scrollbar-width:none] group-data-[state=collapsed]/sidebar:[&::-webkit-scrollbar]:hidden';
+  `${sidebarInsetShadowContentClasses} min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2 [scrollbar-gutter:stable] group-data-[state=collapsed]/sidebar:[scrollbar-gutter:auto] group-data-[state=collapsed]/sidebar:[scrollbar-width:none] group-data-[state=collapsed]/sidebar:[&::-webkit-scrollbar]:hidden`;
 
 // Rows are Buttons. Horizontal padding plus the 20px icon box fill the rail's icon track, so the
 // icons stay put while the width animates.
@@ -57,7 +66,7 @@ export const sidebarPanelClasses =
 // Added to the shared floating surface. A tall list scrolls inside the viewport, and its rows must
 // not shrink, or they get squashed instead of scrolling.
 export const sidebarFlyoutClasses =
-  'flex min-w-52 max-h-[min(24rem,var(--floating-available-height))] flex-col gap-0.5 overflow-y-auto p-1 [--sidebar-label-opacity:1] *:shrink-0';
+  'surface-pine bg-pine text-pine-foreground flex min-w-52 max-h-[min(24rem,var(--floating-available-height))] flex-col gap-0.5 overflow-y-auto p-1 [--sidebar-label-opacity:1] *:shrink-0';
 
 // `ml-1` centers the toggle's glyph on the same line as the rail's row icons.
 export const sidebarToggleClasses =

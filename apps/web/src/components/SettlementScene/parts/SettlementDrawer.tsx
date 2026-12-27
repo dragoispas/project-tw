@@ -1,12 +1,12 @@
-import { Box, Stack } from '@atoms';
+import { Box, Sprite, Stack } from "@atoms";
 
-import { drawerClasses } from '../styles';
-import type { SettlementDrawerProps } from '../types';
+import { drawerClasses, drawerScrollClasses } from "../styles";
+import type { SettlementDrawerProps } from "../types";
 
-import { DrawerBuildings } from './DrawerBuildings';
-import { DrawerRecruitment } from './DrawerRecruitment';
-import { DrawerUnits } from './DrawerUnits';
-import { DrawerVillagers } from './DrawerVillagers';
+import { DrawerBuildings } from "./DrawerBuildings";
+import { DrawerRecruitment } from "./DrawerRecruitment";
+import { DrawerUnits } from "./DrawerUnits";
+import { DrawerVillagers } from "./DrawerVillagers";
 
 export function SettlementDrawer({
   settlement,
@@ -14,22 +14,37 @@ export function SettlementDrawer({
 }: SettlementDrawerProps) {
   return (
     <Box
-      as='aside'
-      padding='md'
-      surface='card'
+      as="aside"
+      surface="custom"
       aria-label={`${settlement.name} details`}
       className={drawerClasses}
     >
-      <Stack key={section} gap='md'>
-        {section === 'overview' && <DrawerVillagers settlement={settlement} />}
-        {section === 'construction' && (
-          <DrawerBuildings settlement={settlement} />
-        )}
-        {section === 'recruitment' && (
-          <DrawerRecruitment settlement={settlement} />
-        )}
-        {section === 'units' && <DrawerUnits settlement={settlement} />}
-      </Stack>
+      <Sprite
+        src="asset:frames:corner-simple"
+        alt=""
+        layout="none"
+        className="pointer-events-none absolute -top-1 -left-1 z-10 w-5"
+      />
+
+      <Box padding="md" className={drawerScrollClasses}>
+        <Stack key={section} gap="md">
+          {section === "overview" && <DrawerVillagers settlement={settlement} />}
+          {section === "construction" && (
+            <DrawerBuildings settlement={settlement} />
+          )}
+          {section === "recruitment" && (
+            <DrawerRecruitment settlement={settlement} />
+          )}
+          {section === "units" && <DrawerUnits settlement={settlement} />}
+        </Stack>
+      </Box>
+
+      <Sprite
+        src="asset:frames:corner-simple"
+        alt=""
+        layout="none"
+        className="pointer-events-none absolute -bottom-1 -left-1 z-10 w-5 rotate-270"
+      />
     </Box>
   );
 }

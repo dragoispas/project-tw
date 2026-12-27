@@ -1,11 +1,7 @@
-/* Native controls (autofill, date pickers, `fieldtext`) follow the page theme
-   instead of the OS light-form defaults. `.dark` is set on <html>. */
+/* Native controls (autofill, date pickers, `fieldtext`) follow the paper
+   surface instead of the OS form defaults. */
 .textfield {
   color-scheme: light;
-
-  .dark & {
-    color-scheme: dark;
-  }
 
   /* TODO: Fix selection color, currently it doesn't seem to apply and it's impossible which text you have selected */
 

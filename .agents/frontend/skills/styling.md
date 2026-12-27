@@ -7,7 +7,7 @@ Token and color rules are in [styling.md](../references/styling.md). Follow them
 1. Use the utilities [`app.css`](../../../apps/web/src/app.css) already defines. Text that should read as accent uses `text-primary`.
 2. Put the class map in `styles.ts`. Merge the caller's `className` last, through `cn`.
 3. Add `styles.scss` only for keyframes, staggered `nth-child` delays, or a browser default a utility cannot override. Import that file from `styles.ts`.
-4. An icon import comes from `@tabler/icons-react`. The spinner stylesheet depends on the path order of the Tabler loader icons. Keep that order.
+4. An icon import comes from `@tabler/icons-react`. The spinner stylesheet rotates the `IconLoader2` SVG.
 
 ## Check
 

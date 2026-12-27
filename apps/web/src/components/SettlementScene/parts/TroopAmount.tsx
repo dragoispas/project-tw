@@ -37,7 +37,9 @@ export function TroopAmount({
           aria-label={`${label}: ${amount}`}
         >
           <Icon size={14} />
-          <Text as="span">{amount}</Text>
+          <Text as="span" className="text-pine-foreground">
+            {amount}
+          </Text>
         </Stack>
       </Tooltip.Trigger>
       <Tooltip.Content side="top">

@@ -1,34 +1,23 @@
-import { Show, SignInButton, SignUpButton } from "@clerk/react";
-import { GameProvider } from "@/game.js";
-import { AppRoutes, paths } from "@/routes";
-import { AppSidebar } from "@/shell/AppSidebar";
+import { ClerkLoaded, ClerkLoading } from "@clerk/react";
+
+import { Box, Spinner, Stack, Text } from "@atoms";
+import { AppRoutes } from "@/routes";
 
 export function App() {
   return (
     <>
-      <Show when="signed-out">
-        <main>
-          <h1>Strategy game</h1>
-          <SignInButton forceRedirectUrl={paths.map} />
-          <SignUpButton forceRedirectUrl={paths.map} />
-        </main>
-      </Show>
-      <Show when="signed-in">
-        <GameProvider>
-          <GameShell />
-        </GameProvider>
-      </Show>
-    </>
-  );
-}
+      <ClerkLoading>
+        <Box as="main" className="grid min-h-dvh place-items-center">
+          <Stack direction="column" align="center" gap="md">
+            <Spinner label="Opening the gates" className="size-18" />
+            <Text>Opening the gates...</Text>
+          </Stack>
+        </Box>
+      </ClerkLoading>
 
-function GameShell() {
-  return (
-    <div className="flex h-dvh overflow-hidden">
-      <AppSidebar />
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <ClerkLoaded>
         <AppRoutes />
-      </main>
-    </div>
+      </ClerkLoaded>
+    </>
   );
 }

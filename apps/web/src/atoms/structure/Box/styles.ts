@@ -15,9 +15,9 @@ const roundedClasses: Record<BoxRounded, string> = {
 
 const surfaceClasses: Record<BoxSurface, string> = {
   transparent: 'bg-transparent',
-  background: 'bg-background text-foreground',
+  background: 'surface-paper',
   muted: 'bg-muted text-foreground',
-  card: 'bg-card text-foreground',
+  card: 'surface-paper',
   custom: '',
 };
 

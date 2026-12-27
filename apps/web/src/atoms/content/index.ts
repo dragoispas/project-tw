@@ -21,7 +21,7 @@ export type { LinkColor, LinkProps, LinkUnderline } from './Link';
 export type { ListItemIconProps, ListItemProps } from './ListItem';
 export type { ContentAlignment, PriceProps } from './Price';
 export type { RibbonColor, RibbonPosition, RibbonProps } from './Ribbon';
-export type { SpinnerProps, SpinnerSize, SpinnerVariant } from './Spinner';
+export type { SpinnerProps, SpinnerSize } from './Spinner';
 export type { SpriteId, SpriteProps } from './Sprite';
 export type {
   TextAlign,

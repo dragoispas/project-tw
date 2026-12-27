@@ -28,5 +28,6 @@ Follow these when doing the task.
 | Constraint | File |
 | --- | --- |
 | Text field error line and Chromium autofill | [issues/textfield-autofill.md](issues/textfield-autofill.md) |
+| Texture rotation, overflow clip, and asset size | [issues/texture-rotate.md](issues/texture-rotate.md) |
 
 [issues/history.md](issues/history.md) is the log of frontend decisions that have already shipped.

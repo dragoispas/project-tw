@@ -4,7 +4,11 @@ Tokens and the few rules that are easy to get wrong. Task steps are in [styling.
 
 ## Theme
 
-[`apps/web/src/app.css`](../../../apps/web/src/app.css) is the Tailwind entry. `@theme inline` maps the CSS variables onto utilities. `.dark` on an ancestor turns on `dark:` utilities.
+[`apps/web/src/app.css`](../../../apps/web/src/app.css) is the Tailwind entry. `@theme inline` maps the CSS variables onto utilities. Surfaces are named for the material they paint. Role tokens such as `foreground` and `primary` follow the surface they sit on.
+
+`paper` is old paper, `#eaddca`, with ink `paper-foreground`. The page, settlement drawer, village HUD, map panel, dialogs, popovers, and auth form use it. `surface-paper` paints that fill and remaps the role tokens to paper ink.
+
+`pine` is dark pine wood, `#2d2019`, with parchment `pine-foreground`. The sidebar and its flyout use it. `surface-pine` paints that fill and remaps the role tokens to pine ink. The flyout is portaled out of the sidebar, so it sets `surface-pine` itself.
 
 Use the utilities this file defines:
 
@@ -18,13 +22,19 @@ Use the utilities this file defines:
 | Focus ring       | `ring-ring`                              |
 | Error            | `text-destructive`, `border-destructive` |
 | Quiet surface    | `bg-muted`                               |
-| Card surface     | `bg-card`                                |
+| Paper surface    | `surface-paper`                          |
+| Pine surface     | `surface-pine`                           |
+| Photo scrim      | `bg-overlay text-overlay-foreground`     |
 
-The page background tiles [`wood_realistic.png`](../../../apps/web/src/assets/textures/wood_realistic.png) at 8% opacity over the solid parchment color. [`texture.css`](../../../apps/web/src/styles/texture.css) exposes that grain as `bg-wood-fibre` and the plank painting as `bg-wood-planks`. Both repeat over the element's own background color. `texture-size-*` sets the tile in rem (`texture-size-48` is the page size, and the default); `texture-size-[32rem]` sets a length. `texture-rotate-*` turns the painting layer without turning the content. A number is degrees (`texture-rotate-90`); `texture-rotate-[-90deg]` sets an angle. The box uses `overflow-clip` so the turned layer stays inside it. On a `::before`, that is `overflow-clip before:texture-rotate-90`. The simple iron frame is `frame-simple` plus a width class such as `frame-w-4` and the sides to draw: `frame-top`, `frame-right`, `frame-bottom`, `frame-left`, or `frame-all`. Side classes combine. The number on `frame-w-*` is the metal thickness in pixels, and `frame-w-[5px]` sets an exact length. The sidebar uses `frame-right` at 4px. The map panel and standard dialogs use `frame-all` at 4px. Popovers, fields, buttons, and ordinary cards stay flat.
+Inset shadows mix `var(--shadow)`. Each surface sets `--shadow` darker than its own fill.
 
-The light theme is parchment, ink, and steel. `background` is warm paper, `card` and `popover` are a step lighter, and the sidebar is a step deeper. `foreground` is brown ink. `primary` is walnut, with parchment `primary-foreground`. `secondary`, `muted`, and `accent` are warm stone surfaces. Borders, inputs, and focus rings are steel gray. Status colors stay distinct from the browns: oxblood, forest green, ochre, and blue-gray, each with a darker foreground in the same hue.
+The page background tiles [`wood_fibre.png`](../../../apps/web/src/assets/textures/wood_fibre.png) at 8% opacity over the solid `paper` color. [`texture.css`](../../../apps/web/src/styles/texture.css) exposes the paintings as `bg-wood-fibre`, `bg-wood-planks`, and the other `bg-wood-*` variants. Both repeat over the element's own background color. To fade a painting without fading the content, put `texture` on the host with a `texture-wood-*` class, `texture-size-*`, and `texture-opacity-*`. `texture` creates the overlay. `texture-opacity-20` is 20%, and `texture-opacity-[0.2]` sets the opacity itself. `texture-size-*` sets the tile in rem (`texture-size-48` is the page size, and the default); `texture-size-[32rem]` sets a length. `texture-rotate-*` turns that overlay without turning the content. A number is degrees (`texture-rotate-90`); `texture-rotate-[-90deg]` sets an angle. The box uses `overflow-clip` so the turned layer stays inside it. TODO: see [texture-rotate.md](../issues/texture-rotate.md) for the rotation cleanup and findings. The simple iron frame is `frame-simple` plus a width class such as `frame-w-4` and the sides to draw: `frame-top`, `frame-right`, `frame-bottom`, `frame-left`, or `frame-all`. Side classes combine. The number on `frame-w-*` is the metal thickness in pixels, and `frame-w-[5px]` sets an exact length. The sidebar uses `frame-right` at 4px. The map panel and standard dialogs use `frame-all` at 4px. Popovers, fields, buttons, and ordinary cards stay flat.
 
-`accent` is a light stone surface, not a text color. Text that plays an accent role uses `primary`. [`tokens.ts`](../../../apps/web/src/atoms/content/tokens.ts) maps the `accent` text color to `text-primary`. Price and Link follow that map. Putting `text-accent` on copy makes the copy disappear.
+Paper uses walnut ink, walnut `primary`, and steel borders. Pine uses parchment ink, light walnut `primary`, and a lighter steel border. `secondary`, `muted`, and `accent` are a step deeper than the surface they sit on. Status colors stay distinct from the browns: oxblood, forest green, ochre, and blue-gray. On paper they are dark enough to read as text. On pine they lighten so they still read as text.
+
+`overlay` stays dark, with light `overlay-foreground`. Use that pair on a photo scrim.
+
+`accent` is a stone surface, not a text color. Text that plays an accent role uses `primary`. [`tokens.ts`](../../../apps/web/src/atoms/content/tokens.ts) maps the `accent` text color to `text-primary`. Price and Link follow that map. Putting `text-accent` on copy makes the copy disappear.
 
 Body text and controls use Source Serif 4 through `--font-sans`. `h1`–`h3` use Libre Baskerville through `--font-heading`. Both faces are self-hosted. `body` sets lining tabular figures, and `font-size-adjust: from-font` so the heading face and the serif fallbacks share Source Serif’s x-height.
 
@@ -34,7 +44,7 @@ Body text and controls use Source Serif 4 through `--font-sans`. `h1`–`h3` use
 
 Atoms import icons from `@tabler/icons-react`. A feature component does the same, so a check in a select and a check in a language select are the same drawing.
 
-The spinner uses `IconLoader`, `IconLoader2`, `IconLoader3`, and `IconLoader4`. [`styles.scss`](../../../apps/web/src/atoms/content/Spinner/styles.scss) animates those icons: eight `path` children fade in order for the first, the whole icon rotates for the second and fourth, and the two paths of the third rotate in opposite directions. The path order is the animation. Replacing an icon, or wrapping its paths, changes which part moves.
+The spinner uses `IconLoader2`. [`styles.scss`](../../../apps/web/src/atoms/content/Spinner/styles.scss) rotates that icon clockwise. Replacing the icon keeps the rotation on the SVG.
 
 ## Files
 

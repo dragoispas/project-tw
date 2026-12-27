@@ -1,9 +1,5 @@
 import type { Settlement } from '@game/contracts';
 
-import { buildingLevels } from '@/pieces';
-
-export type SettlementBuilding = (typeof buildingLevels)[number][0];
-
 export type SettlementDrawerSection =
   | 'overview'
   | 'construction'

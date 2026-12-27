@@ -25,7 +25,8 @@ export function SectionIcons({
   onSectionChange,
 }: Pick<VillageStageProps, "section" | "onSectionChange">) {
   return (
-    <Box className="absolute top-3 right-3 z-10 flex justify-center">
+    // TODO: Fix z-index issue with inset-y-0 which causes the section to prevent clicks from going through to underlying elements in case of overlap
+    <Box className="absolute inset-y-0 right-3 z-10 flex justify-center">
       <Stack gap="xs" wrap justify="center">
         {sections.map(({ id, label, icon: Icon }) => {
           const selected = section === id;

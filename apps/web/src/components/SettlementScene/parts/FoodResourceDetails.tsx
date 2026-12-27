@@ -1,6 +1,8 @@
 import { Divider, Stack, Text } from "@atoms";
 import type { Settlement } from "@game/contracts";
 
+import { granaryRunsOut } from "@/pieces";
+
 export function FoodResourceDetails({
   settlement,
 }: {
@@ -19,6 +21,9 @@ export function FoodResourceDetails({
       <BreakdownRow label="Garrison upkeep" value={-breakdown.garrisonUpkeep} />
       <BreakdownRow label="Housed units" value={-breakdown.housedUpkeep} />
       <BreakdownRow label="Net food per hour" value={settlement.foodPerHour} />
+      <Text variant="caption">
+        {granaryRunsOut(settlement.food, settlement.foodPerHour)}
+      </Text>
     </Stack>
   );
 }
