@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { SignOutButton, useAuth } from '@clerk/react'
+import { toast } from '@atoms'
 
 export function AccountPage() {
   const { getToken } = useAuth()
   const [userId, setUserId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -12,14 +12,14 @@ export function AccountPage() {
       const token = await getToken()
       const response = await fetch('/me', { headers: { Authorization: `Bearer ${token}` } })
       if (!response.ok) {
-        if (!ignore) setError('Could not load the account')
+        if (!ignore) toast.error('Could not load the account')
         return
       }
       const body = await response.json() as { id: string }
       if (!ignore) setUserId(body.id)
     }
     load().catch(() => {
-      if (!ignore) setError('Could not load the account')
+      if (!ignore) toast.error('Could not load the account')
     })
     return () => {
       ignore = true
@@ -29,7 +29,6 @@ export function AccountPage() {
   return (
     <>
       <h1>Account</h1>
-      {error && <p role="alert">{error}</p>}
       <p>Game user {userId ?? '…'}</p>
       <SignOutButton>
         <button type="button" className="logout">Log out</button>

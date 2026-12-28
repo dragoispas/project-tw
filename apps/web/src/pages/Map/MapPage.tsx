@@ -14,8 +14,6 @@ export function MapPage() {
   return (
     <>
       <h1>Map</h1>
-      {game.actionError && <p role="alert">{game.actionError}</p>}
-      {game.orderNotice?.tone === 'ok' && <p role="status">{game.orderNotice.text}</p>}
       <SettlementMap
         settlements={game.mapSettlements}
         selectedId={game.selectedMapId}
@@ -78,9 +76,6 @@ export function MapPage() {
                       {unit.housed ? ' The settlement is feeding it.' : ` ${supplyLasts(unit.foodSupply, upkeepPerHour(unit.troops, rates, speed))}`}
                       {sentBackText(unit, game.mapSettlements)}
                     </p>
-                    {game.orderNotice?.unitId === unit.id && game.orderNotice.tone === 'error' && (
-                      <p role="alert">{game.orderNotice.text}</p>
-                    )}
                     <CommandForm
                       formId={`${unit.id}-away`}
                       action={`/worlds/${world.id}/units/${unit.id}/command`}

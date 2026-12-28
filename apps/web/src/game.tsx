@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from '@clerk/react'
 import type { Health, MapSettlement, Settlement, TroopKind, Unit, UnitCommand, UnitList, World } from '@game/contracts'
+import { toast } from '@atoms'
 import { buildingLevels, villagerJobs } from '@/pieces.js'
 
 type OrderNotice = { unitId: string, tone: 'ok' | 'error', text: string }
@@ -65,10 +66,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [orderNotice, setOrderNotice] = useState<OrderNotice | null>(null)
   const world = worlds.find((item) => item.id === chosenWorldId) ?? worlds[0] ?? null
 
+  function reportActionError(message: string) {
+    setActionError(message)
+    toast.error(message)
+  }
+
+  function reportOrderNotice(notice: OrderNotice) {
+    setOrderNotice(notice)
+    if (notice.tone === 'ok') toast.success(notice.text)
+    else toast.error(notice.text)
+  }
+
   async function readSettlements(response: Response) {
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
 
@@ -104,7 +116,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return false
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -130,7 +142,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -152,7 +164,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -174,7 +186,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -187,7 +199,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   async function commandTroopUnit(worldId: string, unitId: string, command: UnitCommand) {
     const token = await getToken()
     if (command.order !== 'support') {
-      setOrderNotice({ unitId, tone: 'error', text: 'Choose support' })
+      reportOrderNotice({ unitId, tone: 'error', text: 'Choose support' })
       return
     }
     const response = await fetch(`/worlds/${worldId}/units/${unitId}/command`, {
@@ -200,7 +212,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const failed = await response.json() as { error?: string }
-      setOrderNotice({ unitId, tone: 'error', text: failed.error ?? `Server responded with ${response.status}` })
+      reportOrderNotice({ unitId, tone: 'error', text: failed.error ?? `Server responded with ${response.status}` })
       return
     }
     setActionError(null)
@@ -210,7 +222,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const placeName = place ? `${place.name} (${place.x}, ${place.y})` : 'the chosen settlement'
     const sent = list.units.find((unit) => unit.id === unitId)
     const arrival = sent?.arrivesAt ? ` Arrives ${new Date(sent.arrivesAt).toLocaleString()}.` : ''
-    setOrderNotice({
+    reportOrderNotice({
       unitId,
       tone: 'ok',
       text: `Support sent to ${placeName}.${arrival} It is listed under Units on the road.`,
@@ -225,7 +237,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -239,7 +251,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
     await readUnitList(worldId, await response.json() as UnitList)
@@ -275,7 +287,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     if (!response.ok) {
       const body = await response.json() as { error?: string }
-      setActionError(body.error ?? `Server responded with ${response.status}`)
+      reportActionError(body.error ?? `Server responded with ${response.status}`)
       return
     }
 
