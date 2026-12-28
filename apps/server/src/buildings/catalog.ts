@@ -1,26 +1,4 @@
-import type { BuildingBenefit, Buildings } from '@game/contracts'
-
-export type BuildingKind = keyof Buildings
-
-type BuildingLevel = {
-  wood: number
-  stone: number
-  iron: number
-  workerHours: number
-  // Villagers added when this headquarters tier is reached. Tier 1 is the starting population.
-  villagerGrant?: number
-  // Percent of the world's base output per villager. 125 means 1.25x.
-  outputMultiplier?: number
-  // Stored resource cap at this level. Food uses the granary. Wood, stone, and iron use the warehouse.
-  storageCapacity?: number
-  // Percent of base recruitment speed. 125 means training takes 1/1.25 of the base time.
-  recruitmentSpeed?: number
-  // Percent of the base defense. 110 means 1.10x.
-  defenseMultiplier?: number
-  hitPoints?: number
-  // Watchtower detection radius in coordinate units.
-  detectionRadius?: number
-}
+import type { BuildingKind, BuildingLevel } from './types.js'
 
 export const databaseBuildingKind: Record<BuildingKind, string> = {
   headquarters: 'headquarters',
@@ -30,17 +8,13 @@ export const databaseBuildingKind: Record<BuildingKind, string> = {
   lumber: 'lumber',
   quarry: 'quarry',
   ironMine: 'iron_mine',
-  market: 'market',
   barracks: 'barracks',
   archeryRange: 'archery_range',
   stable: 'stable',
   siegeWorkshop: 'siege_workshop',
-  wall: 'wall',
-  watchtower: 'watchtower',
-  noble: 'noble',
 }
 
-const levels: Record<BuildingKind, BuildingLevel[]> = {
+export const levels: Record<BuildingKind, BuildingLevel[]> = {
   headquarters: [
     { wood: 600, stone: 800, iron: 100, workerHours: 400, villagerGrant: 0 },
     { wood: 1200, stone: 1800, iron: 300, workerHours: 900, villagerGrant: 5 },
@@ -128,140 +102,8 @@ const levels: Record<BuildingKind, BuildingLevel[]> = {
     { wood: 12800, stone: 7600, iron: 7200, workerHours: 7200, recruitmentSpeed: 175 },
     { wood: 27000, stone: 16000, iron: 15500, workerHours: 15500, recruitmentSpeed: 200 },
   ],
-  wall: [
-    { wood: 250, stone: 800, iron: 100, workerHours: 350, defenseMultiplier: 110, hitPoints: 1000 },
-    { wood: 550, stone: 1800, iron: 250, workerHours: 800, defenseMultiplier: 115, hitPoints: 1500 },
-    { wood: 1200, stone: 4000, iron: 600, workerHours: 1800, defenseMultiplier: 120, hitPoints: 2250 },
-    { wood: 2600, stone: 9000, iron: 1400, workerHours: 4000, defenseMultiplier: 125, hitPoints: 3375 },
-    { wood: 5600, stone: 20000, iron: 3200, workerHours: 9000, defenseMultiplier: 130, hitPoints: 5063 },
-  ],
-  watchtower: [
-    { wood: 450, stone: 600, iron: 120, workerHours: 300, detectionRadius: 3, hitPoints: 1000 },
-    { wood: 900, stone: 1300, iron: 280, workerHours: 650, detectionRadius: 5, hitPoints: 1500 },
-    { wood: 1900, stone: 2800, iron: 650, workerHours: 1450, detectionRadius: 8, hitPoints: 2250 },
-    { wood: 4000, stone: 6000, iron: 1450, workerHours: 3200, detectionRadius: 12, hitPoints: 3375 },
-    { wood: 8500, stone: 12800, iron: 3200, workerHours: 7000, detectionRadius: 17, hitPoints: 5063 },
-  ],
-  noble: [
-    { wood: 5000, stone: 8000, iron: 5000, workerHours: 6000 },
-  ],
-  market: [
-    { wood: 700, stone: 500, iron: 150, workerHours: 350 },
-  ],
-}
-
-export function isBuildingKind(value: string): value is BuildingKind {
-  return value in databaseBuildingKind
-}
-
-export const minimumConstructionRefundPercent = 50
-
-export function constructionRefund(
-  wood: number,
-  stone: number,
-  iron: number,
-  completedWorkerHours: number,
-  requiredWorkerHours: number,
-) {
-  const progress = requiredWorkerHours <= 0
-    ? 1
-    : Math.min(1, Math.max(0, completedWorkerHours / requiredWorkerHours))
-  const fraction = 1 - (1 - minimumConstructionRefundPercent / 100) * progress
-
-  return {
-    wood: Math.floor(wood * fraction),
-    stone: Math.floor(stone * fraction),
-    iron: Math.floor(iron * fraction),
-  }
-}
-
-export function storageCapacity(kind: BuildingKind, level: number) {
-  return levels[kind][level - 1]?.storageCapacity ?? 0
-}
-
-export function levelCap(kind: BuildingKind) {
-  return levels[kind].length
-}
-
-export function levelCost(kind: BuildingKind, targetLevel: number) {
-  const cost = levels[kind][targetLevel - 1]
-  if (!cost) {
-    throw new Error('That building is already at its highest level')
-  }
-
-  return cost
-}
-
-export function levelCase(kind: BuildingKind, levelExpression: string, field: 'outputMultiplier' | 'storageCapacity' | 'recruitmentSpeed') {
-  const branches = levels[kind].map((level, index) => {
-    const value = level[field]
-    if (value === undefined) {
-      throw new Error(`${kind} level ${index + 1} has no ${field}`)
-    }
-    return `WHEN ${index + 1} THEN ${value}`
-  })
-
-  return `CASE ${levelExpression} ${branches.join(' ')} ELSE 0 END`
-}
-
-export const stageOneBuildings = new Set<BuildingKind>([
-  'headquarters',
-  'warehouse',
-  'granary',
-  'farm',
-  'lumber',
-  'quarry',
-  'ironMine',
-  'barracks',
-  'archeryRange',
-  'stable',
-  'siegeWorkshop',
-])
-
-export function outputMultiplier(kind: BuildingKind, level: number) {
-  return levels[kind][level - 1]?.outputMultiplier ?? 0
-}
-
-export function recruitmentSpeed(kind: BuildingKind, level: number) {
-  return levels[kind][level - 1]?.recruitmentSpeed ?? 0
 }
 
 export const startingVillagers = 10
 
-export function villagerGrant(kind: BuildingKind, level: number) {
-  return levels[kind][level - 1]?.villagerGrant ?? 0
-}
-
-export function villagersAtHeadquarters(level: number) {
-  let total = startingVillagers
-  for (let tier = 2; tier <= level; tier += 1) {
-    total += villagerGrant('headquarters', tier)
-  }
-  return total
-}
-
-export function benefitAt(kind: BuildingKind, level: number): BuildingBenefit | null {
-  const entry = levels[kind][level - 1]
-  if (!entry) return null
-  if (
-    entry.outputMultiplier === undefined
-    && entry.storageCapacity === undefined
-    && entry.recruitmentSpeed === undefined
-    && entry.defenseMultiplier === undefined
-    && entry.hitPoints === undefined
-    && entry.detectionRadius === undefined
-    && !entry.villagerGrant
-  ) {
-    return null
-  }
-
-  return {
-    outputMultiplier: entry.outputMultiplier ?? null,
-    storageCapacity: entry.storageCapacity ?? null,
-    recruitmentSpeed: entry.recruitmentSpeed ?? null,
-    defenseMultiplier: entry.defenseMultiplier ?? null,
-    hitPoints: entry.hitPoints ?? null,
-    detectionRadius: entry.detectionRadius ?? null,
-    villagerGrant: entry.villagerGrant ? entry.villagerGrant : null,
-  }
-}
+export const minimumConstructionRefundPercent = 50

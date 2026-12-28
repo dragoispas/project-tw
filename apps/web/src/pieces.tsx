@@ -273,9 +273,6 @@ export function benefitText(benefit: BuildingBenefit | null) {
     benefit.storageCapacity !== null ? `cap ${benefit.storageCapacity}` : null,
     benefit.recruitmentSpeed !== null ? `recruitment ${benefit.recruitmentSpeed / 100}x` : null,
     benefit.villagerGrant !== null ? `+${benefit.villagerGrant} villagers` : null,
-    benefit.defenseMultiplier !== null ? `defense ${benefit.defenseMultiplier / 100}x` : null,
-    benefit.hitPoints !== null ? `${benefit.hitPoints} hit points` : null,
-    benefit.detectionRadius !== null ? `radius ${benefit.detectionRadius}` : null,
   ].filter((part) => part !== null)
   return parts.length > 0 ? parts.join(', ') : null
 }

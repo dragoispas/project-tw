@@ -1,141 +1,19 @@
-import type { VillagerAssignments } from '@game/contracts'
 import type { FastifyInstance } from 'fastify'
-import { assignConstructionWorkers, cancelConstruction, startConstruction } from '../construction.js'
-import { registerPlayer, sendFailure } from '../http.js'
-import { listMap } from '../placement.js'
-import { startRecruitment } from '../recruitment.js'
-import { assignVillagers, ensureSettlement, listSettlements } from '../settlements.js'
-import { commandUnit, createUnit, dismissUnit, dissolveUnit, listUnits, retreatUnit, setUnitHousing, supplyUnit } from '../units.js'
-import { getWorldConfig, listWorlds, setTestSpeed } from '../worlds.js'
+import { listSettlements } from '../settlements/index.js'
+import { sendFailure } from '../failure.js'
+import { getWorldConfig } from '../worlds/index.js'
+import {
+  commandUnit,
+  createUnit,
+  dismissUnit,
+  dissolveUnit,
+  listUnits,
+  retreatUnit,
+  setUnitHousing,
+  supplyUnit,
+} from './index.js'
 
-export async function worldRoutes(app: FastifyInstance) {
-  registerPlayer(app)
-
-  app.get('/worlds', async () => {
-    return listWorlds()
-  })
-
-  app.post<{
-    Params: { worldId: string }
-    Body: { speed?: number }
-  }>('/worlds/:worldId/test-speed', async (request, reply) => {
-    try {
-      await setTestSpeed(request.params.worldId, request.body.speed ?? Number.NaN)
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid test speed')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.get<{ Params: { worldId: string } }>('/worlds/:worldId/settlements', async (request) => {
-    await ensureSettlement(request.params.worldId, request.gameUser.id)
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.get<{ Params: { worldId: string } }>('/worlds/:worldId/map', async (request) => {
-    await ensureSettlement(request.params.worldId, request.gameUser.id)
-    return listMap(request.params.worldId, request.gameUser.id)
-  })
-
-  app.post<{
-    Params: { worldId: string; settlementId: string }
-    Body: VillagerAssignments
-  }>('/worlds/:worldId/settlements/:settlementId/assignments', async (request, reply) => {
-    try {
-      await assignVillagers(
-        request.params.worldId,
-        request.gameUser.id,
-        request.params.settlementId,
-        request.body,
-      )
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid assignment')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.post<{
-    Params: { worldId: string, settlementId: string }
-    Body: { kind?: string }
-  }>('/worlds/:worldId/settlements/:settlementId/projects', async (request, reply) => {
-    await listSettlements(request.params.worldId, request.gameUser.id)
-
-    try {
-      await startConstruction(
-        request.params.worldId,
-        request.gameUser.id,
-        request.params.settlementId,
-        request.body.kind ?? '',
-      )
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid construction')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.post<{
-    Params: { worldId: string, settlementId: string, projectId: string }
-    Body: { assignedWorkers?: number }
-  }>('/worlds/:worldId/settlements/:settlementId/projects/:projectId/workers', async (request, reply) => {
-    await listSettlements(request.params.worldId, request.gameUser.id)
-
-    try {
-      await assignConstructionWorkers(
-        request.params.worldId,
-        request.gameUser.id,
-        request.params.settlementId,
-        request.params.projectId,
-        request.body.assignedWorkers ?? Number.NaN,
-      )
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid construction workers')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.post<{
-    Params: { worldId: string, settlementId: string, projectId: string }
-  }>('/worlds/:worldId/settlements/:settlementId/projects/:projectId/cancel', async (request, reply) => {
-    await listSettlements(request.params.worldId, request.gameUser.id)
-
-    try {
-      await cancelConstruction(
-        request.params.worldId,
-        request.gameUser.id,
-        request.params.settlementId,
-        request.params.projectId,
-      )
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid cancellation')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
-  app.post<{
-    Params: { worldId: string, settlementId: string }
-    Body: { kind?: string }
-  }>('/worlds/:worldId/settlements/:settlementId/recruitment', async (request, reply) => {
-    await listSettlements(request.params.worldId, request.gameUser.id)
-
-    try {
-      await startRecruitment(
-        request.params.worldId,
-        request.gameUser.id,
-        request.params.settlementId,
-        request.body.kind ?? '',
-      )
-    } catch (error) {
-      return sendFailure(request, reply, error, 'Invalid recruitment')
-    }
-
-    return listSettlements(request.params.worldId, request.gameUser.id)
-  })
-
+export function unitRoutes(app: FastifyInstance) {
   app.get<{ Params: { worldId: string } }>('/worlds/:worldId/units', async (request) => {
     const config = await getWorldConfig(request.params.worldId)
     return listUnits(request.params.worldId, request.gameUser.id, config.productionSpeed)
