@@ -1,6 +1,5 @@
-import { type FormEvent } from 'react';
 import type { TroopKind } from '@game/contracts';
-import { Box, Button, Stack, Switch, Text, TextField } from '@atoms';
+import { Box, Button, Stack, Switch, Text } from '@atoms';
 
 import { useGame } from '@/game';
 import {
@@ -10,10 +9,8 @@ import {
   upkeepPerHour,
 } from '@/pieces';
 
+import { AddUnitFoodForm, CommandForm, CreateUnitForm } from '../forms';
 import type { SettlementSceneProps } from '../types';
-
-import { CommandForm } from './CommandForm';
-import { CreateUnitForm } from './CreateUnitForm';
 
 export function DrawerUnits({ settlement }: SettlementSceneProps) {
   const game = useGame();
@@ -79,38 +76,12 @@ export function DrawerUnits({ settlement }: SettlementSceneProps) {
                     {game.orderNotice.text}
                   </Text>
                 )}
-              <Stack
-                as='form'
-                direction='row'
-                align='end'
-                gap='xs'
-                wrap
-                method='post'
+              <AddUnitFoodForm
+                unitId={unit.id}
+                unitName={unit.name}
                 action={`/worlds/${world.id}/units/${unit.id}/supply`}
-                aria-label={`Add food to ${unit.name}`}
-                onSubmit={(event: FormEvent<HTMLFormElement>) => {
-                  event.preventDefault();
-                  const amount = Number(
-                    new FormData(event.currentTarget).get('food') ?? 0,
-                  );
-                  game.addUnitFood(world.id, unit.id, amount);
-                }}
-              >
-                <TextField
-                  id={`${unit.id}-food`}
-                  name='food'
-                  label='Add food'
-                  type='number'
-                  inputMode='numeric'
-                  min={1}
-                  step={1}
-                  required
-                  className='w-20'
-                />
-                <Button type='submit' size='sm'>
-                  Add
-                </Button>
-              </Stack>
+                onSubmit={(food) => game.addUnitFood(world.id, unit.id, food)}
+              />
               <Switch
                 id={`${unit.id}-house`}
                 label='House'
@@ -152,8 +123,8 @@ export function DrawerUnits({ settlement }: SettlementSceneProps) {
                   stationedSettlementId={unit.stationedSettlementId}
                   settlements={game.settlements}
                   mapSettlements={game.mapSettlements}
-                  onSubmit={(form) =>
-                    game.commandTroopUnit(world.id, unit.id, form)
+                  onSubmit={(command) =>
+                    game.commandTroopUnit(world.id, unit.id, command)
                   }
                   actions={
                     <Button
@@ -172,11 +143,14 @@ export function DrawerUnits({ settlement }: SettlementSceneProps) {
         );
       })}
       <CreateUnitForm
+        key={garrisonTroops.map(([kind, count]) => `${kind}:${count}`).join()}
         formId={settlement.id}
         troops={garrisonTroops}
         rates={rates}
         productionSpeed={settlement.productionSpeed}
-        onSubmit={(form) => game.createTroopUnit(world.id, settlement.id, form)}
+        onSubmit={(values) =>
+          game.createTroopUnit(world.id, settlement.id, values)
+        }
       />
     </Stack>
   );

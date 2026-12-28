@@ -5,6 +5,12 @@ import { buildingLevels, villagerJobs } from '@/pieces.js'
 
 type OrderNotice = { unitId: string, tone: 'ok' | 'error', text: string }
 
+type CreateTroopUnitInput = {
+  name: string
+  food: number
+  troops: Partial<Record<TroopKind, number>>
+}
+
 type GameValue = {
   health: Health | null
   error: string | null
@@ -20,11 +26,11 @@ type GameValue = {
   setSelectedMapId: (id: string | null) => void
   actionError: string | null
   orderNotice: OrderNotice | null
-  createTroopUnit: (worldId: string, settlementId: string, form: HTMLFormElement) => Promise<void>
+  createTroopUnit: (worldId: string, settlementId: string, input: CreateTroopUnitInput) => Promise<boolean>
   dissolveTroopUnit: (worldId: string, unit: Unit) => Promise<void>
   addUnitFood: (worldId: string, unitId: string, food: number) => Promise<void>
   setHousing: (worldId: string, unitId: string, housed: boolean) => Promise<void>
-  commandTroopUnit: (worldId: string, unitId: string, form: HTMLFormElement) => Promise<void>
+  commandTroopUnit: (worldId: string, unitId: string, command: UnitCommand) => Promise<void>
   retreatTroopUnit: (worldId: string, unitId: string) => Promise<void>
   dismissTroopUnit: (worldId: string, unitId: string) => Promise<void>
   moveVillager: (worldId: string, settlement: Settlement, job: (typeof villagerJobs)[number][0], change: number) => Promise<void>
@@ -76,13 +82,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setHosted(body.hosted)
   }
 
-  async function createTroopUnit(worldId: string, settlementId: string, form: HTMLFormElement) {
-    const data = new FormData(form)
+  async function createTroopUnit(worldId: string, settlementId: string, input: CreateTroopUnitInput) {
     const troops: Partial<Record<TroopKind, number>> = {}
-    for (const [key, value] of data.entries()) {
-      if (!key.startsWith('troop-') || typeof value !== 'string') continue
-      const count = Number(value)
-      if (count > 0) troops[key.slice('troop-'.length) as TroopKind] = count
+    for (const [kind, count] of Object.entries(input.troops) as [TroopKind, number][]) {
+      if (count > 0) troops[kind] = count
     }
 
     const token = await getToken()
@@ -94,22 +97,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
       },
       body: JSON.stringify({
         settlementId,
-        name: String(data.get('name') ?? ''),
-        food: Number(data.get('food') ?? 0),
+        name: input.name,
+        food: input.food,
         troops,
       }),
     })
     if (!response.ok) {
       const body = await response.json() as { error?: string }
       setActionError(body.error ?? `Server responded with ${response.status}`)
-      return
+      return false
     }
     await readUnitList(worldId, await response.json() as UnitList)
-    form.reset()
     const settlementsResponse = await fetch(`/worlds/${worldId}/settlements`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     await readSettlements(settlementsResponse)
+    return true
   }
 
   async function dissolveTroopUnit(worldId: string, unit: Unit) {
@@ -181,19 +184,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     await readSettlements(settlementsResponse)
   }
 
-  async function commandTroopUnit(worldId: string, unitId: string, form: HTMLFormElement) {
+  async function commandTroopUnit(worldId: string, unitId: string, command: UnitCommand) {
     const token = await getToken()
-    const formData = new FormData(form)
-    const order = String(formData.get('order') ?? '')
-    if (order !== 'support') {
+    if (command.order !== 'support') {
       setOrderNotice({ unitId, tone: 'error', text: 'Choose support' })
       return
-    }
-    const returnSettlementId = String(formData.get('returnSettlementId') ?? '')
-    const command: UnitCommand = {
-      order,
-      destinationSettlementId: String(formData.get('destinationSettlementId') ?? ''),
-      returnSettlementId: returnSettlementId === '' ? null : returnSettlementId,
     }
     const response = await fetch(`/worlds/${worldId}/units/${unitId}/command`, {
       method: 'POST',

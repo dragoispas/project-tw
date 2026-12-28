@@ -5,6 +5,11 @@ export interface FieldError {
   message?: string;
 }
 
+/** Atom `error` prop from a react-hook-form message. Empty messages stay unset. */
+export function fieldError(message?: string): FieldError | undefined {
+  return message ? { message } : undefined;
+}
+
 interface FieldIdsInput {
   id?: string;
   label?: string;

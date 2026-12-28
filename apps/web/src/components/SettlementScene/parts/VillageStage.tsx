@@ -1,55 +1,17 @@
 import { Box, Image, Stack, Text } from "@atoms";
-import type { TroopKind, VillagerJob } from "@game/contracts";
-import {
-  IconBlocks,
-  IconBow,
-  IconBowl,
-  IconChessKing,
-  IconChessKnight,
-  IconHammer,
-  IconHorse,
-  IconMeat,
-  IconMeteor,
-  IconShield,
-  IconSword,
-  IconWood,
-  type Icon,
-} from "@tabler/icons-react";
+import { IconChessKing } from "@tabler/icons-react";
 
 import settlementImage from "@/assets/settlement/settlement_alt.jpeg";
 import { useGame } from "@/game";
 import { troopLabels } from "@/pieces";
 
+import { villageResources, villageTroops } from "../constants";
 import type { VillageStageProps } from "../types";
 
 import { FoodResourceDetails } from "./FoodResourceDetails";
 import { ResourceAmount } from "./ResourceAmount";
 import { SectionIcons } from "./SectionIcons";
 import { TroopAmount } from "./TroopAmount";
-
-const villageResources: {
-  resource: VillagerJob;
-  label: string;
-  icon: Icon;
-}[] = [
-  { resource: "food", label: "Food", icon: IconMeat },
-  { resource: "wood", label: "Wood", icon: IconWood },
-  { resource: "stone", label: "Stone", icon: IconBlocks },
-  { resource: "iron", label: "Iron", icon: IconBowl },
-];
-
-const villageTroops: {
-  kind: TroopKind;
-  icon: Icon;
-}[] = [
-  { kind: "spearman", icon: IconShield },
-  { kind: "swordsman", icon: IconSword },
-  { kind: "archer", icon: IconBow },
-  { kind: "lightCavalry", icon: IconHorse },
-  { kind: "heavyCavalry", icon: IconChessKnight },
-  { kind: "ram", icon: IconHammer },
-  { kind: "catapult", icon: IconMeteor },
-];
 
 export function VillageStage({
   settlement,

@@ -1,24 +1,7 @@
 import { Box, IconButton, Stack, Tooltip } from "@atoms";
-import {
-  IconFlag,
-  IconHammer,
-  IconSword,
-  IconUsers,
-  type Icon,
-} from "@tabler/icons-react";
 
-import type { SettlementDrawerSection, VillageStageProps } from "../types";
-
-const sections: {
-  id: SettlementDrawerSection;
-  label: string;
-  icon: Icon;
-}[] = [
-  { id: "overview", label: "Overview", icon: IconUsers },
-  { id: "construction", label: "Construction", icon: IconHammer },
-  { id: "recruitment", label: "Recruitment", icon: IconSword },
-  { id: "units", label: "Units", icon: IconFlag },
-];
+import { sections } from "../constants";
+import type { VillageStageProps } from "../types";
 
 export function SectionIcons({
   section,

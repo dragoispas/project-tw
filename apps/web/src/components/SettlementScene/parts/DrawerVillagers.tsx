@@ -1,25 +1,11 @@
 import { Divider, IconButton, Stack, Text } from "@atoms";
-import {
-  IconBlocks,
-  IconBowl,
-  IconMeat,
-  IconMinus,
-  IconPlus,
-  IconWood,
-  type Icon,
-} from "@tabler/icons-react";
+import { IconMinus, IconPlus } from "@tabler/icons-react";
 
 import { useGame } from "@/game";
 import { villagerJobs } from "@/pieces";
 
+import { villagerJobIcons } from "../constants";
 import type { SettlementSceneProps } from "../types";
-
-const villagerJobIcons: Record<(typeof villagerJobs)[number][0], Icon> = {
-  food: IconMeat,
-  wood: IconWood,
-  stone: IconBlocks,
-  iron: IconBowl,
-};
 
 export function DrawerVillagers({ settlement }: SettlementSceneProps) {
   const game = useGame();

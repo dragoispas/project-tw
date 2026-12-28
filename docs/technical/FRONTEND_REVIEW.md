@@ -16,11 +16,11 @@ The settlement economy loop works on the village view: villagers, construction, 
 
 Each item names the files, what is wrong, and why it matters for maintenance. Severity is about cleanup risk, not about whether the current mechanic screens can be clicked.
 
-| Severity | Meaning |
-| --- | --- |
-| High | Blocks the UI-library cutover, splits the app into two products, or will keep producing bugs |
-| Medium | Makes the next feature harder, or the same idea is implemented two ways |
-| Low | Local inconsistency, leftover, or polish |
+| Severity | Meaning                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------- |
+| High     | Blocks the UI-library cutover, splits the app into two products, or will keep producing bugs |
+| Medium   | Makes the next feature harder, or the same idea is implemented two ways                      |
+| Low      | Local inconsistency, leftover, or polish                                                     |
 
 ---
 
@@ -38,11 +38,11 @@ The village settlement view, settlement page chrome, and app sidebar use `@atoms
 
 The same unit actions exist twice:
 
-| Action | Village view | Legacy / Map |
-| --- | --- | --- |
-| Create unit | `SettlementScene/parts/CreateUnitForm.tsx` | `pieces.tsx` `CreateUnitForm` |
-| Send support | `SettlementScene/parts/CommandForm.tsx` | `pieces.tsx` `CommandForm` |
-| Buildings, villagers, recruitment, units | drawer parts | `SettlementLegacy.tsx` |
+| Action                                   | Village view                               | Legacy / Map                  |
+| ---------------------------------------- | ------------------------------------------ | ----------------------------- |
+| Create unit                              | `SettlementScene/parts/CreateUnitForm.tsx` | `pieces.tsx` `CreateUnitForm` |
+| Send support                             | `SettlementScene/parts/CommandForm.tsx`    | `pieces.tsx` `CommandForm`    |
+| Buildings, villagers, recruitment, units | drawer parts                               | `SettlementLegacy.tsx`        |
 
 The two command forms already disagree. The atom form uses `returnSettlementId` `''` for origin. The ui form uses `'origin'` and maps it back to `''` on submit. Keep one form.
 
@@ -74,13 +74,13 @@ World settings and live settlement data belong on the server. The client still n
 
 [architecture.md](../../.agents/frontend/references/architecture.md) says each screen lives in `pages/<Name>/`, built from atoms. Today:
 
-| Screen | What it actually is |
-| --- | --- |
-| Settlement village | Feature component, atoms, mixed quote style |
-| Settlement legacy | Mechanic page, `components/ui`, duplicate of the drawers |
-| Map | Mechanic markup, map widget in `pieces.tsx` |
-| Settlements, Account, World | Bare headings, lists, native buttons |
-| Signed-out | Unstyled `h1` and Clerk buttons in `App.tsx` |
+| Screen                      | What it actually is                                      |
+| --------------------------- | -------------------------------------------------------- |
+| Settlement village          | Feature component, atoms, mixed quote style              |
+| Settlement legacy           | Mechanic page, `components/ui`, duplicate of the drawers |
+| Map                         | Mechanic markup, map widget in `pieces.tsx`              |
+| Settlements, Account, World | Bare headings, lists, native buttons                     |
+| Signed-out                  | Unstyled `h1` and Clerk buttons in `App.tsx`             |
 
 `main` has no padding. Commented-out rules in `app.css` used to pad `main` and style headings. Village view wants a full-bleed scene. The other screens sit flush against the sidebar.
 
@@ -115,11 +115,11 @@ Those belong to `components/ui`. `hooks/useIsMobile.tsx` is only imported by the
 
 There is no Prettier, ESLint, or Biome config. Style follows whoever last touched the file.
 
-| Dialect | Where |
-| --- | --- |
-| Single quotes, semicolons | Most atoms, Sidebar, many SettlementScene drawers, AppSidebar |
-| Double quotes, semicolons | `App.tsx`, `SettlementPage`, `SettlementLegacy`, `SettlementScene.tsx`, `VillageStage`, `BuildingIcons`, `SectionIcons`, `TroopAmount`, `FoodResourceDetails`, `placeholders.tsx`, `Image` atom |
-| Single quotes, no semicolons | `main.tsx`, `game.tsx`, `pieces.tsx`, Map / Settlements / Account / World, `AppRoutes.tsx` |
+| Dialect                      | Where                                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single quotes, semicolons    | Most atoms, Sidebar, many SettlementScene drawers, AppSidebar                                                                                                                                   |
+| Double quotes, semicolons    | `App.tsx`, `SettlementPage`, `SettlementLegacy`, `SettlementScene.tsx`, `VillageStage`, `BuildingIcons`, `SectionIcons`, `TroopAmount`, `FoodResourceDetails`, `placeholders.tsx`, `Image` atom |
+| Single quotes, no semicolons | `main.tsx`, `game.tsx`, `pieces.tsx`, Map / Settlements / Account / World, `AppRoutes.tsx`                                                                                                      |
 
 Import paths disagree too: `@/game.js` and `@/pieces.js` on older files, `@/game` and `@/pieces` on newer ones.
 

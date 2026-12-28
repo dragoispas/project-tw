@@ -87,7 +87,16 @@ export function MapPage() {
                       stationedSettlementId={unit.stationedSettlementId}
                       settlements={game.settlements}
                       mapSettlements={game.mapSettlements}
-                      onSubmit={(form) => game.commandTroopUnit(world.id, unit.id, form)}
+                      onSubmit={(form) => {
+                        const data = new FormData(form)
+                        const returnSettlementId = String(data.get('returnSettlementId') ?? '')
+                        const origin = returnSettlementId === '' || returnSettlementId === 'origin'
+                        void game.commandTroopUnit(world.id, unit.id, {
+                          order: 'support',
+                          destinationSettlementId: String(data.get('destinationSettlementId') ?? ''),
+                          returnSettlementId: origin ? null : returnSettlementId,
+                        })
+                      }}
                     />
                   </article>
                 </li>
