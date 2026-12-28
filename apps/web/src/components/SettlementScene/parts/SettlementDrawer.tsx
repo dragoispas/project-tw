@@ -1,6 +1,5 @@
 import { Box, Sprite, Stack } from "@atoms";
 
-import { drawerClasses, drawerScrollClasses } from "../styles";
 import type { SettlementDrawerProps } from "../types";
 
 import { DrawerBuildings } from "./DrawerBuildings";
@@ -17,7 +16,7 @@ export function SettlementDrawer({
       as="aside"
       surface="custom"
       aria-label={`${settlement.name} details`}
-      className={drawerClasses}
+      className="surface-paper relative isolate flex h-full w-96 shrink-0 flex-col overflow-visible border-l border-border frame-simple frame-w-4 frame-left bg-paper text-paper-foreground"
     >
       <Sprite
         src="asset:frames:corner-simple"
@@ -26,7 +25,10 @@ export function SettlementDrawer({
         className="pointer-events-none absolute -top-1 -left-1 z-10 w-5"
       />
 
-      <Box padding="md" className={drawerScrollClasses}>
+      <Box
+        padding="md"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+      >
         <Stack key={section} gap="md">
           {section === "overview" && <DrawerVillagers settlement={settlement} />}
           {section === "construction" && (

@@ -4,13 +4,13 @@ An atom is a primitive. It lives in `apps/web/src/atoms/<group>/<Name>/`. Steps 
 
 ## Groups
 
-| Group | What it owns |
-| --- | --- |
-| `content` | Link, Text, Chip, Image, Price, ListItem, Timeline, Spinner, Ribbon |
-| `controls` | Button, IconButton, Dialog, Popover, Tooltip, DropdownMenu |
-| `inputs` | TextField, TextArea, Select, Switch |
-| `structure` | Box, Stack, Grid, Section, Card, Headline, Spacer, Divider |
-| `utility` | ButtonHost, FieldChrome, ColorFade, TransitionCollapse |
+| Group       | What it owns                                                        |
+| ----------- | ------------------------------------------------------------------- |
+| `content`   | Link, Text, Chip, Image, Price, ListItem, Timeline, Spinner, Ribbon |
+| `controls`  | Button, IconButton, Dialog, Popover, Tooltip, DropdownMenu          |
+| `inputs`    | TextField, TextArea, Select, Switch                                 |
+| `structure` | Box, Stack, Grid, Section, Card, Headline, Spacer, Divider          |
+| `utility`   | ButtonHost, FieldChrome, ColorFade, TransitionCollapse              |
 
 A new primitive joins the group that already owns that kind of thing. A new group is for a kind that fits none of these.
 
@@ -18,15 +18,15 @@ Something used once, inside one feature, stays next to that feature. It is not a
 
 ## Folder
 
-| File | Owns |
-| --- | --- |
-| `Name.tsx` | The component |
-| `types.ts` | Props and the unions those props use |
-| `styles.ts` | Class strings and the functions that pick them. Present when the atom has a class map |
-| `defaults.ts` | Default prop values, when an atom has several and more than one file reads them |
-| `styles.scss` | Animation or browser CSS that Tailwind classes cannot express. `styles.ts` imports it |
-| `parts/` | Child components and helpers that belong to this atom. Re-exported from `parts/index.ts` |
-| `index.ts` | Named re-exports of the component and its types |
+| File          | Owns                                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Name.tsx`    | The component                                                                                                                                         |
+| `types.ts`    | Props and the unions those props use                                                                                                                  |
+| `styles.ts`   | Variant maps and class maps shared by several parts. Present when the atom needs that map. A one-off class list used by one file stays on the element |
+| `defaults.ts` | Default prop values, when an atom has several and more than one file reads them                                                                       |
+| `styles.scss` | Animation or browser CSS that Tailwind classes cannot express. `styles.ts` imports it                                                                 |
+| `parts/`      | Child components and helpers that belong to this atom. Re-exported from `parts/index.ts`                                                              |
+| `index.ts`    | Named re-exports of the component and its types                                                                                                       |
 
 A single small helper stays in the file that uses it. `parts/` is for a second component, or for logic another file in the folder imports.
 
@@ -42,12 +42,12 @@ Select is the exception. It reads `child.type` so it can collect `Select.Option`
 
 Select's list, Popover, Tooltip, and DropdownMenu float. They are built on [`lib/floating`](../../../apps/web/src/lib/floating), a thin layer over `@floating-ui/react`.
 
-| Piece | What it does |
-| --- | --- |
-| `useFloatingRoot` | Owns the open state and the trigger and panel elements. Its `context` goes to Floating UI's interaction hooks |
-| `useFloatingDismiss` | `useDismiss`, and marks the Escape it handles so a `<dialog>` around the panel stays open |
-| `FloatingTrigger` | Makes its one child the trigger, merging the interaction props and the `ref` |
-| `FloatingPanel` | Places the panel, keeps it on screen, portals it, runs the enter and exit transition, draws the optional arrow, and can wrap it in `FloatingFocusManager` |
+| Piece                | What it does                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useFloatingRoot`    | Owns the open state and the trigger and panel elements. Its `context` goes to Floating UI's interaction hooks                                             |
+| `useFloatingDismiss` | `useDismiss`, and marks the Escape it handles so a `<dialog>` around the panel stays open                                                                 |
+| `FloatingTrigger`    | Makes its one child the trigger, merging the interaction props and the `ref`                                                                              |
+| `FloatingPanel`      | Places the panel, keeps it on screen, portals it, runs the enter and exit transition, draws the optional arrow, and can wrap it in `FloatingFocusManager` |
 
 Each atom picks its behavior from Floating UI hooks in its own `use<Name>` hook, combines them with `useInteractions`, and passes the result to the trigger and panel as `host`. Tooltip uses hover and focus. Popover uses click. DropdownMenu uses a `FloatingTree` with list navigation, typeahead, and safe-polygon hover. Select uses list navigation and typeahead.
 

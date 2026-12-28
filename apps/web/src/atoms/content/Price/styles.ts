@@ -9,3 +9,6 @@ const priceAlignment: Record<ContentAlignment, string> = {
 export function priceClasses(alignment: ContentAlignment): string {
   return priceAlignment[alignment];
 }
+
+export const priceMetaClasses = 'text-sm text-primary';
+export const priceValueClasses = 'text-4xl font-extrabold';

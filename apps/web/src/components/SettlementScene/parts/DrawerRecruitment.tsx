@@ -8,7 +8,6 @@ import {
   troopLabels,
 } from '@/pieces';
 
-import { drawerSectionClasses } from '../styles';
 import type { SettlementSceneProps } from '../types';
 
 export function DrawerRecruitment({ settlement }: SettlementSceneProps) {
@@ -26,7 +25,7 @@ export function DrawerRecruitment({ settlement }: SettlementSceneProps) {
     <Stack
       as='section'
       gap='sm'
-      className={drawerSectionClasses}
+      className='flex flex-col gap-2'
       aria-labelledby='drawer-recruitment'
     >
       <Text as='h2' variant='h5' id='drawer-recruitment'>

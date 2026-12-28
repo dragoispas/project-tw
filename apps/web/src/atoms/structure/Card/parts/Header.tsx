@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import type { ComponentProps } from 'react';
 
 import { Stack } from '@atoms/structure/Stack';
+import { cardSlotClasses } from '../styles';
 
 export const CardHeader = ({
   className,
@@ -12,7 +13,7 @@ export const CardHeader = ({
       as='header'
       direction='column'
       gap='none'
-      className={cn('px-6 py-4', className)}
+      className={cn(cardSlotClasses, className)}
       {...rest}
     />
   );

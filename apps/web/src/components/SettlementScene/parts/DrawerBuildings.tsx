@@ -7,7 +7,6 @@ import {
   completionText,
 } from '@/pieces';
 
-import { drawerSectionClasses } from '../styles';
 import type { SettlementSceneProps } from '../types';
 
 export function DrawerBuildings({ settlement }: SettlementSceneProps) {
@@ -16,7 +15,7 @@ export function DrawerBuildings({ settlement }: SettlementSceneProps) {
   if (!world) return null;
 
   return (
-    <Stack as='section' gap='md' className={drawerSectionClasses} aria-labelledby='drawer-buildings'>
+    <Stack as='section' gap='md' className='flex flex-col gap-2' aria-labelledby='drawer-buildings'>
       <Text as='h2' variant='h5' id='drawer-buildings'>
         Construction
       </Text>

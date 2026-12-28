@@ -6,7 +6,7 @@ A component is a feature built from atoms. A language select and a theme toggle 
 
 `apps/web/src/components/<Name>/`, imported through `@components/<Name>`.
 
-Use the atom folder split when the feature is large enough to need it: `Name.tsx`, `types.ts`, `styles.ts` when there is a class map, `parts/` for child pieces, and `index.ts` for the named exports. A feature that is one component can be `Name.tsx` plus `index.ts`.
+Use the atom folder split when the feature is large enough to need it: `Name.tsx`, `types.ts`, `styles.ts` when several parts share a class map, `parts/` for child pieces, and `index.ts` for the named exports. A feature that is one component can be `Name.tsx` plus `index.ts`. One-off layout stays on the element.
 
 Compound parts, when the feature has them, use `Object.assign` the same way atoms do. See [atoms.md](atoms.md).
 

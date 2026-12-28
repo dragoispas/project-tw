@@ -9,8 +9,7 @@ const sidebarInsetOverlayClasses =
   'relative isolate after:pointer-events-none after:absolute after:inset-0 after:z-[-1] after:content-[""]';
 const sidebarInsetShadowSubtleClasses =
   'after:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--shadow)_10%,transparent),inset_0_0_8px_color-mix(in_oklab,var(--shadow)_8%,transparent)]';
-const sidebarInsetShadowContentClasses =
-  'shadow-[inset_0_2px_6px_color-mix(in_oklab,var(--shadow)_16%,transparent),inset_0_-2px_6px_color-mix(in_oklab,var(--shadow)_12%,transparent),inset_0_0_18px_color-mix(in_oklab,var(--shadow)_14%,transparent)]';
+const sidebarInsetShadowContentClasses = 'shadow-inset-panel';
 
 export const sidebarHeaderClasses =
   `${sidebarInsetOverlayClasses} ${sidebarInsetShadowSubtleClasses} min-h-16 shrink-0 border-b border-sidebar-border p-2`;

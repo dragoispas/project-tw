@@ -19,6 +19,8 @@ import {
   selectChevronClasses,
   selectElementClasses,
   selectOptionIconClasses,
+  selectOptionLabelClasses,
+  selectPlaceholderClasses,
   selectPopupClasses,
   selectRootClasses,
   selectTriggerClasses,
@@ -143,10 +145,12 @@ const SelectRoot = ({
                       {selected.icon}
                     </Stack>
                   )}
-                  <span className='truncate'>{selected.label}</span>
+                  <span className={selectOptionLabelClasses}>
+                    {selected.label}
+                  </span>
                 </>
               ) : (
-                <span className='truncate text-muted-foreground'>
+                <span className={selectPlaceholderClasses}>
                   {placeholder || '\u00A0'}
                 </span>
               )}

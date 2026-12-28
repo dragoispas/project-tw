@@ -10,7 +10,6 @@ import {
   upkeepPerHour,
 } from '@/pieces';
 
-import { drawerSectionClasses } from '../styles';
 import type { SettlementSceneProps } from '../types';
 
 import { CommandForm } from './CommandForm';
@@ -37,7 +36,7 @@ export function DrawerUnits({ settlement }: SettlementSceneProps) {
   ).filter(([, count]) => count > 0);
 
   return (
-    <Stack as='section' gap='sm' className={drawerSectionClasses} aria-labelledby='drawer-units'>
+    <Stack as='section' gap='sm' className='flex flex-col gap-2' aria-labelledby='drawer-units'>
       <Text as='h2' variant='h5' id='drawer-units'>
         Units
       </Text>

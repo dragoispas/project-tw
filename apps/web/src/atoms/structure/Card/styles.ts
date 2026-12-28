@@ -39,4 +39,8 @@ export function cardClasses(variant: CardVariant): string {
   return fills[variant];
 }
 
+export const cardSlotClasses = 'px-6 py-4';
+export const cardMediaClasses =
+  'w-full overflow-hidden [&>img]:w-full [&>img]:h-full [&>img]:object-cover [&>video]:w-full';
+
 export { base as cardBaseClasses };

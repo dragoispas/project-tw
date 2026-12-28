@@ -1,10 +1,6 @@
 import { cn } from 'cn';
 
 import { Box } from '@atoms/structure/Box';
-import {
-  transitionCollapseClasses,
-  transitionCollapseContentClasses,
-} from './styles';
 import type { TransitionCollapseProps } from './types';
 
 export const TransitionCollapse = ({
@@ -20,7 +16,10 @@ export const TransitionCollapse = ({
   return (
     <Box
       {...rest}
-      className={cn(transitionCollapseClasses, className)}
+      className={cn(
+        'grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows] ease-in-out data-[state=collapsed]:grid-rows-[0fr] motion-reduce:transition-none',
+        className,
+      )}
       data-state={state}
       aria-hidden={collapsed}
       inert={collapsed}
@@ -29,7 +28,7 @@ export const TransitionCollapse = ({
         transitionDuration: `${duration}ms`,
       }}
     >
-      <Box className={transitionCollapseContentClasses}>{children}</Box>
+      <Box className='min-h-0 overflow-hidden'>{children}</Box>
     </Box>
   );
 };

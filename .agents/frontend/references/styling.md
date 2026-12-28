@@ -26,7 +26,7 @@ Use the utilities this file defines:
 | Pine surface     | `surface-pine`                           |
 | Photo scrim      | `bg-overlay text-overlay-foreground`     |
 
-Inset shadows mix `var(--shadow)`. Each surface sets `--shadow` darker than its own fill.
+Inset shadows mix `var(--shadow)`. Each surface sets `--shadow` darker than its own fill. The shared content inset is `shadow-inset-panel`.
 
 The page background tiles [`wood_fibre.png`](../../../apps/web/src/assets/textures/wood_fibre.png) at 8% opacity over the solid `paper` color. [`texture.css`](../../../apps/web/src/styles/texture.css) exposes the paintings as `bg-wood-fibre`, `bg-wood-planks`, and the other `bg-wood-*` variants. Both repeat over the element's own background color. To fade a painting without fading the content, put `texture` on the host with a `texture-wood-*` class, `texture-size-*`, and `texture-opacity-*`. `texture` creates the overlay. `texture-opacity-20` is 20%, and `texture-opacity-[0.2]` sets the opacity itself. `texture-size-*` sets the tile in rem (`texture-size-48` is the page size, and the default); `texture-size-[32rem]` sets a length. `texture-rotate-*` turns that overlay without turning the content. A number is degrees (`texture-rotate-90`); `texture-rotate-[-90deg]` sets an angle. The box uses `overflow-clip` so the turned layer stays inside it. TODO: see [texture-rotate.md](../issues/texture-rotate.md) for the rotation cleanup and findings. The simple iron frame is `frame-simple` plus a width class such as `frame-w-4` and the sides to draw: `frame-top`, `frame-right`, `frame-bottom`, `frame-left`, or `frame-all`. Side classes combine. The number on `frame-w-*` is the metal thickness in pixels, and `frame-w-[5px]` sets an exact length. The sidebar uses `frame-right` at 4px. The map panel and standard dialogs use `frame-all` at 4px. Popovers, fields, buttons, and ordinary cards stay flat.
 
@@ -48,4 +48,12 @@ The spinner uses `IconLoader2`. [`styles.scss`](../../../apps/web/src/atoms/cont
 
 ## Files
 
-Class maps stay in `styles.ts` and are applied with `cn`. A stylesheet is `styles.scss`, imported from `styles.ts`, and only when the rule cannot be a class: keyframes, `nth-child` delays, or a browser default such as the TextField autofill wash. See [textfield-autofill.md](../issues/textfield-autofill.md).
+Use one style home per component. Do not mix extracted class constants with leftover inline Tailwind on that component's own nodes.
+
+Keep `styles.ts` when the file is a variant map (`size`, `variant`, `color`, or another prop that picks a complete class list) or a shared map used by several parts of a compound component, or by another atom. Button, Card, Dialog, DropdownMenu, FieldChrome, Sidebar, and `lib/floating` are that kind of map. Apply those classes with `cn`, and merge the caller's `className` last.
+
+Put one-off layout on the element. A feature or shell component whose class strings are used once keeps those utilities in the JSX. ListItem, Timeline, Popover, Tooltip, ColorFade, TransitionCollapse, AuthPanel, AppSidebar, and SettlementScene do that.
+
+A `className` passed into another component is the public override API. It is not a second style home for the caller.
+
+A stylesheet is `styles.scss`, imported from `styles.ts`, and only when the rule cannot be a class: keyframes, `nth-child` delays, or a browser default such as the TextField autofill wash. See [textfield-autofill.md](../issues/textfield-autofill.md).

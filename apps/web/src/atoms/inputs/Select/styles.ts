@@ -33,3 +33,6 @@ export const selectOptionClasses =
   'flex w-full cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground aria-selected:font-medium disabled:cursor-not-allowed disabled:opacity-50';
 export const selectOptionIconClasses = 'size-4 shrink-0 [&_svg]:size-full';
 export const selectOptionCheckClasses = 'ms-auto size-4 shrink-0';
+export const selectOptionLabelClasses = 'truncate';
+export const selectPlaceholderClasses = 'truncate text-muted-foreground';
+export const selectOptionCheckHiddenClasses = 'invisible';

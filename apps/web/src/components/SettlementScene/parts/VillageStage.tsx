@@ -20,7 +20,6 @@ import settlementImage from "@/assets/settlement/settlement_alt.jpeg";
 import { useGame } from "@/game";
 import { troopLabels } from "@/pieces";
 
-import { villageImageClasses } from "../styles";
 import type { VillageStageProps } from "../types";
 
 import { FoodResourceDetails } from "./FoodResourceDetails";
@@ -74,7 +73,7 @@ export function VillageStage({
         alt={`${settlement.name} village`}
         layout="cover"
         loading="eager"
-        className={villageImageClasses}
+        className="pointer-events-none object-center"
       />
 
       <Box className="absolute top-0 left-0 right-0 z-10 flex justify-center">

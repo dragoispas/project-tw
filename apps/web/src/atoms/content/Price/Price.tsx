@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 
 import { Stack } from '@atoms/structure/Stack';
-import { priceClasses } from './styles';
+import { priceClasses, priceMetaClasses, priceValueClasses } from './styles';
 import type { PriceProps } from './types';
 
 export const Price = ({
@@ -19,8 +19,8 @@ export const Price = ({
     className={cn(priceClasses(alignment), className)}
     {...rest}
   >
-    {description && <span className='text-sm text-primary'>{description}</span>}
-    {price && <span className='text-4xl font-extrabold'>{price}</span>}
-    {period && <span className='text-sm text-primary'>{period}</span>}
+    {description && <span className={priceMetaClasses}>{description}</span>}
+    {price && <span className={priceValueClasses}>{price}</span>}
+    {period && <span className={priceMetaClasses}>{period}</span>}
   </Stack>
 );

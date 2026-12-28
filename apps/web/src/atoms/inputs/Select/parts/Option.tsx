@@ -6,8 +6,10 @@ import type { MouseEvent } from 'react';
 import { Stack } from '@atoms/structure/Stack';
 import {
   selectOptionCheckClasses,
+  selectOptionCheckHiddenClasses,
   selectOptionClasses,
   selectOptionIconClasses,
+  selectOptionLabelClasses,
 } from '@atoms/inputs/Select/styles';
 import type { SelectOptionProps } from '@atoms/inputs/Select/types';
 import { useSelectContext } from './context';
@@ -60,9 +62,12 @@ export const SelectOption = ({
           {icon}
         </Stack>
       )}
-      <span className='truncate'>{children}</span>
+      <span className={selectOptionLabelClasses}>{children}</span>
       <IconCheck
-        className={cn(selectOptionCheckClasses, !selected && 'invisible')}
+        className={cn(
+          selectOptionCheckClasses,
+          !selected && selectOptionCheckHiddenClasses,
+        )}
         aria-hidden='true'
       />
     </button>

@@ -12,7 +12,6 @@ import {
 import { useGame } from "@/game";
 import { villagerJobs } from "@/pieces";
 
-import { drawerSectionClasses, drawerVillagerRowClasses } from "../styles";
 import type { SettlementSceneProps } from "../types";
 
 const villagerJobIcons: Record<(typeof villagerJobs)[number][0], Icon> = {
@@ -31,7 +30,7 @@ export function DrawerVillagers({ settlement }: SettlementSceneProps) {
     <Stack
       as="section"
       gap="xs"
-      className={drawerSectionClasses}
+      className="flex flex-col gap-2"
       aria-labelledby="drawer-villagers"
     >
       <Text as="h2" variant="h5" id="drawer-villagers">
@@ -52,7 +51,7 @@ export function DrawerVillagers({ settlement }: SettlementSceneProps) {
             align="center"
             gap="xs"
             justify="between"
-            className={drawerVillagerRowClasses}
+            className="w-full py-2 px-2 shadow-inset-panel"
           >
             <Stack direction="row" align="center" gap="xs">
               <JobIcon size={16} aria-hidden="true" />
