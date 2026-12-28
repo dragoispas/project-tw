@@ -12,7 +12,7 @@ import {
 } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "cn";
-import { Separator } from "../layout/separator";
+import { Separator } from "@components/ui/layout/separator";
 
 const Label = (props: React.ComponentProps<"label">) => {
   const { className, ...rest } = props;

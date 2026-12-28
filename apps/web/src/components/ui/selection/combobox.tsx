@@ -4,13 +4,13 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import React from "react";
 import { cn } from "cn";
-import { Button } from "../buttons/button";
+import { Button } from "@components/ui/buttons/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "../inputs/inputGroup";
+} from "@components/ui/inputs/inputGroup";
 
 export const Combobox = ComboboxPrimitive.Root;
 

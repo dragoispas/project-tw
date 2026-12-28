@@ -5,7 +5,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "cn";
-import { Separator } from "../layout/separator";
+import { Separator } from "@components/ui/layout/separator";
 
 export const buttonGroupVariants = tv({
   base: "has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",

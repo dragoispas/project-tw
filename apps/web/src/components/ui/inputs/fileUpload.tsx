@@ -9,7 +9,7 @@ import { FileIcon, UploadIcon, XIcon } from "lucide-react";
 import type React from "react";
 import { createContext, useContext, useEffect, useId, useState } from "react";
 import { cn } from "cn";
-import { Button } from "../buttons/button";
+import { Button } from "@components/ui/buttons/button";
 
 export const useFileUploadContext = useArkFileUploadContext;
 /** Reads the nearest `FileUpload`'s state, as `useFileUploadContext` does. */

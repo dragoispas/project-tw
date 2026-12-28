@@ -59,7 +59,13 @@ Run the migration only after its SQL file contains the intended statements. The 
 
 ## Development
 
-Use three terminals from the repository root:
+From the repository root, start the web app, API, and worker together:
+
+```bash
+npm run dev
+```
+
+Each line of output is prefixed with `web`, `server`, or `worker`. Ctrl+C stops all three. To run one process on its own:
 
 ```bash
 npm run dev:web
@@ -73,7 +79,7 @@ npm run dev:worker
 
 The Vite dev server proxies `/health` and `/worlds` to the API. Restart the web app after changing `apps/web/.env`, and restart the server after changing `apps/server/.env`.
 
-Sign in through the page. The server verifies the Clerk token and creates a row in `users` the first time that account requests its settlements. A settlement appears only when its `owner_user_id` matches that user.
+Sign in at `/sign-in`, or create an account at `/sign-up`. The server verifies the Clerk token and creates a row in `users` the first time that account requests its settlements. A settlement appears only when its `owner_user_id` matches that user.
 
 ## Useful commands
 
@@ -91,7 +97,7 @@ npx node-pg-migrate create migration-name --migration-file-language sql
 
 ## Current behavior
 
-- Email sign-in is handled by Clerk.
+- Email sign-in is handled by Clerk at `/sign-in` and `/sign-up`. Game pages require a signed-in player.
 - `GET /health` is public.
 - `GET /worlds` requires a signed-in user and returns every world.
 - `GET /worlds/:worldId/settlements` returns only settlements owned by the signed-in user.

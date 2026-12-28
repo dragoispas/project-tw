@@ -15,13 +15,13 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { cn } from "cn";
-import { Button } from "../buttons/button";
+import { Button } from "@components/ui/buttons/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "../inputs/inputGroup";
+} from "@components/ui/inputs/inputGroup";
 
 // Built on Ark's date picker, its calendar parts included: this base's
 // Calendar has another API, so the date picker brings its own and installs

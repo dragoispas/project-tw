@@ -54,6 +54,24 @@ export function upgradeCosts(buildings: Buildings) {
   return costs
 }
 
+export function foodPerHourBreakdown(
+  foodVillagers: number,
+  foodRate: number,
+  farmLevel: number,
+  totalVillagers: number,
+  upkeepPerVillager: number,
+  garrison: Partial<Record<TroopKind, number>>,
+  housedUpkeep: number,
+  productionSpeed: number,
+) {
+  return {
+    farmProduction: hourlyOutput(foodVillagers, foodRate, outputMultiplier('farm', farmLevel)),
+    villagerUpkeep: totalVillagers * upkeepPerVillager,
+    garrisonUpkeep: troopFoodUpkeep(garrison) * productionSpeed,
+    housedUpkeep: housedUpkeep * productionSpeed,
+  }
+}
+
 export function foodPerHour(
   foodVillagers: number,
   foodRate: number,
@@ -64,8 +82,16 @@ export function foodPerHour(
   housedUpkeep: number,
   productionSpeed: number,
 ) {
-  return foodVillagers * foodRate * outputMultiplier('farm', farmLevel) / 100
-    - totalVillagers * upkeepPerVillager
-    - troopFoodUpkeep(garrison) * productionSpeed
-    - housedUpkeep * productionSpeed
+  const breakdown = foodPerHourBreakdown(
+    foodVillagers,
+    foodRate,
+    farmLevel,
+    totalVillagers,
+    upkeepPerVillager,
+    garrison,
+    housedUpkeep,
+    productionSpeed,
+  )
+
+  return breakdown.farmProduction - breakdown.villagerUpkeep - breakdown.garrisonUpkeep - breakdown.housedUpkeep
 }

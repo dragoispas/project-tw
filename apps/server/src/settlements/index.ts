@@ -3,7 +3,7 @@ import { outputMultiplier } from '../buildings/helpers.js'
 import { db, withTransaction } from '../db.js'
 import { placeSettlements } from '../map/index.js'
 import { advanceWorld, parseWorldConfig } from '../worlds/index.js'
-import { benefits, foodPerHour, garrisonCounts, hourlyOutput, troopOffers, upgradeCosts } from './helpers.js'
+import { benefits, foodPerHourBreakdown, garrisonCounts, hourlyOutput, troopOffers, upgradeCosts } from './helpers.js'
 import {
   findOwnedSettlement,
   insertSettlement,
@@ -48,6 +48,17 @@ export async function listSettlements(worldId: string, userId: string) {
   // foodPerHour is the current rate for the page. It is not stored, because it changes when villagers move.
   return result.rows.map((settlement) => {
     const { housed_upkeep, ...rest } = settlement
+    const foodBreakdown = foodPerHourBreakdown(
+      settlement.villagers.food,
+      production.food,
+      settlement.buildings.farm,
+      settlement.villagers.total,
+      foodUpkeep,
+      settlement.garrison,
+      housed_upkeep,
+      config.productionSpeed,
+    )
+
     return {
       ...rest,
       constructionSpeed: config.constructionSpeed,
@@ -62,16 +73,8 @@ export async function listSettlements(worldId: string, userId: string) {
         stone: hourlyOutput(settlement.villagers.stone, production.stone, outputMultiplier('quarry', settlement.buildings.quarry)),
         iron: hourlyOutput(settlement.villagers.iron, production.iron, outputMultiplier('ironMine', settlement.buildings.ironMine)),
       },
-      foodPerHour: foodPerHour(
-        settlement.villagers.food,
-        production.food,
-        settlement.buildings.farm,
-        settlement.villagers.total,
-        foodUpkeep,
-        settlement.garrison,
-        housed_upkeep,
-        config.productionSpeed,
-      ),
+      foodPerHour: foodBreakdown.farmProduction - foodBreakdown.villagerUpkeep - foodBreakdown.garrisonUpkeep - foodBreakdown.housedUpkeep,
+      foodPerHourBreakdown: foodBreakdown,
     }
   })
 }

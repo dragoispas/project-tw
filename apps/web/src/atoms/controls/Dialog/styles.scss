@@ -1,0 +1,15 @@
+/* Stack depth. `useDialog` writes `data-depth` on every dialog, 0 at the front and 1 on
+   every dialog behind it. The child combinator keeps a dialog rendered inside another
+   dialog's body out of its parent's rule. */
+dialog[data-depth='1'] > [data-dialog-content] {
+  transform: translateY(-1.25rem) scale(0.96);
+}
+
+/* Scroll lock while any dialog is open. `gutter` keeps the scrollbar's space, so the page does not shift. */
+html[data-dialog-open] {
+  overflow: hidden;
+}
+
+html[data-dialog-open='gutter'] {
+  scrollbar-gutter: stable;
+}

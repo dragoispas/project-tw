@@ -1,0 +1,107 @@
+/*
+  Tiled wood. The paintings are mostly transparent, so the element's own
+  background color shows through the grain. Pair one with a surface:
+  bg-paper bg-wood-planks, or bg-pine bg-wood-fibre.
+
+  texture-size-* sets the tile. A number is rem, and texture-size-[32rem]
+  sets a length. texture-size-48 matches the page, and it is the default.
+
+  texture on the host fades a painting without fading the content:
+  texture texture-wood-planks texture-size-24 texture-opacity-20.
+  texture-wood-* picks the painting. texture-opacity-* is a percent, and
+  texture-opacity-[0.2] sets the opacity itself. The default is fully
+  opaque, so the PNG's own alpha still shows.
+
+  texture-rotate-* turns that overlay. A number is degrees, and
+  texture-rotate-[-90deg] sets an angle. The overlay grows so the turn
+  still covers the box. overflow-clip on the host keeps the spare from
+  spilling.
+*/
+@source inline("bg-wood-fibre bg-wood-fibre-alt bg-wood-planks bg-wood-planks-alt bg-wood-planks-straight texture texture-wood-fibre texture-wood-fibre-alt texture-wood-planks texture-wood-planks-alt texture-wood-planks-straight");
+
+@utility bg-wood-fibre {
+  background-image: url("../assets/textures/wood_fibre.png");
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility bg-wood-fibre-alt {
+  background-image: url("../assets/textures/wood_fibre_alt.png");
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility bg-wood-planks {
+  background-image: url("../assets/textures/wood_planks.png");
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility bg-wood-planks-alt {
+  background-image: url("../assets/textures/wood_planks_alt.png");
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility bg-wood-planks-straight {
+  background-image: url("../assets/textures/wood_planks_straight.png");
+  background-repeat: repeat;
+  background-size: var(--texture-size, 48rem);
+}
+
+@utility texture {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--texture-opacity, 1);
+    background-image: var(--texture-image, none);
+    background-repeat: repeat;
+    background-size: var(--texture-size, 48rem);
+  }
+}
+
+@utility texture-wood-fibre {
+  --texture-image: url("../assets/textures/wood_fibre.png");
+}
+
+@utility texture-wood-fibre-alt {
+  --texture-image: url("../assets/textures/wood_fibre_alt.png");
+}
+
+@utility texture-wood-planks {
+  --texture-image: url("../assets/textures/wood_planks.png");
+}
+
+@utility texture-wood-planks-alt {
+  --texture-image: url("../assets/textures/wood_planks_alt.png");
+}
+
+@utility texture-wood-planks-straight {
+  --texture-image: url("../assets/textures/wood_planks_straight.png");
+}
+
+@utility texture-size-* {
+  --texture-size: --value([length]);
+  --texture-size: calc(--value(integer) * 1rem);
+}
+
+@utility texture-opacity-* {
+  --texture-opacity: --value([percentage], [number]);
+  --texture-opacity: calc(--value(integer) * 1%);
+}
+
+@utility texture-rotate-* {
+  &::before {
+    /* Outruns the box on every side, so a quarter turn still covers it.
+       The inset wins against inset-0 on the same layer. */
+    inset: -100vmax !important;
+    rotate: --value([angle]);
+    rotate: calc(--value(integer) * 1deg);
+  }
+}

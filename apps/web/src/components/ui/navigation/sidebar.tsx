@@ -17,14 +17,14 @@ import {
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "cn";
 
-import { Skeleton } from "../feedback/skeleton";
+import { Skeleton } from "@components/ui/feedback/skeleton";
 
-import { Button } from "../buttons/button";
-import { Input } from "../inputs/input";
-import { Separator } from "../layout/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../overlays/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../overlays/tooltip";
-import { useIsMobile } from "../../../hooks/useIsMobile";
+import { Button } from "@components/ui/buttons/button";
+import { Input } from "@components/ui/inputs/input";
+import { Separator } from "@components/ui/layout/separator";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@components/ui/overlays/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/overlays/tooltip";
+import { useIsMobile } from "@hooks/useIsMobile";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

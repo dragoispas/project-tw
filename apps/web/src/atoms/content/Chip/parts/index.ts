@@ -1,0 +1,1 @@
+export { ChipAddon } from './Addon';

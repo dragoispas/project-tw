@@ -1,0 +1,53 @@
+/* Native controls (autofill, date pickers, `fieldtext`) follow the paper
+   surface instead of the OS form defaults. */
+.textfield {
+  color-scheme: light;
+
+  /* TODO: Fix selection color, currently it doesn't seem to apply and it's impossible which text you have selected */
+
+  /* Chromium paints an opaque autofill wash that author `background-color` cannot
+     override (user-agent !important). Transitions beat that origin, so the wash is
+     delayed, then accent/15 is overlaid via inset shadow so it still composes with
+     ring / drop shadows. `-webkit-text-fill-color` covers glyphs; `::selection` and
+     `color-scheme` cover the paths that would otherwise fall back to black `fieldtext`.
+     A theme-switch suppress must leave this background-color delay in place. */
+  &:is(:autofill, :-webkit-autofill),
+  &:is(:autofill, :-webkit-autofill):is(:hover, :focus, :active) {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    transition:
+      color 200ms ease-in,
+      background-color 5000s ease-in,
+      border-color 200ms ease-in,
+      box-shadow 200ms ease-in;
+    --tw-inset-shadow-color: color-mix(
+      in oklab,
+      var(--accent) 15%,
+      transparent
+    );
+    --tw-inset-shadow: inset 0 0 0 100vmax var(--tw-inset-shadow-color);
+    box-shadow:
+      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
+      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  &:is(:autofill, :-webkit-autofill)::selection {
+    -webkit-text-fill-color: var(--foreground);
+    color: var(--foreground);
+  }
+
+  &[aria-invalid='true']:is(:autofill, :-webkit-autofill),
+  &[aria-invalid='true']:is(:autofill, :-webkit-autofill):is(
+      :hover,
+      :focus,
+      :active
+    ) {
+    -webkit-text-fill-color: var(--destructive);
+    caret-color: var(--destructive);
+  }
+
+  &[aria-invalid='true']:is(:autofill, :-webkit-autofill)::selection {
+    -webkit-text-fill-color: var(--destructive);
+    color: var(--destructive);
+  }
+}

@@ -11,7 +11,7 @@ import { Portal } from "@ark-ui/react/portal";
 import { CheckIcon, PipetteIcon } from "lucide-react";
 import type React from "react";
 import { cn } from "cn";
-import { Button, type ButtonProps } from "../buttons/button";
+import { Button, type ButtonProps } from "@components/ui/buttons/button";
 
 export const parseColor = parseColorArk;
 export const useColorPicker = useArkColorPicker;

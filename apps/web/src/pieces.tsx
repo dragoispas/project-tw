@@ -1,9 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { BuildingBenefit, ConstructionProject, MapSettlement, Settlement, TroopKind, TroopOffer, Unit } from '@game/contracts'
-import { Button } from './components/ui/buttons/button.js'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/selection/select.js'
-import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from './components/ui/inputs/field.js'
-import { Input } from './components/ui/inputs/input.js'
+import { Button } from '@components/ui/buttons/button.js'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@components/ui/selection/select.js'
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@components/ui/inputs/field.js'
+import { Input } from '@components/ui/inputs/input.js'
 
 export const buildingLevels = [
   ['headquarters', 'Headquarters'],

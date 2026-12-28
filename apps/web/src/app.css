@@ -1,11 +1,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/texture.css";
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-ext-400.css";
+@import "@fontsource/source-serif-4/latin-600.css";
+@import "@fontsource/source-serif-4/latin-ext-600.css";
+@import "@fontsource/libre-baskerville/latin-400.css";
+@import "@fontsource/libre-baskerville/latin-ext-400.css";
+@import "@fontsource/libre-baskerville/latin-700.css";
+@import "@fontsource/libre-baskerville/latin-ext-700.css";
 
-/* Light theme only. `dark:` utilities apply when an ancestor has class "dark". */
-@custom-variant dark (&:is(.dark *));
+@theme {
+  --font-sans:
+    "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-heading:
+    "Libre Baskerville", "Source Serif 4", "Iowan Old Style",
+    "Palatino Linotype", Palatino, serif;
+}
 
 @theme inline {
-  --font-heading: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -39,6 +52,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
+  --color-overlay-foreground: var(--overlay-foreground);
+  --color-paper: var(--paper);
+  --color-paper-foreground: var(--paper-foreground);
+  --color-pine: var(--pine);
+  --color-pine-foreground: var(--pine-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -47,40 +66,165 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: var(--color-red-700);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Old paper. Page, drawer, HUD, dialogs, popovers, and the auth form. */
+  --paper: #eaddca;
+  --paper-foreground: #382315;
+  /* Dark pine wood. Sidebar and its flyout. */
+  --pine: #2d2019;
+  --pine-foreground: #eee7d9;
+  --background: var(--paper);
+  --foreground: var(--paper-foreground);
+  --card: var(--paper);
+  --card-foreground: var(--paper-foreground);
+  --popover: var(--paper);
+  --popover-foreground: var(--paper-foreground);
+  --primary: #5b3922;
+  --primary-foreground: #f9f5ea;
+  --secondary: #e0d0b6;
+  --secondary-foreground: var(--paper-foreground);
+  --muted: #e0d0b6;
+  --muted-foreground: #665448;
+  --accent: #dccbb0;
+  --accent-foreground: var(--paper-foreground);
+  --destructive: #8c352d;
+  --destructive-foreground: #732c26;
+  --info: #4f5f71;
+  --info-foreground: #3f4c5b;
+  --success: #2f5d3a;
+  --success-foreground: #244a2e;
+  --warning: #8b5f00;
+  --warning-foreground: #6f4c00;
+  --border: #727c86;
+  --input: #727c86;
+  --ring: #4d5964;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: var(--pine);
+  --sidebar-foreground: var(--pine-foreground);
+  --sidebar-primary: #cca98e;
+  --sidebar-primary-foreground: var(--pine);
+  --sidebar-accent: #3d2c22;
+  --sidebar-accent-foreground: var(--pine-foreground);
+  --sidebar-border: #8f847a;
+  --sidebar-ring: #c4b6a6;
+  /* Photo scrim. Stays dark on the login image. */
+  --overlay: #382315;
+  --overlay-foreground: #f9f5ea;
+  /* Recessed inset shadows. Darker than the surface they sit on. */
+  --shadow: #382315;
+  /* Metal thickness for the simple frame. A width class overrides this per element. */
+  --frame-simple-size: 4px;
+}
+
+/* Paper remaps the role tokens so nested controls keep dark ink. */
+@utility surface-paper {
+  color-scheme: light;
+  --background: var(--paper);
+  --foreground: var(--paper-foreground);
+  --card: var(--paper);
+  --card-foreground: var(--paper-foreground);
+  --popover: var(--paper);
+  --popover-foreground: var(--paper-foreground);
+  --primary: #5b3922;
+  --primary-foreground: #f9f5ea;
+  --secondary: #e0d0b6;
+  --secondary-foreground: var(--paper-foreground);
+  --muted: #e0d0b6;
+  --muted-foreground: #665448;
+  --accent: #dccbb0;
+  --accent-foreground: var(--paper-foreground);
+  --destructive: #8c352d;
+  --destructive-foreground: #732c26;
+  --border: #727c86;
+  --input: #727c86;
+  --ring: #4d5964;
+  --shadow: #382315;
+  background-color: var(--paper);
+  color: var(--paper-foreground);
+}
+
+/* Pine remaps the role tokens so nested controls keep light ink. */
+@utility surface-pine {
+  color-scheme: dark;
+  --background: var(--pine);
+  --foreground: var(--pine-foreground);
+  --card: var(--pine);
+  --card-foreground: var(--pine-foreground);
+  --popover: var(--pine);
+  --popover-foreground: var(--pine-foreground);
+  --primary: #cca98e;
+  --primary-foreground: var(--pine);
+  --secondary: #3d2c22;
+  --secondary-foreground: var(--pine-foreground);
+  --muted: #3d2c22;
+  --muted-foreground: #c4b6a6;
+  --accent: #3d2c22;
+  --accent-foreground: var(--pine-foreground);
+  --destructive: #e6867a;
+  --destructive-foreground: #f0a89e;
+  --border: #8f847a;
+  --input: #8f847a;
+  --ring: #c4b6a6;
+  --sidebar: var(--pine);
+  --sidebar-foreground: var(--pine-foreground);
+  --sidebar-primary: #cca98e;
+  --sidebar-primary-foreground: var(--pine);
+  --sidebar-accent: #3d2c22;
+  --sidebar-accent-foreground: var(--pine-foreground);
+  --sidebar-border: #8f847a;
+  --sidebar-ring: #c4b6a6;
+  --shadow: #140e0b;
+  background-color: var(--pine);
+  color: var(--pine-foreground);
+}
+
+/* Shared content inset. Sidebar content and settlement villager rows use it. */
+@utility shadow-inset-panel {
+  box-shadow:
+    inset 0 2px 6px color-mix(in oklab, var(--shadow) 16%, transparent),
+    inset 0 -2px 6px color-mix(in oklab, var(--shadow) 12%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--shadow) 14%, transparent);
+}
+
+/*
+  Simple sheet is 512px and the slice is the rail, so the width is the metal.
+  frame-simple paints the sheet. frame-w-* sets the thickness.
+  Side classes turn edges on and combine: frame-simple frame-w-4 frame-top frame-right.
+  frame-all is every edge. border-image-width of 1 follows each side's border width.
+*/
+@source inline("frame-top frame-right frame-bottom frame-left frame-all");
+@utility frame-w-* {
+  --frame-simple-size: --value([length]);
+  --frame-simple-size: calc(--value(integer) * 1px);
+}
+
+@utility frame-simple {
+  border-style: solid;
+  border-color: #3a3e44;
+  border-image-source: url("./assets/frames/iron_frame_simple.png");
+  border-image-slice: 43;
+  border-image-width: 1;
+  border-image-repeat: stretch;
+  overflow-clip-margin: border-box;
+}
+
+@utility frame-top {
+  border-top-width: var(--frame-simple-size);
+}
+
+@utility frame-right {
+  border-right-width: var(--frame-simple-size);
+}
+
+@utility frame-bottom {
+  border-bottom-width: var(--frame-simple-size);
+}
+
+@utility frame-left {
+  border-left-width: var(--frame-simple-size);
+}
+
+@utility frame-all {
+  border-width: var(--frame-simple-size);
 }
 
 @layer base {
@@ -88,33 +232,50 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply surface-paper;
+    font-variant-numeric: lining-nums tabular-nums;
+    /* Scale fallbacks and the heading face to Source Serif's x-height. */
+    font-size-adjust: from-font;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    @apply bg-wood-fibre;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }
 
 .map-panel {
   max-width: 40rem;
+  padding: 0.75rem;
+  background: var(--paper);
 }
 
 .map {
   display: block;
   max-inline-size: 100%;
   block-size: auto;
-  border: 1px solid #c8c2b4;
-  border-radius: 0.5rem;
-  background-color: #f6f3ec;
+  background-color: var(--paper);
 }
 
 .map-hex {
   fill: transparent;
-  stroke: #c8c2b4;
+  stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .map-hex.is-yours,
 .map-hex.is-player {
-  fill: #2f5d3a;
-  stroke: #243024;
+  fill: var(--success);
+  stroke: var(--foreground);
   cursor: pointer;
 }
 
@@ -133,7 +294,7 @@
 }
 
 .map-hex-label {
-  fill: #243024;
+  fill: var(--foreground);
   font-size: 11px;
   text-anchor: middle;
   dominant-baseline: central;
@@ -141,7 +302,7 @@
 }
 
 .map-hex-label.is-yours {
-  fill: #f6f3ec;
+  fill: var(--primary-foreground);
 }
 
 .map-legend {
@@ -160,58 +321,23 @@
 .map-swatch {
   inline-size: 0.8rem;
   block-size: 0.8rem;
-  border: 2px solid #243024;
+  border: 2px solid var(--foreground);
   border-radius: 50%;
 }
 
 .map-swatch.is-yours,
 .map-swatch.is-player {
-  background: #2f5d3a;
+  background: var(--success);
 }
 
 .map-swatch.is-player {
   opacity: 0.45;
 }
 
-.site-header,
-.game-nav ul,
-.site-header nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-header,
-.game-nav,
-footer {
-  padding-inline: 1.25rem;
-}
-
-.site-header {
-  margin-block-end: 0.75rem;
-}
-
-.game-nav {
-  margin-block-end: 1.5rem;
-}
-
-.site-header a,
-.game-nav a {
-  color: inherit;
-}
-
-.site-header a[aria-current="page"],
-.game-nav a[aria-current="page"] {
-  font-weight: 700;
-  border-block-end: 2px solid currentColor;
-}
-
 .logout {
-  transition: box-shadow 150ms ease-out, scale 150ms ease-out;
+  transition:
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .logout:hover {
@@ -242,7 +368,7 @@ footer {
   gap: 0.25rem;
 }
 
-.unit-form input:not([type='radio']),
+.unit-form input:not([type="radio"]),
 .unit-form select {
   font: inherit;
   font-size: max(1rem, 1em);
@@ -277,9 +403,9 @@ footer {
   gap: 0.35rem;
   margin-block: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #c8c2b4;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .unit-card > :is(h3, p) {
@@ -305,18 +431,18 @@ footer {
 .unit-select-menu {
   width: max-content;
   min-width: var(--anchor-width);
-  background: #fff;
+  background: var(--card);
 }
 
 .notice {
   margin-block: 0.75rem;
   padding: 0.6rem 0.75rem;
   border-radius: 0.35rem;
-  background: #e7f0e4;
+  background: color-mix(in oklch, var(--success) 18%, var(--background));
 }
 
 .notice-error {
-  background: #f8e6e0;
+  background: color-mix(in oklch, var(--destructive) 16%, var(--background));
 }
 
 .settlement-extra {
@@ -327,7 +453,7 @@ footer {
   font-weight: 600;
 }
 
-main {
+/* main {
   padding-block: 0 2rem;
   padding-inline: 1.25rem;
 }
@@ -360,7 +486,7 @@ main :where(p) {
 main :where(ul, ol):not(.map-legend) {
   margin-block: 0.5rem;
   padding-inline-start: 1.25rem;
-}
+} */
 
 .building-row {
   display: flex;
@@ -405,10 +531,16 @@ main :where(ul, ol):not(.map-legend) {
   cursor: help;
 }
 
-main :where(button):not([data-slot="button"], [data-slot="tooltip-trigger"], [data-slot="select-trigger"]) {
+main
+  :where(button):not(
+    [data-slot="button"],
+    [data-slot="tooltip-trigger"],
+    [data-slot="select-trigger"],
+    .cl-button
+  ) {
   font: inherit;
   padding: 0.35rem 0.7rem;
-  border: 1px solid #c8c2b4;
+  border: 1px solid var(--border);
   border-radius: 0.35rem;
-  background: #fff;
+  background: var(--card);
 }

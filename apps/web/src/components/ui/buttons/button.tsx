@@ -1,7 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { isValidElement } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
-import { Spinner } from "../feedback/spinner";
+import { Spinner } from "@components/ui/feedback/spinner";
 import { cn } from "cn";
 
 export const buttonVariants = tv({

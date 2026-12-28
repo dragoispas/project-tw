@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { cn } from "cn";
-import { Button } from "../buttons/button";
+import { Button } from "@components/ui/buttons/button";
 
 type MiniCalendarDirection = "next" | "prev";
 
