@@ -1,5 +1,3 @@
-import { cn } from 'cn';
-
 // `--sidebar-label-opacity` fades row labels on the rail. The flyout is portaled out of the
 // sidebar, so it sets the token back to 1 itself and its rows keep their labels.
 export const sidebarClasses =
@@ -29,7 +27,7 @@ export const sidebarContentClasses =
 export const sidebarRowClasses =
   'w-full justify-start gap-3 overflow-hidden px-3.5 text-left font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring focus-visible:ring-offset-0 aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-primary';
 
-export const sidebarSectionClasses = 'group/section flex flex-col';
+export const sidebarSectionClasses = 'group/section';
 // A section holding the current page reads as current. The `has` selector covers an open inline
 // panel. `data-active` covers the rail, where the panel's items are not mounted.
 export const sidebarSectionTriggerClasses =
@@ -50,18 +48,8 @@ export const sidebarItemSuffixClasses =
 export const sidebarChevronClasses =
   'size-4 opacity-(--sidebar-label-opacity) transition-[rotate,opacity] duration-200 group-data-[open]/section:rotate-180 motion-reduce:transition-none';
 
-// The inline panel eases open and shut on a grid track. `min-h-0` lets the track reach 0fr.
-export const sidebarCollapseInnerClasses = 'min-h-0 overflow-hidden';
-
-export function sidebarCollapseClasses(open: boolean): string {
-  return cn(
-    'grid transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none',
-    open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-  );
-}
-
 export const sidebarPanelClasses =
-  'mt-1 ml-6 flex flex-col gap-0.5 border-l border-sidebar-border pl-2';
+  'mt-1 ml-6 gap-0.5 border-l border-sidebar-border pl-2';
 
 // Added to the shared floating surface. A tall list scrolls inside the viewport, and its rows must
 // not shrink, or they get squashed instead of scrolling.

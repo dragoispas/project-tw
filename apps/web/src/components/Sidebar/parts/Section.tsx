@@ -2,15 +2,13 @@ import { IconChevronDown } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Children, useId, useMemo, useState } from 'react';
 
-import { DropdownMenu, Tooltip } from '@atoms';
+import { DropdownMenu, Stack, Tooltip, TransitionCollapse } from '@atoms';
 import {
   sidebarFlyoutDefaults,
   sidebarRailInset,
 } from '@components/Sidebar/defaults';
 import {
   sidebarChevronClasses,
-  sidebarCollapseClasses,
-  sidebarCollapseInnerClasses,
   sidebarFlyoutClasses,
   sidebarPanelClasses,
   sidebarSectionClasses,
@@ -79,7 +77,7 @@ export const SidebarSection = ({
   );
 
   return (
-    <div
+    <Stack
       className={cn(sidebarSectionClasses, className)}
       data-open={hasPanel && open ? '' : undefined}
       {...rest}
@@ -95,15 +93,13 @@ export const SidebarSection = ({
         </Tooltip>
       )}
       {hasPanel && !collapsed && (
-        <div className={sidebarCollapseClasses(open)} inert={!open}>
-          <div className={sidebarCollapseInnerClasses}>
-            <div id={panelId} className={cn(sidebarPanelClasses, panelClass)}>
-              <SidebarSectionContext.Provider value={section}>
-                {children}
-              </SidebarSectionContext.Provider>
-            </div>
-          </div>
-        </div>
+        <TransitionCollapse collapsed={!open} duration={200}>
+          <Stack id={panelId} className={cn(sidebarPanelClasses, panelClass)}>
+            <SidebarSectionContext.Provider value={section}>
+              {children}
+            </SidebarSectionContext.Provider>
+          </Stack>
+        </TransitionCollapse>
       )}
       {hasPanel && collapsed && (
         <FloatingPanel
@@ -128,7 +124,7 @@ export const SidebarSection = ({
           </SidebarSectionContext.Provider>
         </FloatingPanel>
       )}
-    </div>
+    </Stack>
   );
 };
 

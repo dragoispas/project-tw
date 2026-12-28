@@ -10,7 +10,7 @@ An atom is a primitive. It lives in `apps/web/src/atoms/<group>/<Name>/`. Steps 
 | `controls` | Button, IconButton, Dialog, Popover, Tooltip, DropdownMenu |
 | `inputs` | TextField, TextArea, Select, Switch |
 | `structure` | Box, Stack, Grid, Section, Card, Headline, Spacer, Divider |
-| `utility` | ButtonHost, FieldChrome |
+| `utility` | ButtonHost, FieldChrome, ColorFade, TransitionCollapse |
 
 A new primitive joins the group that already owns that kind of thing. A new group is for a kind that fits none of these.
 
