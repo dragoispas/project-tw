@@ -127,7 +127,7 @@ Import paths disagree too: `@/game.js` and `@/pieces.js` on older files, `@/game
 
 ### 7. Feature folders do not share one internal style
 
-`Sidebar` is the closer match to the atom rules: `types.ts`, `styles.ts`, `defaults.ts`, `parts/`, compound `Object.assign`, `displayName`, JSDoc on the public props.
+`Sidebar` is the closer match to the atom rules: `types.ts`, `styles.ts`, `constants/`, `hooks/`, `parts/`, compound `Object.assign`, `displayName`, JSDoc on the public props.
 
 `SettlementScene` is a large feature with a partial split:
 

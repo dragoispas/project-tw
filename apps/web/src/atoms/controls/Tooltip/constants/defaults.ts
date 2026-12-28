@@ -1,6 +1,6 @@
 import type { FloatingContentDefaults } from '@lib/floating';
 
-export const tooltipContentDefaults: FloatingContentDefaults = {
+export const TOOLTIP_CONTENT_DEFAULTS: FloatingContentDefaults = {
   side: 'top',
   align: 'center',
   sideOffset: 8,
@@ -8,5 +8,3 @@ export const tooltipContentDefaults: FloatingContentDefaults = {
   collisionPadding: 8,
   arrow: true,
 };
-
-export const tooltipDelays = { openDelay: 300, closeDelay: 100 };

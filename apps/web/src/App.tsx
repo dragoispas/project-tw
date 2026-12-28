@@ -1,6 +1,6 @@
 import { ClerkLoaded, ClerkLoading } from "@clerk/react";
 
-import { Box, Spinner, Stack, Text } from "@atoms";
+import { Box, Spinner, Stack, Text, Toaster } from "@atoms";
 import { AppRoutes } from "@/routes";
 
 export function App() {
@@ -18,6 +18,8 @@ export function App() {
       <ClerkLoaded>
         <AppRoutes />
       </ClerkLoaded>
+
+      <Toaster />
     </>
   );
 }

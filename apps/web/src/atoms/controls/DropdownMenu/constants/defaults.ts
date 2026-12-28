@@ -1,6 +1,6 @@
 import type { FloatingContentDefaults } from '@lib/floating';
 
-export const dropdownMenuContentDefaults: FloatingContentDefaults = {
+export const DROPDOWN_MENU_CONTENT_DEFAULTS: FloatingContentDefaults = {
   side: 'bottom',
   align: 'start',
   sideOffset: 4,
@@ -10,7 +10,7 @@ export const dropdownMenuContentDefaults: FloatingContentDefaults = {
 };
 
 /** Lines the first sub item up with the sub trigger, past the panel padding. */
-export const dropdownMenuSubContentDefaults: FloatingContentDefaults = {
+export const DROPDOWN_MENU_SUB_CONTENT_DEFAULTS: FloatingContentDefaults = {
   side: 'right',
   align: 'start',
   sideOffset: 2,
@@ -18,5 +18,3 @@ export const dropdownMenuSubContentDefaults: FloatingContentDefaults = {
   collisionPadding: 8,
   arrow: false,
 };
-
-export const dropdownMenuSubDelays = { openDelay: 100, closeDelay: 150 };

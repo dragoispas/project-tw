@@ -1,6 +1,6 @@
 import type { FloatingContentDefaults } from '@lib/floating';
 
-export const selectContentDefaults: FloatingContentDefaults = {
+export const SELECT_CONTENT_DEFAULTS: FloatingContentDefaults = {
   side: 'bottom',
   align: 'start',
   sideOffset: 4,

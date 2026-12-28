@@ -1,4 +1,4 @@
-import { popoverDesktopQuery } from './defaults';
+import { POPOVER_DESKTOP_QUERY } from './constants';
 import type { PopoverMode } from './types';
 
 export type PopoverPresentation = 'popover' | 'dialog';
@@ -7,7 +7,7 @@ export type PopoverPresentation = 'popover' | 'dialog';
 export function isPopoverDesktop() {
   return typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function'
-    ? window.matchMedia(popoverDesktopQuery).matches
+    ? window.matchMedia(POPOVER_DESKTOP_QUERY).matches
     : true;
 }
 

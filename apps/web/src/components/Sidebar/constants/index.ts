@@ -1,9 +1,6 @@
-export { SIDEBAR_DEFAULTS } from './defaults';
-export {
-  SIDEBAR_FLYOUT_DEFAULTS,
-  SIDEBAR_FOCUSABLE_SELECTOR,
-  SIDEBAR_RAIL_INSET,
-} from './flyout';
+export { SIDEBAR_DEFAULTS, SIDEBAR_FLYOUT_DEFAULTS } from './defaults';
+export { SIDEBAR_RAIL_INSET } from './rail';
+export { SIDEBAR_FOCUSABLE_SELECTOR } from './focus';
 export {
   SIDEBAR_PARK_FALLBACK_BUFFER_MS,
   SIDEBAR_RAIL_COLLAPSE_MS,

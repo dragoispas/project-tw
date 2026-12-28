@@ -7,7 +7,7 @@ import { FieldChrome } from '@atoms/utility/FieldChrome';
 import { useFieldIds } from '@lib/field';
 import { Stack } from '@atoms/structure/Stack';
 import { FloatingPanel, FloatingTrigger } from '@lib/floating';
-import { selectContentDefaults } from './defaults';
+import { SELECT_CONTENT_DEFAULTS } from './constants';
 import {
   nodeText,
   SelectContext,
@@ -163,7 +163,7 @@ const SelectRoot = ({
         </FloatingTrigger>
         <FloatingPanel
           host={select.host}
-          defaults={selectContentDefaults}
+          defaults={SELECT_CONTENT_DEFAULTS}
           focusManager={{ modal: false }}
           aria-labelledby={triggerId}
           className={cn(selectPopupClasses, classNames?.content)}

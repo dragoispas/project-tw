@@ -8,7 +8,7 @@ The folder rules are in [components.md](../references/components.md).
 
 1. Add `apps/web/src/components/<Name>/`.
 2. Build the feature from `@atoms`. Reach for an existing atom before adding markup that copies one.
-3. Keep props in `types.ts`. Put one-off layout on the element. Add `styles.ts` only when several parts share a class map. Child pieces go in `parts/` and attach with `Object.assign` when callers compose them.
+3. Keep props in `types.ts`. Put one-off layout on the element. Add `styles.ts` only when several parts share a class map. Shared values go in `constants/`, named in constants case. Defaults live in `defaults.ts`. Other values live in a file named for their scope. `index.ts` re-exports them. Child pieces go in `parts/` and attach with `Object.assign` when callers compose them. A hook another file imports goes in `hooks/`.
 4. Export the component and its types by name from `index.ts`. Callers import `@components/<Name>`.
 5. Icons come from `@tabler/icons-react`. A feature that opens a panel uses Popover, Tooltip, or DropdownMenu. A new kind of overlay is built on `@lib/floating` the way those atoms are.
 

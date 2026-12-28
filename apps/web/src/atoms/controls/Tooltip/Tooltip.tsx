@@ -1,4 +1,4 @@
-import { tooltipDelays } from './defaults';
+import { TOOLTIP_DELAYS } from './constants';
 import {
   TooltipContent,
   TooltipContext,
@@ -9,8 +9,8 @@ import type { TooltipProps } from './types';
 
 const TooltipRoot = ({
   defaultOpen = false,
-  openDelay = tooltipDelays.openDelay,
-  closeDelay = tooltipDelays.closeDelay,
+  openDelay = TOOLTIP_DELAYS.openDelay,
+  closeDelay = TOOLTIP_DELAYS.closeDelay,
   onOpenChange,
   children,
 }: TooltipProps) => {

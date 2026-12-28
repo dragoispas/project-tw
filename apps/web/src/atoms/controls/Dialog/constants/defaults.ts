@@ -1,6 +1,6 @@
-import type { DialogContentProps, DialogProps } from './types';
+import type { DialogContentProps, DialogProps } from '../types';
 
-export const dialogDefaults = {
+export const DIALOG_DEFAULTS = {
   open: false,
   closeOnOutsideClick: true,
   closeOnEscape: true,
@@ -11,12 +11,10 @@ export const dialogDefaults = {
   'open' | 'closeOnOutsideClick' | 'closeOnEscape' | 'role' | 'restoreFocus'
 >;
 
-export const dialogContentDefaults = {
+export const DIALOG_CONTENT_DEFAULTS = {
   variant: 'standard',
   size: 'md',
   placement: 'center',
 } as const satisfies Required<
   Pick<DialogContentProps, 'variant' | 'size' | 'placement'>
 >;
-
-export const dialogCloseLabel = 'Close';

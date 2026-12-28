@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 
-import { popoverContentDefaults } from '@atoms/controls/Popover/defaults';
+import { POPOVER_CONTENT_DEFAULTS } from '@atoms/controls/Popover/constants';
 import type { PopoverContentProps } from '@atoms/controls/Popover/types';
 import { FloatingPanel } from '@lib/floating';
 import { usePopoverContext } from './context';
@@ -16,7 +16,7 @@ export const PopoverContent = ({ className, ...rest }: PopoverContentProps) => {
   return (
     <FloatingPanel
       host={popover}
-      defaults={popoverContentDefaults}
+      defaults={POPOVER_CONTENT_DEFAULTS}
       focusManager={{ modal: false }}
       className={cn('max-w-(--floating-available-width) p-4', className)}
       {...rest}

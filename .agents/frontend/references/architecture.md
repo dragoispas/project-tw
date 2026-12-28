@@ -13,6 +13,7 @@
 | Class names     | The `cn` package. Import `cn` from `'cn'`                                                                                                                   |
 | Icons in atoms  | `@tabler/icons-react`                                                                                                                                       |
 | Overlays        | `@floating-ui/react`, through [`lib/floating`](../../../apps/web/src/lib/floating). See [atoms.md](atoms.md#overlays)                                       |
+| Toasts          | `sonner`, wrapped by the [`Toast`](../../../apps/web/src/atoms/controls/Toast) atom. Call `toast` from `@atoms`                                             |
 | Forms           | `react-hook-form`, with Zod schemas through `@hookform/resolvers`                                                                                           |
 | Package manager | npm workspaces. The web workspace is `apps/web`                                                                                                             |
 

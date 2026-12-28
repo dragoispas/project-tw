@@ -1,4 +1,4 @@
-import { popoverModeDefault } from './defaults';
+import { POPOVER_MODE_DEFAULT } from './constants';
 import {
   PopoverContent,
   PopoverContext,
@@ -9,7 +9,7 @@ import type { PopoverProps } from './types';
 
 const PopoverRoot = ({
   defaultOpen = false,
-  mode = popoverModeDefault,
+  mode = POPOVER_MODE_DEFAULT,
   onOpenChange,
   children,
 }: PopoverProps) => {

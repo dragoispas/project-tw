@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 
-import { dialogDefaults } from './defaults';
+import { DIALOG_DEFAULTS } from './constants';
 import {
   DialogBackdrop,
   DialogBody,
@@ -17,11 +17,11 @@ import { dialogElementClasses } from './styles';
 import type { DialogProps } from './types';
 
 const DialogRoot = ({
-  open = dialogDefaults.open,
-  closeOnOutsideClick = dialogDefaults.closeOnOutsideClick,
-  closeOnEscape = dialogDefaults.closeOnEscape,
-  role = dialogDefaults.role,
-  restoreFocus = dialogDefaults.restoreFocus,
+  open = DIALOG_DEFAULTS.open,
+  closeOnOutsideClick = DIALOG_DEFAULTS.closeOnOutsideClick,
+  closeOnEscape = DIALOG_DEFAULTS.closeOnEscape,
+  role = DIALOG_DEFAULTS.role,
+  restoreFocus = DIALOG_DEFAULTS.restoreFocus,
   onOpenChange,
   className,
   children,

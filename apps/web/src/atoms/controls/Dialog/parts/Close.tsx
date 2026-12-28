@@ -2,7 +2,7 @@ import { IconX } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { useContext } from 'react';
 
-import { dialogCloseLabel } from '@atoms/controls/Dialog/defaults';
+import { DIALOG_CLOSE_LABEL } from '@atoms/controls/Dialog/constants';
 import {
   dialogCloseClasses,
   dialogCloseIconClasses,
@@ -12,7 +12,7 @@ import { DialogContext } from './context';
 
 /** Sits at the panel's top end, wherever this button is written inside the content. */
 export const DialogClose = ({
-  label = dialogCloseLabel,
+  label = DIALOG_CLOSE_LABEL,
   className,
   children,
   onClick,
