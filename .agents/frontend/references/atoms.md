@@ -10,6 +10,7 @@ An atom is a primitive. It lives in `apps/web/src/atoms/<group>/<Name>/`. Steps 
 | `controls` | Button, IconButton, Dialog, Popover, Tooltip, DropdownMenu |
 | `inputs` | TextField, TextArea, Select, Switch |
 | `structure` | Box, Stack, Grid, Section, Card, Headline, Spacer, Divider |
+| `utility` | ButtonHost, FieldChrome |
 
 A new primitive joins the group that already owns that kind of thing. A new group is for a kind that fits none of these.
 
@@ -64,7 +65,7 @@ Open state is uncontrolled in Popover, Tooltip, and DropdownMenu: `defaultOpen` 
 
 ## Host element
 
-Structure primitives that choose their element take `as` and the props in [`polymorphic.ts`](../../../apps/web/src/atoms/structure/polymorphic.ts). `as` is `keyof HTMLElementTagNameMap`. The component renders that tag.
+Structure primitives that choose their element take `as` and the props in [`polymorphic.ts`](../../../apps/web/src/atoms/structure/polymorphic.ts). `as` is `keyof HTMLElementTagNameMap`. The component renders that tag through [`structureHost`](../../../apps/web/src/lib/structureHost.ts).
 
 ## Public API
 
@@ -72,4 +73,4 @@ Callers pass `className`. Props that style a region are a `className` on that pa
 
 An icon is a Tabler component, or any SVG passed as `children`. There is no `name` string.
 
-The group `index.ts` exports each component and its types by name. [`apps/web/src/atoms/index.ts`](../../../apps/web/src/atoms/index.ts) re-exports the four groups. Add a new atom to both.
+The group `index.ts` exports each component and its types by name. [`apps/web/src/atoms/index.ts`](../../../apps/web/src/atoms/index.ts) re-exports the five groups. Add a new atom to both.

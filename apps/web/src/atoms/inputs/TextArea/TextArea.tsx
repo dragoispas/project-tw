@@ -1,13 +1,9 @@
 import { cn } from 'cn';
-import { useId, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
-import { Stack } from '@atoms/structure/Stack';
-import {
-  errorMessageClasses,
-  helperTextClasses,
-  labelClasses,
-  textFieldRootClasses,
-} from '@atoms/inputs/TextField/styles';
+import { FieldChrome } from '@atoms/utility/FieldChrome';
+import { useFieldIds } from '@lib/field';
+import { textFieldRootClasses } from '@atoms/inputs/TextField/styles';
 import { textAreaBaseClasses, textAreaClasses } from './styles';
 import type { TextAreaProps } from './types';
 
@@ -24,41 +20,21 @@ export const TextArea = ({
   style,
   ...rest
 }: TextAreaProps) => {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const helperId = `${inputId}-helper`;
-  const errorId = `${inputId}-error`;
-
-  const describedBy =
-    [helperText && helperId, error?.message && errorId]
-      .filter(Boolean)
-      .join(' ') || undefined;
+  const field = useFieldIds({ id, label, helperText, error });
 
   return (
     <div className={cn(textFieldRootClasses, classNames?.root)}>
-      {(label || helperText) && (
-        <Stack>
-          {label && (
-            <label
-              htmlFor={inputId}
-              className={cn(labelClasses, classNames?.label)}
-            >
-              {label}
-            </label>
-          )}
-          {helperText && (
-            <p
-              id={helperId}
-              className={cn(helperTextClasses, classNames?.helperText)}
-            >
-              {helperText}
-            </p>
-          )}
-        </Stack>
-      )}
+      <FieldChrome.Header
+        inputId={field.inputId}
+        helperId={field.helperId}
+        label={label}
+        helperText={helperText}
+        labelClass={classNames?.label}
+        helperClass={classNames?.helperText}
+      />
 
       <textarea
-        id={inputId}
+        id={field.inputId}
         rows={rows}
         className={cn(
           textAreaBaseClasses,
@@ -67,16 +43,15 @@ export const TextArea = ({
           className,
         )}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={field.describedBy}
         style={{ ...style, '--textarea-rows': rows } as CSSProperties}
         {...rest}
       />
-      <p
-        id={errorId}
-        className={cn(errorMessageClasses, classNames?.errorMessage)}
-      >
-        {error?.message}
-      </p>
+      <FieldChrome.Error
+        errorId={field.errorId}
+        message={error?.message}
+        className={classNames?.errorMessage}
+      />
     </div>
   );
 };

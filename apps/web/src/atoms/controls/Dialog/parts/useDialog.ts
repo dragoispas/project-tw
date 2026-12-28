@@ -15,6 +15,9 @@ import type {
   DialogState,
 } from '@atoms/controls/Dialog/types';
 import type { DialogContextValue } from './context';
+import { dialogExitAnimations } from './exit';
+import { applyDialogFocus, placeDialogFocus } from './focus';
+import { isDialogOutside } from './outside';
 import {
   enterDialogStack,
   isFrontDialog,
@@ -44,9 +47,6 @@ interface Session {
   exiting: boolean;
   visual: DialogState;
 }
-
-const partSelector =
-  ':scope > [data-dialog-backdrop], :scope > [data-dialog-content]';
 
 /**
  * Shows and hides one native `<dialog>` to match `open`.
@@ -105,43 +105,7 @@ export function useDialog(options: UseDialogOptions) {
   };
 
   const applyFocus = (opener: HTMLElement | null) => {
-    if (!opener) {
-      return;
-    }
-
-    if (!latest.current.restoreFocus) {
-      if (document.activeElement === opener) {
-        opener.blur();
-      }
-    } else if (opener.isConnected) {
-      opener.focus({ preventScroll: true });
-    }
-  };
-
-  /**
-   * showModal() focuses the first control. When that is the close button, Enter would dismiss the
-   * dialog at once, so focus moves to the dialog. A control that was already focused inside, such as
-   * a React autoFocus field, keeps it. Any other control showModal() chose keeps it too.
-   */
-  const placeFocus = (
-    dialog: HTMLDialogElement,
-    prior: HTMLElement | null,
-  ) => {
-    if (prior && dialog.contains(prior) && prior !== dialog) {
-      prior.focus({ preventScroll: true });
-
-      return;
-    }
-
-    const focused = document.activeElement;
-    const onCloseButton =
-      focused instanceof Element &&
-      Boolean(focused.closest('[data-dialog-close]'));
-    const inside = focused instanceof Node && dialog.contains(focused);
-
-    if (onCloseButton || !inside) {
-      dialog.focus({ preventScroll: true });
-    }
+    applyDialogFocus(opener, latest.current.restoreFocus);
   };
 
   const show = (dialog: HTMLDialogElement) => {
@@ -167,7 +131,7 @@ export function useDialog(options: UseDialogOptions) {
 
       dialog.showModal();
       s.modal = true;
-      placeFocus(dialog, prior);
+      placeDialogFocus(dialog, prior);
     }
 
     enterDialogStack(entry);
@@ -251,16 +215,7 @@ export function useDialog(options: UseDialogOptions) {
     }
 
     const token = ++s.exitToken;
-
-    dialog.getBoundingClientRect();
-
-    const animations = Array.from(
-      dialog.querySelectorAll<HTMLElement>(partSelector),
-    ).flatMap((part) =>
-      (part.getAnimations?.() ?? []).filter(
-        (animation) => animation.playState !== 'finished',
-      ),
-    );
+    const animations = dialogExitAnimations(dialog);
 
     const finish = () => {
       const opener = s.opener;
@@ -317,26 +272,15 @@ export function useDialog(options: UseDialogOptions) {
     isFrontDialog(entry) &&
     (latest.current.open || ref.current?.open === true);
 
-  const isOutside = (target: EventTarget | null) => {
-    const dialog = ref.current;
-
-    if (!dialog || !(target instanceof Element)) {
-      return false;
-    }
-
-    return (
-      target === dialog ||
-      target.closest('[data-dialog-backdrop]')?.parentElement === dialog
-    );
-  };
-
   const onPointerDown = (event: PointerEvent<HTMLDialogElement>) => {
-    session.current.pressedOutside = isOutside(event.target);
+    session.current.pressedOutside = isDialogOutside(ref.current, event.target);
   };
 
   const onClick = (event: MouseEvent<HTMLDialogElement>) => {
     // A press that started on the card and ended on the backdrop is a drag, not a dismiss.
-    const outside = session.current.pressedOutside && isOutside(event.target);
+    const outside =
+      session.current.pressedOutside &&
+      isDialogOutside(ref.current, event.target);
 
     session.current.pressedOutside = false;
 

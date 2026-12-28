@@ -8,6 +8,8 @@ const src = fileURLToPath(new URL('./src', import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
+    // Vite 8 can otherwise prebundle a second React copy for Floating UI.
+    dedupe: ['react', 'react-dom'],
     // Mirrors compilerOptions.paths in tsconfig.json.
     alias: [
       { find: '@atoms', replacement: fileURLToPath(new URL('./src/atoms', import.meta.url)) },

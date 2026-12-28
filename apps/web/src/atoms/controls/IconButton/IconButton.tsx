@@ -1,11 +1,7 @@
 import { cn } from 'cn';
-import {
-  cloneElement,
-  isValidElement,
-  type AnchorHTMLAttributes,
-  type ButtonHTMLAttributes,
-} from 'react';
+import { cloneElement, isValidElement } from 'react';
 
+import { ButtonHost } from '@atoms/utility/ButtonHost';
 import {
   buttonBaseClasses,
   buttonClasses,
@@ -44,33 +40,18 @@ export const IconButton = ({
       })
     : icon;
 
-  if (href && !disabled) {
-    return (
-      <a
-        href={href}
-        data-slot='button'
-        className={classes}
-        aria-label={label}
-        target={target}
-        rel={target ? 'noopener noreferrer' : undefined}
-        {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
-      >
-        {renderedIcon}
-      </a>
-    );
-  }
-
   return (
-    <button
+    <ButtonHost
+      href={href}
+      disabled={disabled}
       type={type}
-      data-slot='button'
+      target={target}
       className={classes}
       aria-label={label}
-      disabled={disabled}
-      {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
+      {...rest}
     >
       {renderedIcon}
-    </button>
+    </ButtonHost>
   );
 };
 

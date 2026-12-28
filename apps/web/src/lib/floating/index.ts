@@ -11,6 +11,7 @@ export {
   floatingTransitionMs,
 } from './styles';
 export { useFloatingDismiss } from './useFloatingDismiss';
+export { useFloatingList } from './useFloatingList';
 export { useFloatingRoot, type UseFloatingRootOptions } from './useFloatingRoot';
 
 export type {

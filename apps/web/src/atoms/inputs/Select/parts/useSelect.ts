@@ -9,13 +9,13 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
 
 import {
   useFloatingDismiss,
+  useFloatingList,
   useFloatingRoot,
   type FloatingHost,
 } from '@lib/floating';
@@ -48,13 +48,11 @@ export function useSelect({
   disabled,
 }: UseSelectInput) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const current = value ?? uncontrolled;
   const selected = options.findIndex((option) => option.value === current);
   const selectedIndex = selected < 0 ? null : selected;
-  const elementsRef = useRef<Array<HTMLElement | null>>([]);
-  // From props, so typeahead works while the list is closed and unmounted.
-  const labelsRef = useRef<Array<string | null>>([]);
+  const { activeIndex, setActiveIndex, elementsRef, labelsRef } =
+    useFloatingList();
 
   useLayoutEffect(() => {
     labelsRef.current = options.map((option) =>

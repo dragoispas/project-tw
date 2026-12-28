@@ -1,14 +1,10 @@
 import { FloatingList } from '@floating-ui/react';
 import { cn } from 'cn';
 import { IconChevronDown } from '@tabler/icons-react';
-import {
-  Children,
-  Fragment,
-  isValidElement,
-  useId,
-  type ReactNode,
-} from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 
+import { FieldChrome } from '@atoms/utility/FieldChrome';
+import { useFieldIds } from '@lib/field';
 import { Stack } from '@atoms/structure/Stack';
 import { FloatingPanel, FloatingTrigger } from '@lib/floating';
 import { selectContentDefaults } from './defaults';
@@ -22,9 +18,6 @@ import {
 import {
   selectChevronClasses,
   selectElementClasses,
-  selectErrorMessageClasses,
-  selectHelperTextClasses,
-  selectLabelClasses,
   selectOptionIconClasses,
   selectPopupClasses,
   selectRootClasses,
@@ -83,14 +76,8 @@ const SelectRoot = ({
   children,
   ...rest
 }: SelectProps) => {
-  const generatedId = useId();
-  const triggerId = id ?? generatedId;
-  const helperId = `${triggerId}-helper`;
-  const errorId = `${triggerId}-error`;
-  const describedBy =
-    [helperText && helperId, error?.message && errorId]
-      .filter(Boolean)
-      .join(' ') || undefined;
+  const field = useFieldIds({ id, label, helperText, error });
+  const triggerId = field.inputId;
 
   const options = collectOptions(children);
   const select = useSelect({
@@ -104,26 +91,14 @@ const SelectRoot = ({
 
   return (
     <div className={cn(selectRootClasses, classNames?.root)}>
-      {(label || helperText) && (
-        <Stack>
-          {label && (
-            <label
-              htmlFor={triggerId}
-              className={cn(selectLabelClasses, classNames?.label)}
-            >
-              {label}
-            </label>
-          )}
-          {helperText && (
-            <p
-              id={helperId}
-              className={cn(selectHelperTextClasses, classNames?.helperText)}
-            >
-              {helperText}
-            </p>
-          )}
-        </Stack>
-      )}
+      <FieldChrome.Header
+        inputId={triggerId}
+        helperId={field.helperId}
+        label={label}
+        helperText={helperText}
+        labelClass={classNames?.label}
+        helperClass={classNames?.helperText}
+      />
 
       <div className={selectElementClasses}>
         <input
@@ -139,7 +114,7 @@ const SelectRoot = ({
             type='button'
             data-slot='select-trigger'
             aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
+            aria-describedby={field.describedBy}
             disabled={disabled}
             className={cn(
               selectTriggerClasses(variant, Boolean(error)),
@@ -205,12 +180,11 @@ const SelectRoot = ({
         </FloatingPanel>
       </div>
 
-      <p
-        id={errorId}
-        className={cn(selectErrorMessageClasses, classNames?.errorMessage)}
-      >
-        {error?.message}
-      </p>
+      <FieldChrome.Error
+        errorId={field.errorId}
+        message={error?.message}
+        className={classNames?.errorMessage}
+      />
     </div>
   );
 };

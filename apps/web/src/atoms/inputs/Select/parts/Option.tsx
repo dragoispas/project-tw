@@ -31,9 +31,10 @@ export const SelectOption = ({
       ref={item.ref}
       {...select.getItemProps({
         ...rest,
+        active,
+        selected,
         tabIndex: active ? 0 : -1,
         className: cn(selectOptionClasses, select.optionClass, className),
-        'aria-selected': selected,
         'aria-disabled': disabled || undefined,
         onClick: (event: MouseEvent<HTMLButtonElement>) => {
           onClick?.(event);

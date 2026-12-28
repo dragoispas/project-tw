@@ -45,7 +45,7 @@ From the repo root:
 | Path | Role |
 | --- | --- |
 | `apps/web/src/atoms` | Primitives. See [atoms.md](atoms.md) |
-| `apps/web/src/lib` | Shared building blocks with no look of their own. `lib/floating` is the overlay layer |
+| `apps/web/src/lib` | Shared building blocks with no look of their own. `lib/floating` is the overlay layer. Field ids and the structure host helper live here too |
 | `apps/web/src/components/<Name>` | Features built from atoms. See [components.md](components.md) |
 | `apps/web/src/pages/<Name>` | One folder per screen. The page and any helpers for that screen live there. `index.ts` is the barrel |
 | `apps/web/src/routes` | The route table and path constants. The shell renders `AppRoutes` and does not list paths |

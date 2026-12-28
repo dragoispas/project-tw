@@ -1,6 +1,6 @@
 import { cn } from 'cn';
-import type { ElementType } from 'react';
 
+import { structureHost } from '@lib/structureHost';
 import type { StructureTag } from '@atoms/structure/polymorphic';
 import { boxBaseClasses, boxClasses } from './styles';
 import type { BoxProps } from './types';
@@ -13,11 +13,11 @@ export const Box = <T extends StructureTag = 'div'>({
   className,
   ...rest
 }: BoxProps<T>) => {
-  const Tag = (as ?? 'div') as ElementType;
+  const { Tag, hostProps } = structureHost(as);
 
   return (
     <Tag
-      {...(Tag === 'button' ? { type: 'button' } : {})}
+      {...hostProps}
       className={cn(
         boxBaseClasses,
         boxClasses(padding, rounded, surface),

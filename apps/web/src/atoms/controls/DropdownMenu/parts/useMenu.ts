@@ -10,9 +10,13 @@ import {
   useRole,
   useTypeahead,
 } from '@floating-ui/react';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 
-import { useFloatingDismiss, useFloatingRoot } from '@lib/floating';
+import {
+  useFloatingDismiss,
+  useFloatingList,
+  useFloatingRoot,
+} from '@lib/floating';
 import { MenuContext, type MenuContextValue } from './context';
 
 export interface UseMenuOptions {
@@ -50,9 +54,8 @@ export function useMenu({
   const nodeId = useFloatingNodeId();
   const parentId = useFloatingParentNodeId();
   const nested = parentId != null;
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const elementsRef = useRef<Array<HTMLElement | null>>([]);
-  const labelsRef = useRef<Array<string | null>>([]);
+  const { activeIndex, setActiveIndex, elementsRef, labelsRef } =
+    useFloatingList();
   const resolvedCloseOnSelect = closeOnSelect ?? parent?.closeOnSelect ?? true;
   const resolvedLoop = loop ?? parent?.loop ?? true;
 

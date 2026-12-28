@@ -1,6 +1,6 @@
 import { cn } from 'cn';
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 
+import { ButtonHost } from '@atoms/utility/ButtonHost';
 import { ButtonAddon } from './parts';
 import { buttonBaseClasses, buttonClasses, buttonSizeClasses } from './styles';
 import type { ButtonProps } from './types';
@@ -24,33 +24,18 @@ const ButtonRoot = ({
     buttonClasses(variant, color),
     className,
   );
-  const content = children ?? text;
-
-  if (href && !disabled) {
-    return (
-      <a
-        href={href}
-        data-slot='button'
-        className={classes}
-        target={target}
-        rel={target ? 'noopener noreferrer' : undefined}
-        {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
-      >
-        {content}
-      </a>
-    );
-  }
 
   return (
-    <button
-      type={type}
-      data-slot='button'
-      className={classes}
+    <ButtonHost
+      href={href}
       disabled={disabled}
-      {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
+      type={type}
+      target={target}
+      className={classes}
+      {...rest}
     >
-      {content}
-    </button>
+      {children ?? text}
+    </ButtonHost>
   );
 };
 

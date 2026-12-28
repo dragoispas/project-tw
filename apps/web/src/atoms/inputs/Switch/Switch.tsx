@@ -1,10 +1,10 @@
 import { cn } from 'cn';
-import { useId } from 'react';
 
+import { FieldChrome } from '@atoms/utility/FieldChrome';
+import { useFieldIds } from '@lib/field';
 import { Stack } from '@atoms/structure/Stack';
-import { switchField, SwitchControl, SwitchOff, SwitchOn } from './parts';
+import { SwitchControl, SwitchOff, SwitchOn } from './parts';
 import {
-  switchErrorMessageClasses,
   switchHelperTextClasses,
   switchLabelClasses,
   switchRootClasses,
@@ -24,15 +24,7 @@ const SwitchRoot = ({
   children,
   ...rest
 }: SwitchProps) => {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const field = switchField({
-    id: inputId,
-    label,
-    helperText,
-    error,
-    disabled,
-  });
+  const field = useFieldIds({ id, label, helperText, error });
   const control = {
     color,
     size,
@@ -40,9 +32,9 @@ const SwitchRoot = ({
     thumbClass: classNames?.thumb,
     children,
     input: {
-      id: inputId,
-      disabled: field.disabled,
-      'aria-describedby': field.describedBy,
+      id: field.inputId,
+      disabled: Boolean(disabled),
+      'aria-describedby': field.hasField ? field.describedBy : undefined,
       ...rest,
     },
   };
@@ -59,34 +51,22 @@ const SwitchRoot = ({
   return (
     <div className={cn(switchRootClasses, classNames?.root, className)}>
       <Stack direction='row' align='center' justify='between' gap='md'>
-        {(label || helperText) && (
-          <Stack className='min-w-0'>
-            {label && (
-              <label
-                htmlFor={inputId}
-                className={cn(switchLabelClasses, classNames?.label)}
-              >
-                {label}
-              </label>
-            )}
-            {helperText && (
-              <p
-                id={field.helperId}
-                className={cn(switchHelperTextClasses, classNames?.helperText)}
-              >
-                {helperText}
-              </p>
-            )}
-          </Stack>
-        )}
+        <FieldChrome.Header
+          inputId={field.inputId}
+          helperId={field.helperId}
+          label={label}
+          helperText={helperText}
+          labelClass={cn(switchLabelClasses, classNames?.label)}
+          helperClass={cn(switchHelperTextClasses, classNames?.helperText)}
+          className='min-w-0'
+        />
         <SwitchControl {...control} className={classNames?.track} />
       </Stack>
-      <p
-        id={field.errorId}
-        className={cn(switchErrorMessageClasses, classNames?.errorMessage)}
-      >
-        {error?.message}
-      </p>
+      <FieldChrome.Error
+        errorId={field.errorId}
+        message={error?.message}
+        className={classNames?.errorMessage}
+      />
     </div>
   );
 };
