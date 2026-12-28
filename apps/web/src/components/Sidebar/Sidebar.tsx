@@ -2,7 +2,8 @@ import { cn } from 'cn';
 import { useId } from 'react';
 
 import { Box } from '@atoms';
-import { sidebarDefaults } from './defaults';
+import { SIDEBAR_DEFAULTS } from './constants';
+import { useSidebar } from './hooks';
 import {
   SidebarContent,
   SidebarContext,
@@ -11,16 +12,15 @@ import {
   SidebarItem,
   SidebarSection,
   SidebarToggle,
-  useSidebar,
 } from './parts';
 import { sidebarClasses } from './styles';
 import type { SidebarProps } from './types';
 
 const SidebarRoot = ({
   collapsed,
-  defaultCollapsed = sidebarDefaults.collapsed,
+  defaultCollapsed = SIDEBAR_DEFAULTS.collapsed,
   onCollapsedChange,
-  label = sidebarDefaults.label,
+  label = SIDEBAR_DEFAULTS.label,
   id,
   className,
   children,

@@ -5,7 +5,7 @@ import {
 import { cn } from 'cn';
 
 import { IconButton } from '@atoms';
-import { sidebarDefaults } from '@components/Sidebar/defaults';
+import { SIDEBAR_DEFAULTS } from '@components/Sidebar/constants';
 import {
   sidebarToggleClasses,
   sidebarToggleCollapseGlyphClasses,
@@ -20,7 +20,7 @@ import { useSidebarContext } from './context';
  * reports the state through `aria-expanded`.
  */
 export const SidebarToggle = ({
-  label = sidebarDefaults.toggleLabel,
+  label = SIDEBAR_DEFAULTS.toggleLabel,
   size = 'sm',
   collapseIcon = <IconLayoutSidebarLeftCollapse />,
   expandIcon = <IconLayoutSidebarLeftExpand />,

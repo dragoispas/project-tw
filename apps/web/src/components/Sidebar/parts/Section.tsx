@@ -1,12 +1,13 @@
 import { IconChevronDown } from '@tabler/icons-react';
 import { cn } from 'cn';
-import { Children, useId, useMemo, useState } from 'react';
+import { Children, useId, useMemo, useState, type MouseEvent } from 'react';
 
 import { DropdownMenu, Stack, Tooltip, TransitionCollapse } from '@atoms';
 import {
-  sidebarFlyoutDefaults,
-  sidebarRailInset,
-} from '@components/Sidebar/defaults';
+  SIDEBAR_FLYOUT_DEFAULTS,
+  SIDEBAR_RAIL_INSET,
+} from '@components/Sidebar/constants';
+import { useFlyout, useSectionRail } from '@components/Sidebar/hooks';
 import {
   sidebarChevronClasses,
   sidebarFlyoutClasses,
@@ -19,7 +20,6 @@ import type { SidebarSectionProps } from '@components/Sidebar/types';
 import { FloatingPanel, FloatingTrigger } from '@lib/floating';
 import { SidebarSectionContext, useSidebarContext } from './context';
 import { SidebarRow } from './Row';
-import { useFlyout } from './useFlyout';
 
 /**
  * One row of the navigation. With `href` it is a link. With children it is a disclosure: expanded,
@@ -42,10 +42,24 @@ export const SidebarSection = ({
   const { collapsed } = useSidebarContext();
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
-  const flyout = useFlyout({ id: panelId });
   const hasPanel = !href && Children.toArray(children).length > 0;
+  const rail = useSectionRail({ collapsed, open, enabled: hasPanel });
+  const flyout = useFlyout({ id: panelId, enabled: hasPanel && rail.parked });
   const expanded = collapsed ? flyout.open : open;
   const section = useMemo(() => ({ closeFlyout: flyout.close }), [flyout.close]);
+
+  const onPanelTriggerClick = (event: MouseEvent<HTMLElement>) => {
+    if (!collapsed) {
+      setOpen((current) => !current);
+      return;
+    }
+
+    // A press during the close parks the inline panel, then opens it as a flyout.
+    if (!rail.parked) {
+      rail.park();
+      flyout.openFlyout(event.detail === 0);
+    }
+  };
 
   const row = hasPanel ? (
     <SidebarRow
@@ -56,10 +70,7 @@ export const SidebarSection = ({
       data-active={active || undefined}
       aria-expanded={expanded}
       aria-controls={expanded ? panelId : undefined}
-      onClick={() => {
-        // On the rail, the flyout's own click interaction handles the press.
-        if (!collapsed) setOpen((current) => !current);
-      }}
+      onClick={onPanelTriggerClick}
       onKeyDown={flyout.onTriggerKeyDown}
     >
       {title}
@@ -92,8 +103,13 @@ export const SidebarSection = ({
           {collapsed && <Tooltip.Content side='right'>{title}</Tooltip.Content>}
         </Tooltip>
       )}
-      {hasPanel && !collapsed && (
-        <TransitionCollapse collapsed={!open} duration={200}>
+      {hasPanel && rail.showingInline && (
+        <TransitionCollapse
+          ref={rail.collapseRef}
+          collapsed={rail.trackCollapsed}
+          duration={rail.duration}
+          onTransitionEnd={rail.onTransitionEnd}
+        >
           <Stack id={panelId} className={cn(sidebarPanelClasses, panelClass)}>
             <SidebarSectionContext.Provider value={section}>
               {children}
@@ -101,13 +117,13 @@ export const SidebarSection = ({
           </Stack>
         </TransitionCollapse>
       )}
-      {hasPanel && collapsed && (
+      {hasPanel && rail.parked && (
         <FloatingPanel
           host={flyout.host}
-          defaults={sidebarFlyoutDefaults}
+          defaults={SIDEBAR_FLYOUT_DEFAULTS}
           align={align}
           sideOffset={
-            (sideOffset ?? sidebarFlyoutDefaults.sideOffset) + sidebarRailInset
+            (sideOffset ?? SIDEBAR_FLYOUT_DEFAULTS.sideOffset) + SIDEBAR_RAIL_INSET
           }
           focusManager={{
             modal: false,

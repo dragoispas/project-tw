@@ -7,12 +7,20 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 
-import { Box, Divider, IconButton, Sprite, Stack, Text } from "@atoms";
+import { Box, Divider, IconButton, Sprite, Text } from "@atoms";
 import { Sidebar } from "@components/Sidebar";
 import { useGame } from "@/game";
 import { paths } from "@/routes";
 
 import { SidebarLink } from "./SidebarLink";
+import {
+  sidebarFooterActionsClasses,
+  sidebarFooterActionsSlotClasses,
+  sidebarFooterLogoutButtonClasses,
+  sidebarFooterLogoutXClasses,
+  sidebarFooterLogoutYClasses,
+  sidebarHeaderTitleClasses,
+} from "./styles";
 
 export function AppSidebar() {
   const { world } = useGame();
@@ -27,7 +35,7 @@ export function AppSidebar() {
       />
 
       <Sidebar.Header className="overflow-clip bg-pine texture texture-wood-fibre-alt texture-size-32 texture-opacity-30 texture-rotate-90 frame-simple frame-w-3 frame-bottom">
-        <Text className="text-2xl font-bold">Project TW</Text>
+        <Text className={sidebarHeaderTitleClasses}>Project TW</Text>
       </Sidebar.Header>
 
       <Box className="flex min-h-0 flex-1 flex-col overflow-clip bg-pine texture texture-wood-planks-straight texture-size-24 texture-opacity-20">
@@ -50,24 +58,25 @@ export function AppSidebar() {
       </Box>
 
       <Sidebar.Footer className="overflow-clip bg-pine texture texture-wood-fibre-alt texture-size-32 texture-opacity-30 texture-rotate-90 frame-simple frame-w-3 frame-top">
-        <Stack
-          direction="row"
-          align="center"
-          gap="xs"
-          className="pl-1 group-data-[state=collapsed]/sidebar:flex-col"
-        >
-          <Sidebar.Toggle className="ml-0" />
-          <SignOutButton>
-            <IconButton
-              variant="text"
-              color="custom"
-              size="sm"
-              label="Log out"
-              icon={<IconLogout />}
-              className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring focus-visible:ring-offset-0"
-            />
-          </SignOutButton>
-        </Stack>
+        <Box className={sidebarFooterActionsClasses}>
+          <Box className={sidebarFooterActionsSlotClasses}>
+            <Sidebar.Toggle className="ml-0" />
+            <Box className={sidebarFooterLogoutYClasses}>
+              <Box className={sidebarFooterLogoutXClasses}>
+                <SignOutButton>
+                  <IconButton
+                    variant="text"
+                    color="custom"
+                    size="sm"
+                    label="Log out"
+                    icon={<IconLogout />}
+                    className={sidebarFooterLogoutButtonClasses}
+                  />
+                </SignOutButton>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
       </Sidebar.Footer>
 
       <Sprite

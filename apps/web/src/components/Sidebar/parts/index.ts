@@ -13,5 +13,3 @@ export { SidebarItem } from './Item';
 export { SidebarRow } from './Row';
 export { SidebarSection } from './Section';
 export { SidebarToggle } from './Toggle';
-export { useFlyout } from './useFlyout';
-export { useSidebar } from './useSidebar';

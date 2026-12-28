@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import type { SidebarProps } from '@components/Sidebar/types';
-import type { SidebarContextValue } from './context';
+import type { SidebarContextValue } from '../parts/context';
 
 interface UseSidebarOptions
   extends Pick<SidebarProps, 'collapsed' | 'onCollapsedChange'> {
